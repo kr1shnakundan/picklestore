@@ -20,6 +20,8 @@ try { ({ chromium } = require('playwright')); } catch (e) { ({ chromium } = requ
   const page = await browser.newPage({ viewport: { width, height: 900 }, deviceScaleFactor: 1 });
   await page.goto('file://' + file);
   await page.evaluate(() => document.querySelectorAll('img[loading=lazy]').forEach((i) => i.setAttribute('loading', 'eager')));
+  // PB_HIDE_FIXED=1 hides the fixed sticky bar so full-page shots are not covered by it
+  if (process.env.PB_HIDE_FIXED) await page.addStyleTag({ content: '.pdp-sticky{display:none!important}' });
   await page.waitForTimeout(900);
   await page.evaluate(() => document.fonts.ready);
   const dir = path.join(__dirname, 'out/shots');

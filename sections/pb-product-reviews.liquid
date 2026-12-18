@@ -1,0 +1,54 @@
+{%- comment -%}
+  Purani Barni – reviews on the product page.
+  Add your review app's block here in the theme editor. Without an app block the
+  section shows the rating from the reviews.rating metafields, or an empty state.
+{%- endcomment -%}
+{%- liquid
+  assign s = section.settings
+  assign pname = product.metafields.custom.short_name.value | default: product.title
+  assign heading = s.heading | replace: '[product]', pname
+  assign rating = product.metafields.reviews.rating.value
+  assign rating_count = product.metafields.reviews.rating_count.value | default: 0
+-%}
+<section class="pb pb-sec pb-bg-{{ s.background }}" id="reviews">
+  <div class="pb-wrap">
+    {% render 'pb-section-head', eyebrow: s.eyebrow, heading: heading %}
+    {%- if section.blocks.size > 0 -%}
+      {%- for block in section.blocks -%}
+        {%- if block.type == '@app' -%}{% render block %}{%- endif -%}
+      {%- endfor -%}
+    {%- else -%}
+      <div class="pdp-rev-empty">
+        {%- if rating != blank and rating_count > 0 -%}
+          {%- assign rounded = rating.rating | round -%}
+          <div class="pdp-rate__stars" aria-hidden="true">{% for i in (1..5) %}{% if i <= rounded %}★{% else %}☆{% endif %}{% endfor %}</div>
+          <p><b>{{ rating.rating | round: 1 }} out of 5</b> from {{ rating_count }} {% if rating_count == 1 %}review{% else %}reviews{% endif %}.</p>
+        {%- else -%}
+          <div class="pdp-rate__stars" aria-hidden="true">☆☆☆☆☆</div>
+          <div>{{ s.empty_text }}</div>
+        {%- endif -%}
+        {%- if s.button_label != blank -%}
+          <a class="pb-btn pb-btn--ghost" href="{{ s.button_url | default: '#reviews' }}">{{ s.button_label }}</a>
+        {%- endif -%}
+      </div>
+    {%- endif -%}
+  </div>
+</section>
+
+{% schema %}
+{
+  "name": "PB Product reviews",
+  "tag": "div",
+  "class": "pb-section",
+  "settings": [
+    { "type": "text", "id": "eyebrow", "label": "Eyebrow", "default": "Reviews" },
+    { "type": "text", "id": "heading", "label": "Heading", "info": "[product] becomes the product's short name.", "default": "What customers say about [product]" },
+    { "type": "richtext", "id": "empty_text", "label": "Text when there are no reviews", "default": "<p><b>No reviews yet.</b> Tried this pickle? Tell other customers what you thought. Photo reviews are welcome.</p>" },
+    { "type": "text", "id": "button_label", "label": "Button label", "default": "Write a review" },
+    { "type": "url", "id": "button_url", "label": "Button link" },
+    { "type": "select", "id": "background", "label": "Background", "default": "page", "options": [ { "value": "page", "label": "Page" }, { "value": "cream", "label": "Cream" } ] }
+  ],
+  "blocks": [ { "type": "@app" } ],
+  "presets": [ { "name": "PB Product reviews" } ]
+}
+{% endschema %}

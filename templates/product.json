@@ -9,6 +9,219 @@
  */
 {
   "sections": {
+    "pb_main": {
+      "type": "pb-main-product",
+      "blocks": {
+        "assure_4Qwb8D": {
+          "type": "assure",
+          "settings": {
+            "icon": "ship",
+            "title": "Pan-India delivery",
+            "text": "Free above ₹449"
+          }
+        },
+        "assure_wkNhFd": {
+          "type": "assure",
+          "settings": {
+            "icon": "glass-jar",
+            "title": "Glass jar",
+            "text": "Packed to travel safely"
+          }
+        },
+        "assure_nXsiVp": {
+          "type": "assure",
+          "settings": {
+            "icon": "padlock",
+            "title": "Secure payments",
+            "text": "UPI, cards & more"
+          }
+        },
+        "accordion_zz63Ff": {
+          "type": "accordion",
+          "settings": {
+            "title": "Description",
+            "source": "description",
+            "open": true,
+            "metafield": "",
+            "content": ""
+          }
+        },
+        "accordion_kCzJr4": {
+          "type": "accordion",
+          "settings": {
+            "title": "Ingredients & allergens",
+            "source": "metafield",
+            "open": false,
+            "metafield": "custom.ingredients",
+            "content": ""
+          }
+        },
+        "accordion_i0B3Jr": {
+          "type": "accordion",
+          "settings": {
+            "title": "Storage & shelf life",
+            "source": "metafield",
+            "open": false,
+            "metafield": "custom.storage",
+            "content": "<ul><li>Store in a cool, dry place, away from direct sunlight.</li><li>Always use a clean, dry spoon.</li><li>Keep the pickle covered with its oil layer.</li></ul>"
+          }
+        },
+        "accordion_TAwR4y": {
+          "type": "accordion",
+          "settings": {
+            "title": "Shipping & returns",
+            "source": "content",
+            "open": false,
+            "metafield": "",
+            "content": "<ul><li>Free shipping on orders above ₹449.</li><li>Delivery across India.</li><li>Read our <a href=\"/policies/shipping-policy\" title=\"Shipping Policy\">Shipping Policy</a> and <a href=\"/policies/refund-policy\" title=\"Refund Policy\">Refund Policy</a>.</li></ul>"
+          }
+        }
+      },
+      "block_order": [
+        "assure_4Qwb8D",
+        "assure_wkNhFd",
+        "assure_nXsiVp",
+        "accordion_zz63Ff",
+        "accordion_kCzJr4",
+        "accordion_i0B3Jr",
+        "accordion_TAwR4y"
+      ],
+      "settings": {
+        "eyebrow": "Traditional Rajasthani recipe",
+        "show_rating": true,
+        "no_reviews_text": "Be the first to review",
+        "tax_text": "Inclusive of all taxes",
+        "free_shipping": 449,
+        "ship_more_text": "Add [amount] more for free shipping",
+        "ship_done_text": "You have unlocked [free shipping]",
+        "show_buy_now": true,
+        "show_sticky": true,
+        "update_url": true
+      }
+    },
+    "pb_trust": {
+      "type": "pb-trust-strip",
+      "blocks": {
+        "item_9ojflj": {
+          "type": "item",
+          "settings": {
+            "icon": "handcrafted",
+            "title": "Traditional family recipe",
+            "text": ""
+          }
+        },
+        "item_oQoaF1": {
+          "type": "item",
+          "settings": {
+            "icon": "small-batch",
+            "title": "Small-batch preparation",
+            "text": ""
+          }
+        },
+        "item_Llqsaj": {
+          "type": "item",
+          "settings": {
+            "icon": "jar",
+            "title": "Glass jar packaging",
+            "text": ""
+          }
+        },
+        "item_AIxNKu": {
+          "type": "item",
+          "settings": {
+            "icon": "truck",
+            "title": "Pan-India delivery",
+            "text": ""
+          }
+        }
+      },
+      "block_order": [
+        "item_9ojflj",
+        "item_oQoaF1",
+        "item_Llqsaj",
+        "item_AIxNKu"
+      ],
+      "settings": {}
+    },
+    "pb_ways": {
+      "type": "pb-ways-to-enjoy",
+      "blocks": {
+        "way_8iS2G8": {
+          "type": "way",
+          "settings": {
+            "icon": "roti",
+            "title": "With bajra roti",
+            "text": "A dollop of ghee on hot bajra roti, and a spoon of [product] on the side."
+          }
+        },
+        "way_NPRVdD": {
+          "type": "way",
+          "settings": {
+            "icon": "dal-rice",
+            "title": "With dal-rice",
+            "text": "Mix a little into hot dal-rice. The tang and spice lift the whole plate."
+          }
+        },
+        "way_53X83R": {
+          "type": "way",
+          "settings": {
+            "icon": "lunchbox",
+            "title": "In the lunchbox",
+            "text": "Pack it with paratha or poori. A little taste of home, wherever you are."
+          }
+        }
+      },
+      "block_order": [
+        "way_8iS2G8",
+        "way_NPRVdD",
+        "way_53X83R"
+      ],
+      "settings": {
+        "eyebrow": "On your plate",
+        "heading": "Ways to enjoy [product]",
+        "text": "A spoonful is all it takes to lift an everyday meal."
+      }
+    },
+    "pb_combo": {
+      "type": "pb-combo-upsell",
+      "settings": {
+        "eyebrow": "Better together",
+        "heading": "Get [product] in [combo]",
+        "save_text": "Save [amount] vs buying separately",
+        "button_label": "Add combo to cart",
+        "background": "cream"
+      }
+    },
+    "pb_reviews": {
+      "type": "pb-product-reviews",
+      "settings": {
+        "eyebrow": "Reviews",
+        "heading": "What customers say about [product]",
+        "empty_text": "<p><b>No reviews yet.</b> Tried this pickle? Tell other customers what you thought. Photo reviews are welcome.</p>",
+        "button_label": "Write a review",
+        "background": "page"
+      }
+    },
+    "pb_related": {
+      "type": "pb-related-products",
+      "settings": {
+        "eyebrow": "You may also like",
+        "heading": "More from the barni",
+        "limit": 4,
+        "columns": 4,
+        "background": "cream"
+      }
+    },
+    "pb_newsletter": {
+      "type": "pb-newsletter",
+      "settings": {
+        "heading": "Get first access to new batches",
+        "text": "Restock alerts and new flavours, straight to your inbox.",
+        "placeholder": "Enter your email",
+        "button_label": "Subscribe",
+        "success": "Thank you. You are on the list."
+      }
+    },
     "main": {
       "type": "main-product",
       "disabled": true,
@@ -93,10 +306,18 @@
       "block_order": [
         "ai_gen_block_7b94dbc_ghMRbp"
       ],
-      "settings": {}
+      "settings": {},
+      "disabled": true
     }
   },
   "order": [
+    "pb_main",
+    "pb_trust",
+    "pb_ways",
+    "pb_combo",
+    "pb_reviews",
+    "pb_related",
+    "pb_newsletter",
     "main",
     "blocks_QHkkan",
     "1789553178f0b3372d",

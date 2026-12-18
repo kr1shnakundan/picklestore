@@ -66,6 +66,12 @@ Rules for `pb-*` sections:
 Ratings come from `reviews.rating` / `reviews.rating_count` (filled by most review apps).
 Gallery captions: write an image's alt text as `Caption :: description`.
 
+## Breakpoints
+
+The mockups are desktop only; tablet and phone layouts are our own, at the end of `assets/pb-sections.css`.
+Phone is up to 640 px (hero stacks at 760 px), tablet 641 to 1024 px, desktop above. The product page is
+two columns from 700 px. Check 390, 768, 1024 and 1440 px in the local preview after any layout change.
+
 ## Local preview
 
 `dev/preview/` renders the `pb-*` sections with liquidjs and mock data, then takes screenshots.
