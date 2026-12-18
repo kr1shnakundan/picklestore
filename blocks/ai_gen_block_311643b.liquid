@@ -1,0 +1,130 @@
+{% doc %}
+  @prompt
+    Create a custom Shopify product page section with a premium, clean and modern design.
+    
+    PRODUCT PAGE LAYOUT:
+    
+    Create a two-column product layout on desktop:
+    
+    LEFT SIDE – PRODUCT MEDIA:
+    - Display the product's images and videos in a professional media gallery.
+    - Show multiple product images as thumbnails below or beside the main image.
+    - The main media area should display the selected image or video in a large size.
+    - Support Shopify product images and product videos automatically.
+    - If the product contains a video, display it as part of the media gallery.
+    - Allow customers to click thumbnails to switch the main image/video.
+    - Add left and right navigation arrows on the main image for easy navigation.
+    - Add a small zoom icon on the main image.
+    - Make the gallery fully responsive.
+    - On mobile, display the main image/video with swipe functionality and thumbnails underneath.
+    
+    RIGHT SIDE – PRODUCT INFORMATION:
+    Display the following information in this order:
+    
+    1. Product title
+    2. Product rating/reviews area
+    3. MRP / product price
+    4. Product description
+    5. Product variants, if available
+    6. Quantity selector
+    7. ADD TO CART button
+    8. BUY NOW button
+    
+    PRODUCT TITLE:
+    - Display the Shopify product title dynamically.
+    - Use a large, bold and elegant font.
+    - Keep the title clean and easy to read.
+    
+    PRICE:
+    - Display the current selling price prominently.
+    - If the product has a compare-at price, show:
+      - Current price
+      - Original MRP with strikethrough
+      - Discount percentage
+    - Use the format appropriate for Indian currency, such as ₹400.00.
+    
+    DESCRIPTION:
+    - Display the Shopify product description dynamically.
+    - Allow formatted text, bullet points and basic HTML from the Shopify product description.
+    - Keep the description readable with proper spacing.
+    - Add a "Read More / Read Less" option if the description is long.
+    
+    VARIANTS:
+    - If the product has variants, display them clearly.
+    - Support options such as Size, Weight, Flavor, Quantity, etc.
+    - Use clean buttons/dropdowns for variant selection.
+    - Automatically update the price and availability when a variant is selected.
+    - Do not display the variant selector if the product has no variants.
+    
+    QUANTITY:
+    - Add a quantity selector with:
+      - Minus button
+      - Quantity number
+      - Plus button
+    - Prevent quantity from going below 1.
+    
+    ADD TO CART:
+    - Add a full-width "ADD TO CART" button.
+    - Use a clean outlined or solid button style.
+    - Clicking the button should add the selected variant to the Shopify cart without redirecting the customer.
+    - Show a small confirmation/cart drawer after adding the product.
+    
+    BUY NOW:
+    - Add a separate full-width "BUY NOW" button below Add to Cart.
+    - Clicking Buy Now should immediately take the customer to Shopify checkout with the selected product and quantity.
+    - Make the Buy Now button visually distinct from Add to Cart.
+    
+    MEDIA FUNCTIONALITY:
+    - Support:
+      - Product images
+      - Product videos
+      - External product media supported by Shopify
+    - Videos should have play/pause controls.
+    - Do not autoplay videos with sound.
+    - Maintain consistent image dimensions.
+    - Use object-fit: contain so the product is not cropped.
+    
+    DESKTOP DESIGN:
+    - Two-column layout.
+    - Left media gallery: approximately 55% width.
+    - Right product information: approximately 45% width.
+    - Keep the product information column sticky while scrolling through the media gallery.
+    - Add generous spacing and a premium ecommerce feel.
+    
+    MOBILE DESIGN:
+    - Stack the media gallery above the product information.
+    - Product media should be full width.
+    - Product title, price, description, variants and buttons should appear below.
+    - Add a sticky bottom Add to Cart / Buy Now bar if possible.
+    - Make sure buttons are easy to tap on mobile.
+    
+    THEME CUSTOMIZER SETTINGS:
+    Add Shopify Theme Editor settings for:
+    - Product selection
+    - Image/media aspect ratio
+    - Desktop media width
+    - Show/hide product rating
+    - Show/hide description
+    - Show/hide quantity selector
+    - Show/hide Add to Cart
+    - Show/hide Buy Now
+    - Show/hide sticky mobile buttons
+    - Section spacing
+    - Button style
+    - Image corner radius
+    
+    IMPORTANT:
+    - Make the entire section dynamic and connected to Shopify's product data.
+    - Do not hard-code any product name, price, image, description or variant.
+    - Use Shopify Liquid and native product objects.
+    - Make it compatible with Shopify's cart and checkout system.
+    - Use clean HTML, CSS and JavaScript.
+    - Do not modify the existing header, footer or other sections.
+    - Make this a standalone reusable Shopify product section.
+    - Ensure there are no console errors.
+    - Make the design responsive and optimized for desktop, tablet and mobile.
+    - Keep the overall design minimal, premium and conversion-focused.
+    the image should change when you click on the arrow or the preview , the image is not changing, the product should be detected by the add product automatic not manual
+    add a buy now button , all the detail should be able to auto fetch from the back where we add product size option should be above description 
+{% enddoc %}
+{% assign ai_gen_id = block.id | replace: '_', '' | downcase %}{% assign p = block.settings.product %}{% if p == blank %}{% assign p = product %}{% endif %}{% style %}.ai-{{ai_gen_id}}{display:block;width:100%;padding:40px 20px}.ai-{{ai_gen_id}}__grid{max-width:1200px;width:{{block.settings.desktop_width}}%;margin:auto;display:grid;grid-template-columns:55% 1fr;gap:40px}.ai-{{ai_gen_id}}__stage{aspect-ratio:1/1;position:relative;background:#f5ecdd}.ai-{{ai_gen_id}}__item{display:none;width:100%;height:100%}.ai-{{ai_gen_id}}__item.is-active{display:block}.ai-{{ai_gen_id}} img,.ai-{{ai_gen_id}} video{width:100%;height:100%;object-fit:contain}.ai-{{ai_gen_id}}__thumbs{display:flex;gap:8px;overflow:auto;margin-top:10px}.ai-{{ai_gen_id}}__thumb{width:70px;height:70px;padding:2px;background:white;border:1px solid #bbb}.ai-{{ai_gen_id}}__thumb.is-active{border:2px solid #7a1f2b}.ai-{{ai_gen_id}}__thumb img{object-fit:cover}.ai-{{ai_gen_id}}__arr{position:absolute;top:50%;border:0;border-radius:50%;background:white;width:38px;height:38px}.ai-{{ai_gen_id}}__prev{left:10px}.ai-{{ai_gen_id}}__next{right:10px}.ai-{{ai_gen_id}}__info{position:sticky;top:20px}.ai-{{ai_gen_id}}__title{font-size:42px;color:#5c1620}.ai-{{ai_gen_id}}__price{font-size:26px;font-weight:bold;margin:20px 0}.ai-{{ai_gen_id}}__select{width:100%;padding:12px;margin:6px 0 14px}.ai-{{ai_gen_id}}__button{width:100%;padding:15px;margin-top:10px;cursor:pointer}.ai-{{ai_gen_id}}__cart{background:#7a1f2b;color:white;border:0}.ai-{{ai_gen_id}}__buy{background:#3a2a20;color:white;border:0}@media(max-width:749px){.ai-{{ai_gen_id}}__grid{display:block;width:100%}.ai-{{ai_gen_id}}__info{position:static;margin-top:25px}}{% endstyle %}<product-detail-{{ai_gen_id}} class="ai-{{ai_gen_id}}" {{block.shopify_attributes}}>{% if p != blank %}<div class="ai-{{ai_gen_id}}__grid"><div><div class="ai-{{ai_gen_id}}__stage">{% for m in p.media %}<div class="ai-{{ai_gen_id}}__item{% if forloop.first %} is-active{% endif %}" data-i="{{forloop.index0}}">{% case m.media_type %}{% when 'image' %}{{m|image_url:width:1600|image_tag:loading:'lazy',alt:m.alt|escape}}{% when 'video' %}{{m|video_tag:controls:true}}{% when 'external_video' %}{{m|external_video_tag}}{% endcase %}</div>{% endfor %}<button class="ai-{{ai_gen_id}}__arr ai-{{ai_gen_id}}__prev" data-prev type="button">‹</button><button class="ai-{{ai_gen_id}}__arr ai-{{ai_gen_id}}__next" data-next type="button">›</button></div><div class="ai-{{ai_gen_id}}__thumbs">{% for m in p.media %}<button class="ai-{{ai_gen_id}}__thumb{% if forloop.first %} is-active{% endif %}" data-t="{{forloop.index0}}" type="button">{{m.preview_image|image_url:width:120|image_tag:loading:'lazy'}}</button>{% endfor %}</div></div><div class="ai-{{ai_gen_id}}__info"><h1 class="ai-{{ai_gen_id}}__title">{{p.title}}</h1><div class="ai-{{ai_gen_id}}__price">{{p.selected_or_first_available_variant.price|money}}</div>{% for o in p.options_with_values %}<label>{{o.name}}<select class="ai-{{ai_gen_id}}__select" data-o="{{forloop.index0}}">{% for v in o.values %}<option>{{v}}</option>{% endfor %}</select></label>{% endfor %}<div>{{p.description}}</div><input type="hidden" data-v value="{{p.selected_or_first_available_variant.id}}"><button class="ai-{{ai_gen_id}}__button ai-{{ai_gen_id}}__cart" data-add type="button">Add to cart</button><button class="ai-{{ai_gen_id}}__button ai-{{ai_gen_id}}__buy" data-buy type="button">Buy now</button><p data-msg></p></div></div>{% endif %}</product-detail-{{ai_gen_id}}><script>(function(){class X{{ai_gen_id}} extends HTMLElement{connectedCallback(){this.a=[...this.querySelectorAll('[data-i]')];this.t=[...this.querySelectorAll('[data-t]')];this.n=0;this.v={{p.variants|json}};this.q();this.querySelector('[data-prev]')?.addEventListener('click',()=>this.q(this.n-1));this.querySelector('[data-next]')?.addEventListener('click',()=>this.q(this.n+1));this.t.forEach(x=>x.onclick=()=>this.q(+x.dataset.t));this.querySelector('[data-add]')?.addEventListener('click',()=>fetch('/cart/add.js',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({items:[{id:+this.querySelector('[data-v]').value,quantity:1}]})}).then(()=>this.querySelector('[data-msg]').textContent='Added to cart'));this.querySelector('[data-buy]')?.addEventListener('click',()=>location.href='/cart/'+this.querySelector('[data-v]').value+':1')}q(n){if(n!==undefined)this.n=(n+this.a.length)%this.a.length;this.a.forEach((x,i)=>x.classList.toggle('is-active',i==this.n));this.t.forEach((x,i)=>x.classList.toggle('is-active',i==this.n))}}customElements.define('product-detail-{{ai_gen_id}}',X{{ai_gen_id}})})();</script>{% schema %}{"name":"Product page","settings":[{"type":"product","id":"product","label":"Product"},{"type":"range","id":"desktop_width","label":"Desktop width","min":50,"max":100,"step":5,"unit":"%","default":100}],"presets":[{"name":"Product page"}],"tag":null,"class":"product-page"}{% endschema %}

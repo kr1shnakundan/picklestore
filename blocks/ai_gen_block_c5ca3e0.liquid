@@ -1,0 +1,1436 @@
+{% doc %}
+  @prompt
+    Create a premium Interactive Product Recommendation section for my Shopify store inspired by the attached design. The section should include a heading, subheading, and a "Shop Collection" button above an illustrated family scene. Place clickable "+" hotspots over different family members, each with a customizable speech bubble showing Hindi and English text (e.g., sweet, spicy, tangy, mango, etc.). When a hotspot is clicked, display a beautiful product card with the selected Shopify product's image, title, description, price, and a "Shop Now" button.
+    
+    Make the entire section fully customizable through the Shopify Theme Editor. I should be able to change the background image, heading, button, hotspot positions, speech bubble text, colors, and assign a different Shopify product to each hotspot. Support up to 12 hotspots.
+    
+    The design must be fully responsive. On desktop, the product card should appear beside the clicked hotspot. On mobile, it should open as a bottom sheet or centered popup with smaller speech bubbles and touch-friendly hotspots. Ensure there is no horizontal scrolling, no overlapping elements, and all hotspots remain easy to tap. The layout should be clean, modern, fast-loading, and optimized for all screen sizes while matching the look and feel of the reference design.
+{% enddoc %}
+{% assign ai_gen_id = block.id | replace: '_', '' | downcase %}
+
+{% style %}
+  .ai-product-rec-{{ ai_gen_id }} {
+    display: block;
+    position: relative;
+    width: 100%;
+    background-color: {{ block.settings.background_color }};
+    padding: {{ block.settings.section_padding }}px 20px;
+    overflow: hidden;
+  }
+
+  .ai-product-rec-container-{{ ai_gen_id }} {
+    max-width: {{ block.settings.max_width }}px;
+    margin: 0 auto;
+  }
+
+  .ai-product-rec-header-{{ ai_gen_id }} {
+    text-align: center;
+    margin-bottom: 40px;
+  }
+
+  .ai-product-rec-heading-{{ ai_gen_id }} {
+    font-size: {{ block.settings.heading_size }}px;
+    color: {{ block.settings.heading_color }};
+    margin: 0 0 12px;
+    font-weight: 700;
+  }
+
+  .ai-product-rec-subheading-{{ ai_gen_id }} {
+    font-size: {{ block.settings.subheading_size }}px;
+    color: {{ block.settings.subheading_color }};
+    margin: 0 0 24px;
+  }
+
+  .ai-product-rec-cta-{{ ai_gen_id }} {
+    display: inline-block;
+    padding: 14px 32px;
+    background-color: {{ block.settings.cta_bg_color }};
+    color: {{ block.settings.cta_text_color }};
+    text-decoration: none;
+    border-radius: {{ block.settings.cta_border_radius }}px;
+    font-size: {{ block.settings.cta_font_size }}px;
+    font-weight: 600;
+    transition: all 0.3s ease;
+  }
+
+  .ai-product-rec-cta-{{ ai_gen_id }}:hover {
+    background-color: {{ block.settings.cta_hover_bg_color }};
+    transform: translateY(-2px);
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+  }
+
+  .ai-product-rec-scene-{{ ai_gen_id }} {
+    position: relative;
+    width: 100%;
+    margin: 0 auto;
+  }
+
+  .ai-product-rec-image-wrapper-{{ ai_gen_id }} {
+    position: relative;
+    width: 100%;
+    display: block;
+  }
+
+  .ai-product-rec-image-{{ ai_gen_id }} {
+    width: 100%;
+    height: auto;
+    display: block;
+    border-radius: {{ block.settings.image_border_radius }}px;
+  }
+
+  .ai-product-rec-placeholder-{{ ai_gen_id }} {
+    width: 100%;
+    min-height: 500px;
+    background-color: #f4f4f4;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: {{ block.settings.image_border_radius }}px;
+    position: relative;
+  }
+
+  .ai-product-rec-placeholder-{{ ai_gen_id }} svg {
+    width: 100%;
+    height: 100%;
+    max-width: 600px;
+    max-height: 600px;
+  }
+
+  .ai-product-rec-empty-state-{{ ai_gen_id }} {
+    position: absolute;
+    bottom: 30px;
+    left: 50%;
+    transform: translateX(-50%);
+    padding: 12px 24px;
+    background-color: rgba(255, 255, 255, 0.9);
+    border-radius: 8px;
+    font-size: 14px;
+    color: #666;
+    text-align: center;
+  }
+
+  .ai-product-rec-hotspot-{{ ai_gen_id }} {
+    position: absolute;
+    z-index: 10;
+  }
+
+  .ai-product-rec-hotspot-btn-{{ ai_gen_id }} {
+    width: {{ block.settings.hotspot_size }}px;
+    height: {{ block.settings.hotspot_size }}px;
+    border-radius: 50%;
+    background-color: {{ block.settings.hotspot_bg_color }};
+    border: 3px solid {{ block.settings.hotspot_border_color }};
+    color: {{ block.settings.hotspot_icon_color }};
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.15);
+    padding: 0;
+  }
+
+  .ai-product-rec-hotspot-btn-{{ ai_gen_id }}:hover {
+    transform: scale(1.15);
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.25);
+  }
+
+  .ai-product-rec-hotspot-btn-{{ ai_gen_id }}.active {
+    background-color: {{ block.settings.hotspot_active_bg_color }};
+    border-color: {{ block.settings.hotspot_active_border_color }};
+  }
+
+  .ai-product-rec-hotspot-btn-{{ ai_gen_id }} svg {
+    width: 60%;
+    height: 60%;
+  }
+
+  .ai-product-rec-bubble-{{ ai_gen_id }} {
+    position: absolute;
+    bottom: calc(100% + 12px);
+    left: 50%;
+    transform: translateX(-50%);
+    background-color: {{ block.settings.bubble_bg_color }};
+    color: {{ block.settings.bubble_text_color }};
+    padding: 10px 16px;
+    border-radius: {{ block.settings.bubble_border_radius }}px;
+    font-size: {{ block.settings.bubble_font_size }}px;
+    white-space: nowrap;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+    pointer-events: none;
+    font-weight: 600;
+  }
+
+  .ai-product-rec-bubble-{{ ai_gen_id }}::after {
+    content: '';
+    position: absolute;
+    top: 100%;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 0;
+    height: 0;
+    border-left: 8px solid transparent;
+    border-right: 8px solid transparent;
+    border-top: 8px solid {{ block.settings.bubble_bg_color }};
+  }
+
+  .ai-product-rec-product-card-{{ ai_gen_id }} {
+    position: absolute;
+    background-color: {{ block.settings.card_bg_color }};
+    border-radius: {{ block.settings.card_border_radius }}px;
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.15);
+    padding: 24px;
+    width: {{ block.settings.card_width }}px;
+    max-width: 90vw;
+    z-index: 100;
+    opacity: 0;
+    visibility: hidden;
+    transition: all 0.3s ease;
+    pointer-events: none;
+  }
+
+  .ai-product-rec-product-card-{{ ai_gen_id }}.active {
+    opacity: 1;
+    visibility: visible;
+    pointer-events: auto;
+  }
+
+  .ai-product-rec-card-close-{{ ai_gen_id }} {
+    position: absolute;
+    top: 12px;
+    right: 12px;
+    background: none;
+    border: none;
+    cursor: pointer;
+    padding: 4px;
+    color: {{ block.settings.card_text_color }};
+    opacity: 0.7;
+    transition: opacity 0.2s ease;
+    z-index: 1;
+  }
+
+  .ai-product-rec-card-close-{{ ai_gen_id }}:hover {
+    opacity: 1;
+  }
+
+  .ai-product-rec-card-image-{{ ai_gen_id }} {
+    width: 100%;
+    height: 200px;
+    object-fit: cover;
+    border-radius: 8px;
+    margin-bottom: 16px;
+  }
+
+  .ai-product-rec-card-image-placeholder-{{ ai_gen_id }} {
+    width: 100%;
+    height: 200px;
+    background-color: #f4f4f4;
+    border-radius: 8px;
+    margin-bottom: 16px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .ai-product-rec-card-image-placeholder-{{ ai_gen_id }} svg {
+    width: 80px;
+    height: 80px;
+    opacity: 0.3;
+  }
+
+  .ai-product-rec-card-title-{{ ai_gen_id }} {
+    font-size: 20px;
+    font-weight: 700;
+    color: {{ block.settings.card_text_color }};
+    margin: 0 0 8px;
+  }
+
+  .ai-product-rec-card-desc-{{ ai_gen_id }} {
+    font-size: 14px;
+    color: {{ block.settings.card_text_color }};
+    opacity: 0.8;
+    margin: 0 0 12px;
+    line-height: 1.5;
+  }
+
+  .ai-product-rec-card-price-{{ ai_gen_id }} {
+    font-size: 22px;
+    font-weight: 700;
+    color: {{ block.settings.card_price_color }};
+    margin: 0 0 16px;
+  }
+
+  .ai-product-rec-card-btn-{{ ai_gen_id }} {
+    display: block;
+    width: 100%;
+    padding: 12px 24px;
+    background-color: {{ block.settings.card_btn_bg_color }};
+    color: {{ block.settings.card_btn_text_color }};
+    text-align: center;
+    text-decoration: none;
+    border-radius: {{ block.settings.card_btn_border_radius }}px;
+    font-weight: 600;
+    transition: all 0.3s ease;
+  }
+
+  .ai-product-rec-card-btn-{{ ai_gen_id }}:hover {
+    background-color: {{ block.settings.card_btn_hover_bg_color }};
+    transform: translateY(-2px);
+  }
+
+  .ai-product-rec-card-empty-{{ ai_gen_id }} {
+    text-align: center;
+    padding: 20px;
+    color: #999;
+    font-style: italic;
+  }
+
+  .ai-product-rec-overlay-{{ ai_gen_id }} {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background-color: rgba(0, 0, 0, 0.5);
+    z-index: 99;
+    opacity: 0;
+    visibility: hidden;
+    transition: all 0.3s ease;
+  }
+
+  .ai-product-rec-overlay-{{ ai_gen_id }}.active {
+    opacity: 1;
+    visibility: visible;
+  }
+
+  @media screen and (min-width: 750px) {
+    .ai-product-rec-product-card-{{ ai_gen_id }} {
+      position: absolute;
+    }
+  }
+
+  @media screen and (max-width: 749px) {
+    .ai-product-rec-heading-{{ ai_gen_id }} {
+      font-size: calc({{ block.settings.heading_size }}px * 0.7);
+    }
+
+    .ai-product-rec-subheading-{{ ai_gen_id }} {
+      font-size: calc({{ block.settings.subheading_size }}px * 0.85);
+    }
+
+    .ai-product-rec-hotspot-btn-{{ ai_gen_id }} {
+      width: calc({{ block.settings.hotspot_size }}px * 0.8);
+      height: calc({{ block.settings.hotspot_size }}px * 0.8);
+    }
+
+    .ai-product-rec-bubble-{{ ai_gen_id }} {
+      font-size: calc({{ block.settings.bubble_font_size }}px * 0.85);
+      padding: 8px 12px;
+    }
+
+    .ai-product-rec-product-card-{{ ai_gen_id }} {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      width: 100%;
+      max-width: 100%;
+      border-radius: {{ block.settings.card_border_radius }}px {{ block.settings.card_border_radius }}px 0 0;
+      max-height: 80vh;
+      overflow-y: auto;
+      transform: translateY(100%);
+    }
+
+    .ai-product-rec-product-card-{{ ai_gen_id }}.active {
+      transform: translateY(0);
+    }
+
+    .ai-product-rec-header-{{ ai_gen_id }} {
+      margin-bottom: 24px;
+    }
+  }
+{% endstyle %}
+
+<ai-product-rec-{{ ai_gen_id }} class="ai-product-rec-{{ ai_gen_id }}" {{ block.shopify_attributes }}>
+  <div class="ai-product-rec-container-{{ ai_gen_id }}">
+    <div class="ai-product-rec-header-{{ ai_gen_id }}">
+      {% if block.settings.heading != blank %}
+        <h2 class="ai-product-rec-heading-{{ ai_gen_id }}">{{ block.settings.heading }}</h2>
+      {% endif %}
+      {% if block.settings.subheading != blank %}
+        <p class="ai-product-rec-subheading-{{ ai_gen_id }}">{{ block.settings.subheading }}</p>
+      {% endif %}
+      {% if block.settings.cta_text != blank and block.settings.cta_link != blank %}
+        <a href="{{ block.settings.cta_link }}" class="ai-product-rec-cta-{{ ai_gen_id }}">
+          {{ block.settings.cta_text }}
+        </a>
+      {% endif %}
+    </div>
+
+    <div class="ai-product-rec-scene-{{ ai_gen_id }}">
+      <div class="ai-product-rec-image-wrapper-{{ ai_gen_id }}">
+        {% if block.settings.scene_image %}
+          <img
+            src="{{ block.settings.scene_image | image_url: width: 1600 }}"
+            alt="{{ block.settings.scene_image.alt | escape }}"
+            class="ai-product-rec-image-{{ ai_gen_id }}"
+            loading="lazy"
+            width="{{ block.settings.scene_image.width }}"
+            height="{{ block.settings.scene_image.height }}"
+          >
+        {% else %}
+          <div class="ai-product-rec-placeholder-{{ ai_gen_id }}">
+            {{ 'hero-apparel-1' | placeholder_svg_tag }}
+            <div class="ai-product-rec-empty-state-{{ ai_gen_id }}">
+              Add your family scene or illustration image
+            </div>
+          </div>
+        {% endif %}
+
+        {% for i in (1..12) %}
+          {% liquid
+            assign hotspot_enabled_key = 'hotspot_' | append: i | append: '_enabled'
+            assign hotspot_x_key = 'hotspot_' | append: i | append: '_x'
+            assign hotspot_y_key = 'hotspot_' | append: i | append: '_y'
+            assign bubble_text_key = 'hotspot_' | append: i | append: '_bubble_text'
+            assign product_key = 'hotspot_' | append: i | append: '_product'
+
+            assign hotspot_enabled = block.settings[hotspot_enabled_key]
+            assign hotspot_x = block.settings[hotspot_x_key]
+            assign hotspot_y = block.settings[hotspot_y_key]
+            assign bubble_text = block.settings[bubble_text_key]
+            assign product = block.settings[product_key]
+          %}
+
+          {% if hotspot_enabled %}
+            <div
+              class="ai-product-rec-hotspot-{{ ai_gen_id }}"
+              style="left: {{ hotspot_x }}%; top: {{ hotspot_y }}%;"
+              data-hotspot-id="{{ i }}"
+            >
+              <button
+                class="ai-product-rec-hotspot-btn-{{ ai_gen_id }}"
+                aria-label="View product recommendation"
+                aria-expanded="false"
+              >
+                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
+                  <line x1="12" y1="5" x2="12" y2="19"></line>
+                  <line x1="5" y1="12" x2="19" y2="12"></line>
+                </svg>
+              </button>
+              {% if bubble_text != blank %}
+                <div class="ai-product-rec-bubble-{{ ai_gen_id }}">{{ bubble_text }}</div>
+              {% endif %}
+            </div>
+          {% endif %}
+        {% endfor %}
+      </div>
+
+      <div class="ai-product-rec-overlay-{{ ai_gen_id }}"></div>
+
+      {% for i in (1..12) %}
+        {% liquid
+          assign hotspot_enabled_key = 'hotspot_' | append: i | append: '_enabled'
+          assign product_key = 'hotspot_' | append: i | append: '_product'
+          assign hotspot_enabled = block.settings[hotspot_enabled_key]
+          assign product = block.settings[product_key]
+        %}
+
+        {% if hotspot_enabled %}
+          <div class="ai-product-rec-product-card-{{ ai_gen_id }}" data-card-id="{{ i }}">
+            <button class="ai-product-rec-card-close-{{ ai_gen_id }}" aria-label="Close">
+              <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <line x1="18" y1="6" x2="6" y2="18"></line>
+                <line x1="6" y1="6" x2="18" y2="18"></line>
+              </svg>
+            </button>
+
+            {% if product != blank %}
+              {% if product.featured_image %}
+                <img
+                  src="{{ product.featured_image | image_url: width: 400 }}"
+                  alt="{{ product.featured_image.alt | escape }}"
+                  class="ai-product-rec-card-image-{{ ai_gen_id }}"
+                  loading="lazy"
+                  width="400"
+                  height="400"
+                >
+              {% else %}
+                <div class="ai-product-rec-card-image-placeholder-{{ ai_gen_id }}">
+                  {{ 'product-1' | placeholder_svg_tag }}
+                </div>
+              {% endif %}
+
+              <h3 class="ai-product-rec-card-title-{{ ai_gen_id }}">{{ product.title }}</h3>
+
+              {% if product.description != blank %}
+                <p class="ai-product-rec-card-desc-{{ ai_gen_id }}">
+                  {{ product.description | strip_html | truncate: 120 }}
+                </p>
+              {% endif %}
+
+              <div class="ai-product-rec-card-price-{{ ai_gen_id }}">
+                {{ product.price | money }}
+              </div>
+
+              <a href="{{ product.url }}" class="ai-product-rec-card-btn-{{ ai_gen_id }}">
+                {{ block.settings.card_btn_text }}
+              </a>
+            {% else %}
+              <div class="ai-product-rec-card-empty-{{ ai_gen_id }}">
+                Select a product for this hotspot in the theme editor
+              </div>
+            {% endif %}
+          </div>
+        {% endif %}
+      {% endfor %}
+    </div>
+  </div>
+</ai-product-rec-{{ ai_gen_id }}>
+
+<script>
+  (function() {
+    class AiProductRec{{ ai_gen_id }} extends HTMLElement {
+      constructor() {
+        super();
+        this.activeCard = null;
+      }
+
+      connectedCallback() {
+        this.hotspots = this.querySelectorAll('.ai-product-rec-hotspot-{{ ai_gen_id }}');
+        this.cards = this.querySelectorAll('.ai-product-rec-product-card-{{ ai_gen_id }}');
+        this.overlay = this.querySelector('.ai-product-rec-overlay-{{ ai_gen_id }}');
+        this.setupEventListeners();
+      }
+
+      setupEventListeners() {
+        this.hotspots.forEach((hotspot) => {
+          const button = hotspot.querySelector('.ai-product-rec-hotspot-btn-{{ ai_gen_id }}');
+          const hotspotId = hotspot.getAttribute('data-hotspot-id');
+          const card = this.querySelector(`.ai-product-rec-product-card-{{ ai_gen_id }}[data-card-id="${hotspotId}"]`);
+
+          if (button && card) {
+            button.addEventListener('click', (e) => {
+              e.stopPropagation();
+              this.toggleCard(hotspot, button, card);
+            });
+
+            const closeBtn = card.querySelector('.ai-product-rec-card-close-{{ ai_gen_id }}');
+            if (closeBtn) {
+              closeBtn.addEventListener('click', (e) => {
+                e.stopPropagation();
+                this.closeCard(button, card);
+              });
+            }
+          }
+        });
+
+        if (this.overlay) {
+          this.overlay.addEventListener('click', () => {
+            this.closeAllCards();
+          });
+        }
+
+        document.addEventListener('click', (e) => {
+          if (!e.target.closest('.ai-product-rec-product-card-{{ ai_gen_id }}') &&
+              !e.target.closest('.ai-product-rec-hotspot-btn-{{ ai_gen_id }}')) {
+            this.closeAllCards();
+          }
+        });
+      }
+
+      toggleCard(hotspot, button, card) {
+        const isActive = card.classList.contains('active');
+
+        this.closeAllCards();
+
+        if (!isActive) {
+          this.openCard(hotspot, button, card);
+        }
+      }
+
+      openCard(hotspot, button, card) {
+        button.classList.add('active');
+        button.setAttribute('aria-expanded', 'true');
+        card.classList.add('active');
+        
+        if (this.overlay) {
+          this.overlay.classList.add('active');
+        }
+
+        this.activeCard = card;
+
+        if (window.innerWidth >= 750) {
+          this.positionCard(hotspot, card);
+        }
+      }
+
+      closeCard(button, card) {
+        button.classList.remove('active');
+        button.setAttribute('aria-expanded', 'false');
+        card.classList.remove('active');
+        
+        if (this.overlay) {
+          this.overlay.classList.remove('active');
+        }
+
+        if (this.activeCard === card) {
+          this.activeCard = null;
+        }
+      }
+
+      closeAllCards() {
+        this.hotspots.forEach((hotspot) => {
+          const button = hotspot.querySelector('.ai-product-rec-hotspot-btn-{{ ai_gen_id }}');
+          const hotspotId = hotspot.getAttribute('data-hotspot-id');
+          const card = this.querySelector(`.ai-product-rec-product-card-{{ ai_gen_id }}[data-card-id="${hotspotId}"]`);
+
+          if (button && card) {
+            this.closeCard(button, card);
+          }
+        });
+      }
+
+      positionCard(hotspot, card) {
+        const hotspotRect = hotspot.getBoundingClientRect();
+        const imageWrapper = this.querySelector('.ai-product-rec-image-wrapper-{{ ai_gen_id }}');
+        const imageRect = imageWrapper.getBoundingClientRect();
+        const cardWidth = card.offsetWidth;
+        const cardHeight = card.offsetHeight;
+
+        const hotspotCenterX = hotspotRect.left + hotspotRect.width / 2 - imageRect.left;
+        const hotspotCenterY = hotspotRect.top + hotspotRect.height / 2 - imageRect.top;
+
+        const spaceRight = imageRect.width - hotspotCenterX;
+        const spaceLeft = hotspotCenterX;
+        const spaceBottom = imageRect.height - hotspotCenterY;
+        const spaceTop = hotspotCenterY;
+
+        let left, top;
+
+        if (spaceRight >= cardWidth + 20) {
+          left = hotspotCenterX + 20;
+          top = Math.max(0, Math.min(hotspotCenterY - cardHeight / 2, imageRect.height - cardHeight));
+        } else if (spaceLeft >= cardWidth + 20) {
+          left = hotspotCenterX - cardWidth - 20;
+          top = Math.max(0, Math.min(hotspotCenterY - cardHeight / 2, imageRect.height - cardHeight));
+        } else if (spaceBottom >= cardHeight + 20) {
+          top = hotspotCenterY + 20;
+          left = Math.max(0, Math.min(hotspotCenterX - cardWidth / 2, imageRect.width - cardWidth));
+        } else {
+          top = Math.max(0, hotspotCenterY - cardHeight - 20);
+          left = Math.max(0, Math.min(hotspotCenterX - cardWidth / 2, imageRect.width - cardWidth));
+        }
+
+        card.style.left = left + 'px';
+        card.style.top = top + 'px';
+      }
+    }
+
+    customElements.define('ai-product-rec-{{ ai_gen_id }}', AiProductRec{{ ai_gen_id }});
+  })();
+</script>
+
+{% schema %}
+{
+  "name": "Product recommendations",
+  "tag": null,
+  "settings": [
+    {
+      "type": "header",
+      "content": "Section header"
+    },
+    {
+      "type": "inline_richtext",
+      "id": "heading",
+      "label": "Heading",
+      "default": "Find Your Perfect Pickle"
+    },
+    {
+      "type": "inline_richtext",
+      "id": "subheading",
+      "label": "Subheading",
+      "default": "Click on family members to discover their favorite flavors"
+    },
+    {
+      "type": "inline_richtext",
+      "id": "cta_text",
+      "label": "Button text",
+      "default": "Shop Collection"
+    },
+    {
+      "type": "url",
+      "id": "cta_link",
+      "label": "Button link"
+    },
+    {
+      "type": "range",
+      "id": "heading_size",
+      "label": "Heading size",
+      "min": 20,
+      "max": 60,
+      "step": 2,
+      "unit": "px",
+      "default": 36
+    },
+    {
+      "type": "range",
+      "id": "subheading_size",
+      "label": "Subheading size",
+      "min": 12,
+      "max": 30,
+      "step": 2,
+      "unit": "px",
+      "default": 16
+    },
+    {
+      "type": "header",
+      "content": "Scene image"
+    },
+    {
+      "type": "image_picker",
+      "id": "scene_image",
+      "label": "Background image"
+    },
+    {
+      "type": "range",
+      "id": "image_border_radius",
+      "label": "Image border radius",
+      "min": 0,
+      "max": 40,
+      "step": 2,
+      "unit": "px",
+      "default": 12
+    },
+    {
+      "type": "header",
+      "content": "Layout"
+    },
+    {
+      "type": "range",
+      "id": "max_width",
+      "label": "Maximum width",
+      "min": 800,
+      "max": 1600,
+      "step": 50,
+      "unit": "px",
+      "default": 1200
+    },
+    {
+      "type": "range",
+      "id": "section_padding",
+      "label": "Section padding",
+      "min": 20,
+      "max": 100,
+      "step": 5,
+      "unit": "px",
+      "default": 60
+    },
+    {
+      "type": "header",
+      "content": "Hotspot style"
+    },
+    {
+      "type": "range",
+      "id": "hotspot_size",
+      "label": "Hotspot size",
+      "min": 30,
+      "max": 70,
+      "step": 5,
+      "unit": "px",
+      "default": 45
+    },
+    {
+      "type": "color",
+      "id": "hotspot_bg_color",
+      "label": "Background",
+      "default": "#ffffff"
+    },
+    {
+      "type": "color",
+      "id": "hotspot_border_color",
+      "label": "Border",
+      "default": "#7a1f2b"
+    },
+    {
+      "type": "color",
+      "id": "hotspot_icon_color",
+      "label": "Icon",
+      "default": "#7a1f2b"
+    },
+    {
+      "type": "color",
+      "id": "hotspot_active_bg_color",
+      "label": "Active background",
+      "default": "#7a1f2b"
+    },
+    {
+      "type": "color",
+      "id": "hotspot_active_border_color",
+      "label": "Active border",
+      "default": "#5c1620"
+    },
+    {
+      "type": "header",
+      "content": "Speech bubble style"
+    },
+    {
+      "type": "range",
+      "id": "bubble_font_size",
+      "label": "Font size",
+      "min": 10,
+      "max": 20,
+      "step": 1,
+      "unit": "px",
+      "default": 13
+    },
+    {
+      "type": "range",
+      "id": "bubble_border_radius",
+      "label": "Border radius",
+      "min": 4,
+      "max": 20,
+      "step": 2,
+      "unit": "px",
+      "default": 8
+    },
+    {
+      "type": "color",
+      "id": "bubble_bg_color",
+      "label": "Background",
+      "default": "#f5ecdd"
+    },
+    {
+      "type": "color",
+      "id": "bubble_text_color",
+      "label": "Text",
+      "default": "#3a2a20"
+    },
+    {
+      "type": "header",
+      "content": "Product card style"
+    },
+    {
+      "type": "range",
+      "id": "card_width",
+      "label": "Card width",
+      "min": 250,
+      "max": 400,
+      "step": 10,
+      "unit": "px",
+      "default": 320
+    },
+    {
+      "type": "range",
+      "id": "card_border_radius",
+      "label": "Border radius",
+      "min": 8,
+      "max": 30,
+      "step": 2,
+      "unit": "px",
+      "default": 16
+    },
+    {
+      "type": "color",
+      "id": "card_bg_color",
+      "label": "Background",
+      "default": "#ffffff"
+    },
+    {
+      "type": "color",
+      "id": "card_text_color",
+      "label": "Text",
+      "default": "#3a2a20"
+    },
+    {
+      "type": "color",
+      "id": "card_price_color",
+      "label": "Price",
+      "default": "#7a1f2b"
+    },
+    {
+      "type": "inline_richtext",
+      "id": "card_btn_text",
+      "label": "Button text",
+      "default": "Shop Now"
+    },
+    {
+      "type": "range",
+      "id": "card_btn_border_radius",
+      "label": "Button border radius",
+      "min": 4,
+      "max": 30,
+      "step": 2,
+      "unit": "px",
+      "default": 8
+    },
+    {
+      "type": "color",
+      "id": "card_btn_bg_color",
+      "label": "Button background",
+      "default": "#7a1f2b"
+    },
+    {
+      "type": "color",
+      "id": "card_btn_text_color",
+      "label": "Button text",
+      "default": "#ffffff"
+    },
+    {
+      "type": "color",
+      "id": "card_btn_hover_bg_color",
+      "label": "Button hover background",
+      "default": "#5c1620"
+    },
+    {
+      "type": "header",
+      "content": "Colors"
+    },
+    {
+      "type": "color",
+      "id": "background_color",
+      "label": "Section background",
+      "default": "#ffffff"
+    },
+    {
+      "type": "color",
+      "id": "heading_color",
+      "label": "Heading",
+      "default": "#3a2a20"
+    },
+    {
+      "type": "color",
+      "id": "subheading_color",
+      "label": "Subheading",
+      "default": "#3a2a20"
+    },
+    {
+      "type": "range",
+      "id": "cta_font_size",
+      "label": "CTA font size",
+      "min": 12,
+      "max": 24,
+      "step": 1,
+      "unit": "px",
+      "default": 16
+    },
+    {
+      "type": "range",
+      "id": "cta_border_radius",
+      "label": "CTA border radius",
+      "min": 4,
+      "max": 30,
+      "step": 2,
+      "unit": "px",
+      "default": 8
+    },
+    {
+      "type": "color",
+      "id": "cta_bg_color",
+      "label": "CTA background",
+      "default": "#7a1f2b"
+    },
+    {
+      "type": "color",
+      "id": "cta_text_color",
+      "label": "CTA text",
+      "default": "#ffffff"
+    },
+    {
+      "type": "color",
+      "id": "cta_hover_bg_color",
+      "label": "CTA hover background",
+      "default": "#5c1620"
+    },
+    {
+      "type": "header",
+      "content": "Hotspot 1"
+    },
+    {
+      "type": "checkbox",
+      "id": "hotspot_1_enabled",
+      "label": "Enable",
+      "default": true
+    },
+    {
+      "type": "range",
+      "id": "hotspot_1_x",
+      "label": "Horizontal position",
+      "min": 0,
+      "max": 100,
+      "step": 1,
+      "unit": "%",
+      "default": 20
+    },
+    {
+      "type": "range",
+      "id": "hotspot_1_y",
+      "label": "Vertical position",
+      "min": 0,
+      "max": 100,
+      "step": 1,
+      "unit": "%",
+      "default": 30
+    },
+    {
+      "type": "text",
+      "id": "hotspot_1_bubble_text",
+      "label": "Speech bubble text",
+      "default": "Sweet / मीठा"
+    },
+    {
+      "type": "product",
+      "id": "hotspot_1_product",
+      "label": "Product"
+    },
+    {
+      "type": "header",
+      "content": "Hotspot 2"
+    },
+    {
+      "type": "checkbox",
+      "id": "hotspot_2_enabled",
+      "label": "Enable",
+      "default": true
+    },
+    {
+      "type": "range",
+      "id": "hotspot_2_x",
+      "label": "Horizontal position",
+      "min": 0,
+      "max": 100,
+      "step": 1,
+      "unit": "%",
+      "default": 40
+    },
+    {
+      "type": "range",
+      "id": "hotspot_2_y",
+      "label": "Vertical position",
+      "min": 0,
+      "max": 100,
+      "step": 1,
+      "unit": "%",
+      "default": 25
+    },
+    {
+      "type": "text",
+      "id": "hotspot_2_bubble_text",
+      "label": "Speech bubble text",
+      "default": "Spicy / तीखा"
+    },
+    {
+      "type": "product",
+      "id": "hotspot_2_product",
+      "label": "Product"
+    },
+    {
+      "type": "header",
+      "content": "Hotspot 3"
+    },
+    {
+      "type": "checkbox",
+      "id": "hotspot_3_enabled",
+      "label": "Enable",
+      "default": true
+    },
+    {
+      "type": "range",
+      "id": "hotspot_3_x",
+      "label": "Horizontal position",
+      "min": 0,
+      "max": 100,
+      "step": 1,
+      "unit": "%",
+      "default": 60
+    },
+    {
+      "type": "range",
+      "id": "hotspot_3_y",
+      "label": "Vertical position",
+      "min": 0,
+      "max": 100,
+      "step": 1,
+      "unit": "%",
+      "default": 35
+    },
+    {
+      "type": "text",
+      "id": "hotspot_3_bubble_text",
+      "label": "Speech bubble text",
+      "default": "Tangy / खट्टा"
+    },
+    {
+      "type": "product",
+      "id": "hotspot_3_product",
+      "label": "Product"
+    },
+    {
+      "type": "header",
+      "content": "Hotspot 4"
+    },
+    {
+      "type": "checkbox",
+      "id": "hotspot_4_enabled",
+      "label": "Enable",
+      "default": true
+    },
+    {
+      "type": "range",
+      "id": "hotspot_4_x",
+      "label": "Horizontal position",
+      "min": 0,
+      "max": 100,
+      "step": 1,
+      "unit": "%",
+      "default": 80
+    },
+    {
+      "type": "range",
+      "id": "hotspot_4_y",
+      "label": "Vertical position",
+      "min": 0,
+      "max": 100,
+      "step": 1,
+      "unit": "%",
+      "default": 30
+    },
+    {
+      "type": "text",
+      "id": "hotspot_4_bubble_text",
+      "label": "Speech bubble text",
+      "default": "Mango / आम"
+    },
+    {
+      "type": "product",
+      "id": "hotspot_4_product",
+      "label": "Product"
+    },
+    {
+      "type": "header",
+      "content": "Hotspot 5"
+    },
+    {
+      "type": "checkbox",
+      "id": "hotspot_5_enabled",
+      "label": "Enable",
+      "default": false
+    },
+    {
+      "type": "range",
+      "id": "hotspot_5_x",
+      "label": "Horizontal position",
+      "min": 0,
+      "max": 100,
+      "step": 1,
+      "unit": "%",
+      "default": 25
+    },
+    {
+      "type": "range",
+      "id": "hotspot_5_y",
+      "label": "Vertical position",
+      "min": 0,
+      "max": 100,
+      "step": 1,
+      "unit": "%",
+      "default": 60
+    },
+    {
+      "type": "text",
+      "id": "hotspot_5_bubble_text",
+      "label": "Speech bubble text"
+    },
+    {
+      "type": "product",
+      "id": "hotspot_5_product",
+      "label": "Product"
+    },
+    {
+      "type": "header",
+      "content": "Hotspot 6"
+    },
+    {
+      "type": "checkbox",
+      "id": "hotspot_6_enabled",
+      "label": "Enable",
+      "default": false
+    },
+    {
+      "type": "range",
+      "id": "hotspot_6_x",
+      "label": "Horizontal position",
+      "min": 0,
+      "max": 100,
+      "step": 1,
+      "unit": "%",
+      "default": 45
+    },
+    {
+      "type": "range",
+      "id": "hotspot_6_y",
+      "label": "Vertical position",
+      "min": 0,
+      "max": 100,
+      "step": 1,
+      "unit": "%",
+      "default": 65
+    },
+    {
+      "type": "text",
+      "id": "hotspot_6_bubble_text",
+      "label": "Speech bubble text"
+    },
+    {
+      "type": "product",
+      "id": "hotspot_6_product",
+      "label": "Product"
+    },
+    {
+      "type": "header",
+      "content": "Hotspot 7"
+    },
+    {
+      "type": "checkbox",
+      "id": "hotspot_7_enabled",
+      "label": "Enable",
+      "default": false
+    },
+    {
+      "type": "range",
+      "id": "hotspot_7_x",
+      "label": "Horizontal position",
+      "min": 0,
+      "max": 100,
+      "step": 1,
+      "unit": "%",
+      "default": 65
+    },
+    {
+      "type": "range",
+      "id": "hotspot_7_y",
+      "label": "Vertical position",
+      "min": 0,
+      "max": 100,
+      "step": 1,
+      "unit": "%",
+      "default": 70
+    },
+    {
+      "type": "text",
+      "id": "hotspot_7_bubble_text",
+      "label": "Speech bubble text"
+    },
+    {
+      "type": "product",
+      "id": "hotspot_7_product",
+      "label": "Product"
+    },
+    {
+      "type": "header",
+      "content": "Hotspot 8"
+    },
+    {
+      "type": "checkbox",
+      "id": "hotspot_8_enabled",
+      "label": "Enable",
+      "default": false
+    },
+    {
+      "type": "range",
+      "id": "hotspot_8_x",
+      "label": "Horizontal position",
+      "min": 0,
+      "max": 100,
+      "step": 1,
+      "unit": "%",
+      "default": 85
+    },
+    {
+      "type": "range",
+      "id": "hotspot_8_y",
+      "label": "Vertical position",
+      "min": 0,
+      "max": 100,
+      "step": 1,
+      "unit": "%",
+      "default": 65
+    },
+    {
+      "type": "text",
+      "id": "hotspot_8_bubble_text",
+      "label": "Speech bubble text"
+    },
+    {
+      "type": "product",
+      "id": "hotspot_8_product",
+      "label": "Product"
+    },
+    {
+      "type": "header",
+      "content": "Hotspot 9"
+    },
+    {
+      "type": "checkbox",
+      "id": "hotspot_9_enabled",
+      "label": "Enable",
+      "default": false
+    },
+    {
+      "type": "range",
+      "id": "hotspot_9_x",
+      "label": "Horizontal position",
+      "min": 0,
+      "max": 100,
+      "step": 1,
+      "unit": "%",
+      "default": 15
+    },
+    {
+      "type": "range",
+      "id": "hotspot_9_y",
+      "label": "Vertical position",
+      "min": 0,
+      "max": 100,
+      "step": 1,
+      "unit": "%",
+      "default": 80
+    },
+    {
+      "type": "text",
+      "id": "hotspot_9_bubble_text",
+      "label": "Speech bubble text"
+    },
+    {
+      "type": "product",
+      "id": "hotspot_9_product",
+      "label": "Product"
+    },
+    {
+      "type": "header",
+      "content": "Hotspot 10"
+    },
+    {
+      "type": "checkbox",
+      "id": "hotspot_10_enabled",
+      "label": "Enable",
+      "default": false
+    },
+    {
+      "type": "range",
+      "id": "hotspot_10_x",
+      "label": "Horizontal position",
+      "min": 0,
+      "max": 100,
+      "step": 1,
+      "unit": "%",
+      "default": 35
+    },
+    {
+      "type": "range",
+      "id": "hotspot_10_y",
+      "label": "Vertical position",
+      "min": 0,
+      "max": 100,
+      "step": 1,
+      "unit": "%",
+      "default": 85
+    },
+    {
+      "type": "text",
+      "id": "hotspot_10_bubble_text",
+      "label": "Speech bubble text"
+    },
+    {
+      "type": "product",
+      "id": "hotspot_10_product",
+      "label": "Product"
+    },
+    {
+      "type": "header",
+      "content": "Hotspot 11"
+    },
+    {
+      "type": "checkbox",
+      "id": "hotspot_11_enabled",
+      "label": "Enable",
+      "default": false
+    },
+    {
+      "type": "range",
+      "id": "hotspot_11_x",
+      "label": "Horizontal position",
+      "min": 0,
+      "max": 100,
+      "step": 1,
+      "unit": "%",
+      "default": 55
+    },
+    {
+      "type": "range",
+      "id": "hotspot_11_y",
+      "label": "Vertical position",
+      "min": 0,
+      "max": 100,
+      "step": 1,
+      "unit": "%",
+      "default": 90
+    },
+    {
+      "type": "text",
+      "id": "hotspot_11_bubble_text",
+      "label": "Speech bubble text"
+    },
+    {
+      "type": "product",
+      "id": "hotspot_11_product",
+      "label": "Product"
+    },
+    {
+      "type": "header",
+      "content": "Hotspot 12"
+    },
+    {
+      "type": "checkbox",
+      "id": "hotspot_12_enabled",
+      "label": "Enable",
+      "default": false
+    },
+    {
+      "type": "range",
+      "id": "hotspot_12_x",
+      "label": "Horizontal position",
+      "min": 0,
+      "max": 100,
+      "step": 1,
+      "unit": "%",
+      "default": 75
+    },
+    {
+      "type": "range",
+      "id": "hotspot_12_y",
+      "label": "Vertical position",
+      "min": 0,
+      "max": 100,
+      "step": 1,
+      "unit": "%",
+      "default": 85
+    },
+    {
+      "type": "text",
+      "id": "hotspot_12_bubble_text",
+      "label": "Speech bubble text"
+    },
+    {
+      "type": "product",
+      "id": "hotspot_12_product",
+      "label": "Product"
+    }
+  ],
+  "presets": [
+    {
+      "name": "Product recommendations"
+    }
+  ]
+}
+{% endschema %}

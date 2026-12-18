@@ -1,0 +1,542 @@
+{% doc %}
+  @prompt
+    Create a fully responsive Shopify section called "Icon Features".
+    
+    Desktop Layout:
+    
+    Display 4 feature items in a single horizontal row.
+    Each feature should be centered.
+    Circular outlined icon at the top (40px × 40px) with a 2px maroon border (#7A2E3A).
+    Feature title below the icon in uppercase, letter spacing 2px, maroon color (#7A2E3A), font size 18px.
+    Feature description below the title in gray (#7A7268), font size 15px.
+    Equal spacing between all feature items.
+    
+    Mobile Layout:
+    
+    Display the features in 2 columns (2 items side by side).
+    Each feature card should take 50% width.
+    Keep icons, title, and description centered.
+    Maintain proper spacing between rows and columns.
+    No horizontal scrolling.
+    
+    Section Settings:
+    
+    Background color picker.
+    Top and bottom padding controls.
+    
+    Block Settings (Repeatable Feature Block):
+    
+    Icon (Image Picker).
+    Heading.
+    Description.
+    Optional Link.
+    
+    Design Requirements:
+    
+    Clean luxury appearance.
+    Beige background (#F7F1E8).
+    Maroon accents (#7A2E3A).
+    Use CSS Grid.
+    Desktop: grid-template-columns: repeat(4, 1fr);
+    Mobile (below 768px): grid-template-columns: repeat(2, 1fr);
+    Icons should be perfectly centered.
+    Text aligned center.
+    Mobile optimized with consistent spacing.
+    Do not use a slider or carousel.
+    Build using Shopify Liquid schema so the merchant can add, remove, and reorder feature blocks from the Theme Editor.
+    
+    This will produce:
+    
+    Desktop
+    
+    ○        ○        ○        ○
+    Title    Title    Title    Title
+    Text     Text     Text     Text
+    
+    Mobile
+    
+    ○            ○
+    Title        Title
+    Text         Text
+    
+    ○            ○
+    Title        Title
+    Text         Text
+{% enddoc %}
+{% assign ai_gen_id = block.id | replace: '_', '' | downcase %}
+
+{% style %}
+  .ai-icon-features-{{ ai_gen_id }} {
+    background-color: {{ block.settings.background_color }};
+    padding-top: {{ block.settings.padding_top }}px;
+    padding-bottom: {{ block.settings.padding_bottom }}px;
+    width: 100%;
+    display: block;
+  }
+
+  .ai-icon-features-container-{{ ai_gen_id }} {
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 0 20px;
+  }
+
+  .ai-icon-features-grid-{{ ai_gen_id }} {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 40px;
+  }
+
+  .ai-icon-feature-item-{{ ai_gen_id }} {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+  }
+
+  .ai-icon-feature-icon-wrapper-{{ ai_gen_id }} {
+    width: 40px;
+    height: 40px;
+    border: 2px solid #7A2E3A;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin-bottom: 16px;
+    flex-shrink: 0;
+  }
+
+  .ai-icon-feature-icon-{{ ai_gen_id }} {
+    width: 24px;
+    height: 24px;
+    object-fit: contain;
+  }
+
+  .ai-icon-feature-placeholder-{{ ai_gen_id }} {
+    width: 40px;
+    height: 40px;
+    border: 2px solid #7A2E3A;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin-bottom: 16px;
+    background-color: #f4f4f4;
+  }
+
+  .ai-icon-feature-placeholder-{{ ai_gen_id }} svg {
+    width: 24px;
+    height: 24px;
+    color: #7A2E3A;
+  }
+
+  .ai-icon-feature-title-{{ ai_gen_id }} {
+    font-size: 18px;
+    color: #7A2E3A;
+    text-transform: uppercase;
+    letter-spacing: 2px;
+    margin: 0 0 12px 0;
+    font-weight: 600;
+  }
+
+  .ai-icon-feature-description-{{ ai_gen_id }} {
+    font-size: 15px;
+    color: #7A7268;
+    margin: 0;
+    line-height: 1.5;
+  }
+
+  .ai-icon-feature-link-{{ ai_gen_id }} {
+    text-decoration: none;
+    color: inherit;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    width: 100%;
+  }
+
+  @media screen and (max-width: 768px) {
+    .ai-icon-features-grid-{{ ai_gen_id }} {
+      grid-template-columns: repeat(2, 1fr);
+      gap: 30px 20px;
+    }
+
+    .ai-icon-feature-title-{{ ai_gen_id }} {
+      font-size: 16px;
+      letter-spacing: 1.5px;
+    }
+
+    .ai-icon-feature-description-{{ ai_gen_id }} {
+      font-size: 14px;
+    }
+  }
+{% endstyle %}
+
+<div class="ai-icon-features-{{ ai_gen_id }}" {{ block.shopify_attributes }}>
+  <div class="ai-icon-features-container-{{ ai_gen_id }}">
+    <div class="ai-icon-features-grid-{{ ai_gen_id }}">
+      {% if block.settings.feature_1_heading != blank %}
+        <div class="ai-icon-feature-item-{{ ai_gen_id }}">
+          {% if block.settings.feature_1_link != blank %}
+            <a href="{{ block.settings.feature_1_link }}" class="ai-icon-feature-link-{{ ai_gen_id }}">
+              {% if block.settings.feature_1_icon != blank %}
+                <div class="ai-icon-feature-icon-wrapper-{{ ai_gen_id }}">
+                  <img
+                    src="{{ block.settings.feature_1_icon | image_url: width: 48 }}"
+                    alt="{{ block.settings.feature_1_heading | escape }}"
+                    class="ai-icon-feature-icon-{{ ai_gen_id }}"
+                    loading="lazy"
+                    width="24"
+                    height="24"
+                  >
+                </div>
+              {% else %}
+                <div class="ai-icon-feature-placeholder-{{ ai_gen_id }}">
+                  {{ 'image' | placeholder_svg_tag }}
+                </div>
+              {% endif %}
+              
+              <h3 class="ai-icon-feature-title-{{ ai_gen_id }}">{{ block.settings.feature_1_heading }}</h3>
+              
+              {% if block.settings.feature_1_description != blank %}
+                <p class="ai-icon-feature-description-{{ ai_gen_id }}">{{ block.settings.feature_1_description }}</p>
+              {% endif %}
+            </a>
+          {% else %}
+            {% if block.settings.feature_1_icon != blank %}
+              <div class="ai-icon-feature-icon-wrapper-{{ ai_gen_id }}">
+                <img
+                  src="{{ block.settings.feature_1_icon | image_url: width: 48 }}"
+                  alt="{{ block.settings.feature_1_heading | escape }}"
+                  class="ai-icon-feature-icon-{{ ai_gen_id }}"
+                  loading="lazy"
+                  width="24"
+                  height="24"
+                >
+              </div>
+            {% else %}
+              <div class="ai-icon-feature-placeholder-{{ ai_gen_id }}">
+                {{ 'image' | placeholder_svg_tag }}
+              </div>
+            {% endif %}
+            
+            <h3 class="ai-icon-feature-title-{{ ai_gen_id }}">{{ block.settings.feature_1_heading }}</h3>
+            
+            {% if block.settings.feature_1_description != blank %}
+              <p class="ai-icon-feature-description-{{ ai_gen_id }}">{{ block.settings.feature_1_description }}</p>
+            {% endif %}
+          {% endif %}
+        </div>
+      {% endif %}
+
+      {% if block.settings.feature_2_heading != blank %}
+        <div class="ai-icon-feature-item-{{ ai_gen_id }}">
+          {% if block.settings.feature_2_link != blank %}
+            <a href="{{ block.settings.feature_2_link }}" class="ai-icon-feature-link-{{ ai_gen_id }}">
+              {% if block.settings.feature_2_icon != blank %}
+                <div class="ai-icon-feature-icon-wrapper-{{ ai_gen_id }}">
+                  <img
+                    src="{{ block.settings.feature_2_icon | image_url: width: 48 }}"
+                    alt="{{ block.settings.feature_2_heading | escape }}"
+                    class="ai-icon-feature-icon-{{ ai_gen_id }}"
+                    loading="lazy"
+                    width="24"
+                    height="24"
+                  >
+                </div>
+              {% else %}
+                <div class="ai-icon-feature-placeholder-{{ ai_gen_id }}">
+                  {{ 'image' | placeholder_svg_tag }}
+                </div>
+              {% endif %}
+              
+              <h3 class="ai-icon-feature-title-{{ ai_gen_id }}">{{ block.settings.feature_2_heading }}</h3>
+              
+              {% if block.settings.feature_2_description != blank %}
+                <p class="ai-icon-feature-description-{{ ai_gen_id }}">{{ block.settings.feature_2_description }}</p>
+              {% endif %}
+            </a>
+          {% else %}
+            {% if block.settings.feature_2_icon != blank %}
+              <div class="ai-icon-feature-icon-wrapper-{{ ai_gen_id }}">
+                <img
+                  src="{{ block.settings.feature_2_icon | image_url: width: 48 }}"
+                  alt="{{ block.settings.feature_2_heading | escape }}"
+                  class="ai-icon-feature-icon-{{ ai_gen_id }}"
+                  loading="lazy"
+                  width="24"
+                  height="24"
+                >
+              </div>
+            {% else %}
+              <div class="ai-icon-feature-placeholder-{{ ai_gen_id }}">
+                {{ 'image' | placeholder_svg_tag }}
+              </div>
+            {% endif %}
+            
+            <h3 class="ai-icon-feature-title-{{ ai_gen_id }}">{{ block.settings.feature_2_heading }}</h3>
+            
+            {% if block.settings.feature_2_description != blank %}
+              <p class="ai-icon-feature-description-{{ ai_gen_id }}">{{ block.settings.feature_2_description }}</p>
+            {% endif %}
+          {% endif %}
+        </div>
+      {% endif %}
+
+      {% if block.settings.feature_3_heading != blank %}
+        <div class="ai-icon-feature-item-{{ ai_gen_id }}">
+          {% if block.settings.feature_3_link != blank %}
+            <a href="{{ block.settings.feature_3_link }}" class="ai-icon-feature-link-{{ ai_gen_id }}">
+              {% if block.settings.feature_3_icon != blank %}
+                <div class="ai-icon-feature-icon-wrapper-{{ ai_gen_id }}">
+                  <img
+                    src="{{ block.settings.feature_3_icon | image_url: width: 48 }}"
+                    alt="{{ block.settings.feature_3_heading | escape }}"
+                    class="ai-icon-feature-icon-{{ ai_gen_id }}"
+                    loading="lazy"
+                    width="24"
+                    height="24"
+                  >
+                </div>
+              {% else %}
+                <div class="ai-icon-feature-placeholder-{{ ai_gen_id }}">
+                  {{ 'image' | placeholder_svg_tag }}
+                </div>
+              {% endif %}
+              
+              <h3 class="ai-icon-feature-title-{{ ai_gen_id }}">{{ block.settings.feature_3_heading }}</h3>
+              
+              {% if block.settings.feature_3_description != blank %}
+                <p class="ai-icon-feature-description-{{ ai_gen_id }}">{{ block.settings.feature_3_description }}</p>
+              {% endif %}
+            </a>
+          {% else %}
+            {% if block.settings.feature_3_icon != blank %}
+              <div class="ai-icon-feature-icon-wrapper-{{ ai_gen_id }}">
+                <img
+                  src="{{ block.settings.feature_3_icon | image_url: width: 48 }}"
+                  alt="{{ block.settings.feature_3_heading | escape }}"
+                  class="ai-icon-feature-icon-{{ ai_gen_id }}"
+                  loading="lazy"
+                  width="24"
+                  height="24"
+                >
+              </div>
+            {% else %}
+              <div class="ai-icon-feature-placeholder-{{ ai_gen_id }}">
+                {{ 'image' | placeholder_svg_tag }}
+              </div>
+            {% endif %}
+            
+            <h3 class="ai-icon-feature-title-{{ ai_gen_id }}">{{ block.settings.feature_3_heading }}</h3>
+            
+            {% if block.settings.feature_3_description != blank %}
+              <p class="ai-icon-feature-description-{{ ai_gen_id }}">{{ block.settings.feature_3_description }}</p>
+            {% endif %}
+          {% endif %}
+        </div>
+      {% endif %}
+
+      {% if block.settings.feature_4_heading != blank %}
+        <div class="ai-icon-feature-item-{{ ai_gen_id }}">
+          {% if block.settings.feature_4_link != blank %}
+            <a href="{{ block.settings.feature_4_link }}" class="ai-icon-feature-link-{{ ai_gen_id }}">
+              {% if block.settings.feature_4_icon != blank %}
+                <div class="ai-icon-feature-icon-wrapper-{{ ai_gen_id }}">
+                  <img
+                    src="{{ block.settings.feature_4_icon | image_url: width: 48 }}"
+                    alt="{{ block.settings.feature_4_heading | escape }}"
+                    class="ai-icon-feature-icon-{{ ai_gen_id }}"
+                    loading="lazy"
+                    width="24"
+                    height="24"
+                  >
+                </div>
+              {% else %}
+                <div class="ai-icon-feature-placeholder-{{ ai_gen_id }}">
+                  {{ 'image' | placeholder_svg_tag }}
+                </div>
+              {% endif %}
+              
+              <h3 class="ai-icon-feature-title-{{ ai_gen_id }}">{{ block.settings.feature_4_heading }}</h3>
+              
+              {% if block.settings.feature_4_description != blank %}
+                <p class="ai-icon-feature-description-{{ ai_gen_id }}">{{ block.settings.feature_4_description }}</p>
+              {% endif %}
+            </a>
+          {% else %}
+            {% if block.settings.feature_4_icon != blank %}
+              <div class="ai-icon-feature-icon-wrapper-{{ ai_gen_id }}">
+                <img
+                  src="{{ block.settings.feature_4_icon | image_url: width: 48 }}"
+                  alt="{{ block.settings.feature_4_heading | escape }}"
+                  class="ai-icon-feature-icon-{{ ai_gen_id }}"
+                  loading="lazy"
+                  width="24"
+                  height="24"
+                >
+              </div>
+            {% else %}
+              <div class="ai-icon-feature-placeholder-{{ ai_gen_id }}">
+                {{ 'image' | placeholder_svg_tag }}
+              </div>
+            {% endif %}
+            
+            <h3 class="ai-icon-feature-title-{{ ai_gen_id }}">{{ block.settings.feature_4_heading }}</h3>
+            
+            {% if block.settings.feature_4_description != blank %}
+              <p class="ai-icon-feature-description-{{ ai_gen_id }}">{{ block.settings.feature_4_description }}</p>
+            {% endif %}
+          {% endif %}
+        </div>
+      {% endif %}
+    </div>
+  </div>
+</div>
+
+{% schema %}
+{
+  "name": "Icon features",
+  "tag": null,
+  "settings": [
+    {
+      "type": "header",
+      "content": "Section style"
+    },
+    {
+      "type": "color",
+      "id": "background_color",
+      "label": "Background color",
+      "default": "#F7F1E8"
+    },
+    {
+      "type": "range",
+      "id": "padding_top",
+      "min": 0,
+      "max": 100,
+      "step": 5,
+      "unit": "px",
+      "label": "Top padding",
+      "default": 60
+    },
+    {
+      "type": "range",
+      "id": "padding_bottom",
+      "min": 0,
+      "max": 100,
+      "step": 5,
+      "unit": "px",
+      "label": "Bottom padding",
+      "default": 60
+    },
+    {
+      "type": "header",
+      "content": "Feature 1"
+    },
+    {
+      "type": "image_picker",
+      "id": "feature_1_icon",
+      "label": "Icon"
+    },
+    {
+      "type": "text",
+      "id": "feature_1_heading",
+      "label": "Heading",
+      "default": "Free shipping"
+    },
+    {
+      "type": "textarea",
+      "id": "feature_1_description",
+      "label": "Description",
+      "default": "On orders over ₹500"
+    },
+    {
+      "type": "url",
+      "id": "feature_1_link",
+      "label": "Link"
+    },
+    {
+      "type": "header",
+      "content": "Feature 2"
+    },
+    {
+      "type": "image_picker",
+      "id": "feature_2_icon",
+      "label": "Icon"
+    },
+    {
+      "type": "text",
+      "id": "feature_2_heading",
+      "label": "Heading",
+      "default": "Premium quality"
+    },
+    {
+      "type": "textarea",
+      "id": "feature_2_description",
+      "label": "Description",
+      "default": "Handpicked ingredients"
+    },
+    {
+      "type": "url",
+      "id": "feature_2_link",
+      "label": "Link"
+    },
+    {
+      "type": "header",
+      "content": "Feature 3"
+    },
+    {
+      "type": "image_picker",
+      "id": "feature_3_icon",
+      "label": "Icon"
+    },
+    {
+      "type": "text",
+      "id": "feature_3_heading",
+      "label": "Heading",
+      "default": "Secure payment"
+    },
+    {
+      "type": "textarea",
+      "id": "feature_3_description",
+      "label": "Description",
+      "default": "100% safe checkout"
+    },
+    {
+      "type": "url",
+      "id": "feature_3_link",
+      "label": "Link"
+    },
+    {
+      "type": "header",
+      "content": "Feature 4"
+    },
+    {
+      "type": "image_picker",
+      "id": "feature_4_icon",
+      "label": "Icon"
+    },
+    {
+      "type": "text",
+      "id": "feature_4_heading",
+      "label": "Heading",
+      "default": "24/7 support"
+    },
+    {
+      "type": "textarea",
+      "id": "feature_4_description",
+      "label": "Description",
+      "default": "Always here to help"
+    },
+    {
+      "type": "url",
+      "id": "feature_4_link",
+      "label": "Link"
+    }
+  ],
+  "presets": [
+    {
+      "name": "Icon features"
+    }
+  ]
+}
+{% endschema %}

@@ -1,0 +1,25 @@
+<section class="collection-intro" style="{% if section.settings.bg_color != blank %}background-color:{{ section.settings.bg_color }};{% endif %}">
+  <div class="page-width">
+    {% if section.settings.eyebrow != blank %}<div class="eyebrow">{{ section.settings.eyebrow }}</div>{% endif %}
+    <h2>{{ section.settings.heading }}</h2>
+    {% if section.settings.text != blank %}<p class="section-sub">{{ section.settings.text }}</p>{% endif %}
+    {% if section.settings.button_label != blank %}
+      <a href="{{ section.settings.button_url }}" class="btn btn-outline">{{ section.settings.button_label }}</a>
+    {% endif %}
+  </div>
+</section>
+
+{% schema %}
+{
+  "name": "Collection intro",
+  "settings": [
+    { "type": "text", "id": "eyebrow", "label": "Eyebrow", "default": "The collection" },
+    { "type": "richtext", "id": "heading", "label": "Heading", "default": "<p>Heirloom recipes, <em>bottled by hand.</em></p>" },
+    { "type": "text", "id": "text", "label": "Text", "default": "Each jar is sealed by hand and shipped to arrive doorstep with the legacy of generations." },
+    { "type": "text", "id": "button_label", "label": "Button label" },
+    { "type": "url", "id": "button_url", "label": "Button link" },
+    { "type": "color", "id": "bg_color", "label": "Background color" }
+  ],
+  "presets": [{ "name": "Collection intro" }]
+}
+{% endschema %}

@@ -1,0 +1,80 @@
+<div id="PBGlobalCartOverlay" class="pb-global-cart-overlay" aria-hidden="true"></div>
+
+<aside id="PBGlobalCartDrawer" class="pb-global-cart-drawer" aria-hidden="true" aria-label="Shopping cart">
+  <div class="pb-global-cart-header">
+    <h2>Shopping Cart</h2>
+    <button type="button" id="PBGlobalCartClose" class="pb-global-cart-close" aria-label="Close cart">×</button>
+  </div>
+
+  <div class="pb-global-cart-body">
+    <div id="PBGlobalCartItems" class="pb-global-cart-items"></div>
+
+    <div id="PBGlobalCartEmpty" class="pb-global-cart-empty" hidden>
+      <h3>Your cart is empty</h3>
+      <a href="{{ routes.root_url }}" class="pb-global-cart-empty-btn">CONTINUE SHOPPING</a>
+    </div>
+
+    <div id="PBGlobalCartFooter" class="pb-global-cart-footer">
+      <div id="PBGlobalCartNoteWrap" class="pb-global-cart-note" hidden>
+        <textarea id="PBGlobalCartNote" rows="3" placeholder="Add a note to your order"></textarea>
+        <button type="button" id="PBGlobalCartNoteSave" class="pb-global-cart-note-save">SAVE NOTE</button>
+        <p id="PBGlobalCartNoteStatus" aria-live="polite"></p>
+      </div>
+
+      <div class="pb-global-cart-tools">
+        <button type="button" id="PBGlobalCartNoteButton">✎ &nbsp; Note</button>
+        <button type="button" id="PBGlobalCartShippingButton">▣ &nbsp; Shipping</button>
+      </div>
+
+      <div id="PBGlobalCartShippingInfo" class="pb-global-cart-shipping" hidden>
+        Shipping charges, if applicable, are calculated at checkout.
+      </div>
+
+      <div class="pb-global-cart-subtotal">
+        <span>Subtotal</span>
+        <strong id="PBGlobalCartSubtotal">₹0.00</strong>
+      </div>
+
+      <a href="/checkout" class="pb-global-cart-checkout">CHECKOUT</a>
+      <a href="{{ routes.cart_url }}" class="pb-global-cart-view">VIEW CART</a>
+    </div>
+  </div>
+</aside>
+
+<style>
+.pb-global-cart-overlay{position:fixed;inset:0;background:rgba(0,0,0,.48);z-index:100000;opacity:0;visibility:hidden;transition:opacity .25s ease,visibility .25s ease}
+.pb-global-cart-overlay.is-open{opacity:1;visibility:visible}
+.pb-global-cart-drawer{position:fixed;top:0;right:0;width:420px;max-width:100%;height:100vh;background:#fff;z-index:100001;transform:translateX(100%);transition:transform .3s ease;display:flex;flex-direction:column;box-shadow:-8px 0 24px rgba(0,0,0,.18)}
+.pb-global-cart-drawer.is-open{transform:translateX(0)}
+.pb-global-cart-header{display:flex;justify-content:space-between;align-items:center;padding:20px 18px;border-bottom:1px solid #ececec}
+.pb-global-cart-header h2{margin:0;font:400 25px/1.2 var(--font-heading)}
+.pb-global-cart-close{border:0;background:none;font-size:32px;line-height:1;cursor:pointer;padding:0}
+.pb-global-cart-body{min-height:0;flex:1;display:flex;flex-direction:column}
+.pb-global-cart-items{flex:1;overflow:auto;padding:0 18px}
+.pb-global-cart-item{display:flex;gap:14px;padding:18px 0;border-bottom:1px solid #ececec}
+.pb-global-cart-item-image{width:100px;height:100px;min-width:100px;background:#f4eee3;overflow:hidden}
+.pb-global-cart-item-image img{width:100%;height:100%;object-fit:cover;display:block}
+.pb-global-cart-item-info{min-width:0;flex:1}
+.pb-global-cart-item-title{display:block;color:#111;font-size:14px;margin-bottom:5px}
+.pb-global-cart-item-variant{font-size:12px;color:#777;margin-bottom:7px}
+.pb-global-cart-item-price{font-size:14px;margin-bottom:11px}
+.pb-global-cart-item-bottom{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.pb-global-cart-quantity{display:inline-flex;align-items:center;border:1px solid #e6e6e6;border-radius:20px;overflow:hidden}
+.pb-global-cart-quantity button{width:34px;height:32px;border:0;background:#f7f7f7;cursor:pointer;font-size:17px}
+.pb-global-cart-quantity span{min-width:32px;text-align:center;font-size:13px}
+.pb-global-cart-remove{border:0;background:none;text-decoration:underline;cursor:pointer;font-size:12px;padding:0}
+.pb-global-cart-footer{padding:16px 18px;border-top:1px solid #ececec}
+.pb-global-cart-tools{display:grid;grid-template-columns:1fr 1fr;gap:5px;margin-bottom:12px}
+.pb-global-cart-tools button{height:36px;border:0;background:#f6f6f6;cursor:pointer}
+.pb-global-cart-note textarea{width:100%;resize:vertical;padding:9px;border:1px solid #ddd;font:inherit;box-sizing:border-box}
+.pb-global-cart-note-save{margin-top:7px;height:34px;padding:0 13px;border:0;background:var(--color-maroon);color:#fff;cursor:pointer;font-size:11px;letter-spacing:.06em}
+.pb-global-cart-note-status{margin:6px 0 0;font-size:11px;color:#666}
+.pb-global-cart-shipping{padding:10px 0 12px;font-size:12px;color:#666}
+.pb-global-cart-subtotal{display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;font-size:15px}
+.pb-global-cart-checkout{display:flex;align-items:center;justify-content:center;width:100%;height:38px;background:#000;color:#fff;font-size:12px;font-weight:600;letter-spacing:.04em}
+.pb-global-cart-view{display:block;text-align:center;margin-top:9px;color:#555;text-decoration:underline;font-size:12px}
+.pb-global-cart-empty{text-align:center;padding:70px 20px}
+.pb-global-cart-empty h3{font-weight:400;font-size:20px}
+.pb-global-cart-empty-btn{display:inline-flex;margin-top:18px;padding:12px 22px;background:var(--color-maroon);color:#fff}
+@media(max-width:600px){.pb-global-cart-drawer{width:100%}}
+</style>

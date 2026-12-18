@@ -1,0 +1,6 @@
+<div class="page-width" style="padding:60px 24px;">
+  <h1 class="section-heading">Addresses</h1>
+  {% for address in customer.addresses %}
+    <p>{{ address | format_address }}</p>
+  {% endfor %}
+</div>

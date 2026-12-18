@@ -1,0 +1,77 @@
+<section class="hero" style="{% if section.settings.overlay_color != blank %}--hero-overlay-color:{{ section.settings.overlay_color }};{% endif %}--hero-overlay-opacity:{{ section.settings.overlay_opacity | divided_by: 100.0 }};">
+  {% if section.settings.image != blank %}
+    <img class="hero__bg" src="{{ section.settings.image | image_url: width: 1800 }}" alt="{{ section.settings.heading | escape }}">
+  {% endif %}
+  <div class="hero__overlay"></div>
+  <div class="page-width" style="{% if section.settings.content_position == 'right' %}display:flex;justify-content:flex-end;{% endif %}">
+    <div class="hero__content">
+      {% if section.settings.eyebrow != blank %}
+        <div class="hero__eyebrow">{{ section.settings.eyebrow }}</div>
+      {% endif %}
+      <h1 class="hero__title">{{ section.settings.heading }}</h1>
+      {% if section.settings.text != blank %}
+        <div class="hero__text">{{ section.settings.text }}</div>
+      {% endif %}
+      {% if section.settings.button_label != blank %}
+        <a href="{{ section.settings.button_url }}" class="btn">{{ section.settings.button_label }}</a>
+      {% endif %}
+
+      {% if section.blocks.size > 0 %}
+        <div class="hero__badges">
+          {% for block in section.blocks %}
+            <div class="hero__badge">
+              <strong>{{ block.settings.value }}</strong>
+              {{ block.settings.label }}
+            </div>
+          {% endfor %}
+        </div>
+      {% endif %}
+    </div>
+  </div>
+</section>
+
+{% schema %}
+{
+  "name": "Hero",
+  "settings": [
+    { "type": "image_picker", "id": "image", "label": "Background image" },
+    { "type": "text", "id": "eyebrow", "label": "Eyebrow text", "default": "Traditional handmade pickles" },
+    { "type": "text", "id": "heading", "label": "Heading", "default": "Reviving the lost legacy of real Indian pickles." },
+    { "type": "richtext", "id": "text", "label": "Text", "default": "<p>Sun-cured pickles made by hand in small batches, using the recipes families in India have kept for generations. No shortcuts, just care.</p>" },
+    { "type": "text", "id": "button_label", "label": "Button label", "default": "Shop the collection" },
+    { "type": "url", "id": "button_url", "label": "Button link" },
+    {
+      "type": "select",
+      "id": "content_position",
+      "label": "Text position",
+      "options": [
+        { "value": "left", "label": "Left" },
+        { "value": "right", "label": "Right" }
+      ],
+      "default": "left"
+    },
+    { "type": "color", "id": "overlay_color", "label": "Overlay color (behind text)", "default": "#f5ecdd" },
+    { "type": "range", "id": "overlay_opacity", "label": "Overlay opacity", "min": 0, "max": 100, "step": 5, "unit": "%", "default": 95 }
+  ],
+  "blocks": [
+    {
+      "type": "badge",
+      "name": "Badge",
+      "settings": [
+        { "type": "text", "id": "value", "label": "Value", "default": "100%" },
+        { "type": "text", "id": "label", "label": "Label", "default": "Handmade" }
+      ]
+    }
+  ],
+  "max_blocks": 3,
+  "presets": [
+    {
+      "name": "Hero",
+      "blocks": [
+        { "type": "badge", "settings": { "value": "100%", "label": "Handmade" } },
+        { "type": "badge", "settings": { "value": "Zero", "label": "Preservatives" } }
+      ]
+    }
+  ]
+}
+{% endschema %}

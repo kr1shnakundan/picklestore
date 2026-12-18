@@ -1,0 +1,14 @@
+<div class="page-width">
+  <h1 class="section-heading" style="margin-top:40px;">Collections</h1>
+  <div class="product-grid">
+    {% for collection in collections %}
+      <a href="{{ collection.url }}" class="product-card">
+        {% if collection.featured_image %}
+          <img src="{{ collection.featured_image | image_url: width: 500 }}" alt="{{ collection.title | escape }}">
+        {% endif %}
+        <h3>{{ collection.title }}</h3>
+      </a>
+    {% endfor %}
+  </div>
+</div>
+{% schema %}{ "name": "List collections", "settings": [] }{% endschema %}

@@ -1,0 +1,26 @@
+<section class="story-section" style="{% if section.settings.bg_color != blank %}background-color:{{ section.settings.bg_color }};{% endif %}">
+  <div class="page-width">
+    {% if section.settings.eyebrow != blank %}<div class="eyebrow">{{ section.settings.eyebrow }}</div>{% endif %}
+    <h2>{{ section.settings.heading }}</h2>
+    <div class="story-section__body">{{ section.settings.text }}</div>
+    {% if section.settings.quote != blank %}
+      <div class="story-quote">&ldquo;{{ section.settings.quote }}&rdquo;</div>
+      {% if section.settings.quote_cite != blank %}<div class="story-quote__cite">{{ section.settings.quote_cite }}</div>{% endif %}
+    {% endif %}
+  </div>
+</section>
+
+{% schema %}
+{
+  "name": "Story quote",
+  "settings": [
+    { "type": "text", "id": "eyebrow", "label": "Eyebrow", "default": "Our story" },
+    { "type": "richtext", "id": "heading", "label": "Heading", "default": "<p>The jar that made <em>the pickle better.</em></p>" },
+    { "type": "richtext", "id": "text", "label": "Text", "default": "<p>In an Indian home, the Purani Barni — the old ceramic jar — was sacred to the kitchen, sealed with cloth and iron, aging with the seasons. It didn't just store pickle, it improved it.</p>" },
+    { "type": "text", "id": "quote", "label": "Quote", "default": "Ghar jaisa nahi, Ghar se hi." },
+    { "type": "text", "id": "quote_cite", "label": "Quote citation", "default": "Not sold home, straight from home." },
+    { "type": "color", "id": "bg_color", "label": "Background color" }
+  ],
+  "presets": [{ "name": "Story quote" }]
+}
+{% endschema %}

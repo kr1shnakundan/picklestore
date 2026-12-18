@@ -1,0 +1,54 @@
+<section class="video-gallery" style="{% if section.settings.bg_color != blank %}background-color:{{ section.settings.bg_color }};{% endif %}">
+  <div class="page-width">
+    {% if section.settings.eyebrow != blank %}<div class="eyebrow">{{ section.settings.eyebrow }}</div>{% endif %}
+    <h2 class="section-heading">{{ section.settings.heading }}</h2>
+    {% if section.settings.subheading != blank %}<p class="section-sub">{{ section.settings.subheading }}</p>{% endif %}
+
+    <div class="video-gallery__grid">
+      {% for block in section.blocks %}
+        <div class="video-gallery__card" data-video-url="{{ block.settings.video_url | escape }}">
+          {% if block.settings.image != blank %}
+            <img src="{{ block.settings.image | image_url: width: 500 }}" alt="{{ block.settings.label | escape }}">
+          {% endif %}
+          {% if block.settings.label != blank %}<div class="video-gallery__label">{{ block.settings.label }}</div>{% endif %}
+          <button class="video-gallery__play" data-video-play aria-label="Play video">&#9658;</button>
+        </div>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+
+{% schema %}
+{
+  "name": "Video gallery",
+  "settings": [
+    { "type": "text", "id": "eyebrow", "label": "Eyebrow", "default": "From our kitchen" },
+    { "type": "text", "id": "heading", "label": "Heading", "default": "Stories in motion." },
+    { "type": "text", "id": "subheading", "label": "Subheading", "default": "A glimpse into the craft, the care, and the legacy behind every jar." },
+    { "type": "color", "id": "bg_color", "label": "Background color" }
+  ],
+  "blocks": [
+    {
+      "type": "video",
+      "name": "Video card",
+      "settings": [
+        { "type": "image_picker", "id": "image", "label": "Thumbnail image" },
+        { "type": "text", "id": "label", "label": "Label", "default": "How it's made" },
+        { "type": "url", "id": "video_url", "label": "Video link" }
+      ]
+    }
+  ],
+  "max_blocks": 4,
+  "presets": [
+    {
+      "name": "Video gallery",
+      "blocks": [
+        { "type": "video", "settings": { "label": "How it's made" } },
+        { "type": "video", "settings": {} },
+        { "type": "video", "settings": {} },
+        { "type": "video", "settings": {} }
+      ]
+    }
+  ]
+}
+{% endschema %}

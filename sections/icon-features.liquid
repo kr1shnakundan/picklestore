@@ -1,0 +1,50 @@
+<section class="icon-features" style="{% if section.settings.bg_color != blank %}background-color:{{ section.settings.bg_color }};{% endif %}{% if section.settings.text_color != blank %}color:{{ section.settings.text_color }};{% endif %}">
+  <div class="page-width">
+    <div class="icon-features__grid">
+      {% for block in section.blocks %}
+        <div class="icon-features__item">
+          {% if block.settings.icon != blank %}
+            <img class="icon" src="{{ block.settings.icon | image_url: width: 60 }}" alt="">
+          {% else %}
+            <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="12" cy="12" r="9"/></svg>
+          {% endif %}
+          <h4>{{ block.settings.title }}</h4>
+          <p>{{ block.settings.text }}</p>
+        </div>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+
+{% schema %}
+{
+  "name": "Icon features",
+  "settings": [
+    { "type": "color", "id": "bg_color", "label": "Background color" },
+    { "type": "color", "id": "text_color", "label": "Text color" }
+  ],
+  "blocks": [
+    {
+      "type": "feature",
+      "name": "Feature",
+      "settings": [
+        { "type": "image_picker", "id": "icon", "label": "Icon" },
+        { "type": "text", "id": "title", "label": "Title", "default": "Cash on delivery" },
+        { "type": "text", "id": "text", "label": "Text", "default": "Available across India" }
+      ]
+    }
+  ],
+  "max_blocks": 4,
+  "presets": [
+    {
+      "name": "Icon features",
+      "blocks": [
+        { "type": "feature", "settings": { "title": "Cash on delivery", "text": "Available across India" } },
+        { "type": "feature", "settings": { "title": "Authentic taste", "text": "Heritage recipes, no shortcuts" } },
+        { "type": "feature", "settings": { "title": "100% vegetarian", "text": "Pure ingredients only" } },
+        { "type": "feature", "settings": { "title": "Small batches", "text": "Handmade and hand-sealed" } }
+      ]
+    }
+  ]
+}
+{% endschema %}

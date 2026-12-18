@@ -1,0 +1,19 @@
+{% render 'rapid-search-results-template-v2' %}
+<div class="page-width">
+  <h1 class="section-heading" style="margin-top:40px;">{{ collection.title }}</h1>
+  <div class="product-grid">
+    {% for product in collection.products %}
+      <a href="{{ product.url }}" class="product-card">
+        {% if product.featured_image %}
+          <img src="{{ product.featured_image | image_url: width: 500 }}" alt="{{ product.title | escape }}">
+        {% endif %}
+        <h3>{{ product.title }}</h3>
+        <div class="price">{{ product.price | money }}</div>
+      </a>
+    {% endfor %}
+  </div>
+</div>
+
+{% schema %}
+{ "name": "Collection page", "settings": [] }
+{% endschema %}

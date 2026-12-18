@@ -1,0 +1,65 @@
+<footer class="site-footer" style="{% if section.settings.bg_color != blank %}background-color:{{ section.settings.bg_color }};{% endif %}">
+  <div class="page-width">
+    <div class="site-footer__top">
+      <h3>{{ shop.name }}</h3>
+      <p>{{ section.settings.tagline }}</p>
+    </div>
+    <div class="site-footer__grid">
+      {% for block in section.blocks %}
+        <div>
+          <h4>{{ block.settings.title }}</h4>
+          {% if block.settings.menu != blank %}
+            <ul>
+              {% for link in block.settings.menu.links %}
+                <li><a href="{{ link.url }}">{{ link.title }}</a></li>
+              {% endfor %}
+            </ul>
+          {% else %}
+            <ul>
+              {% assign lines = block.settings.text | newline_to_br | split: '<br />' %}
+              {% for line in lines %}
+                <li>{{ line }}</li>
+              {% endfor %}
+            </ul>
+          {% endif %}
+        </div>
+      {% endfor %}
+    </div>
+    <div class="site-footer__bottom">
+      &copy; {{ 'now' | date: '%Y' }} {{ shop.name }}. All rights reserved.
+    </div>
+  </div>
+</footer>
+
+{% schema %}
+{
+  "name": "Footer",
+  "settings": [
+    { "type": "text", "id": "tagline", "label": "Tagline", "default": "Ghar jaisa nahi, ghar se hi." },
+    { "type": "color", "id": "bg_color", "label": "Background color" }
+  ],
+  "blocks": [
+    {
+      "type": "column",
+      "name": "Column",
+      "settings": [
+        { "type": "text", "id": "title", "label": "Title", "default": "Purani Barni Pickle & Co" },
+        { "type": "link_list", "id": "menu", "label": "Menu (optional)" },
+        { "type": "textarea", "id": "text", "label": "Text lines (used if no menu)", "default": "Jaipur, Rajasthan" }
+      ]
+    }
+  ],
+  "max_blocks": 4,
+  "presets": [
+    {
+      "name": "Footer",
+      "blocks": [
+        { "type": "column", "settings": { "title": "Purani Barni", "text": "Handcrafted pickles from Rajasthan" } },
+        { "type": "column", "settings": { "title": "Explore", "text": "Our Story\nThe Craft\nCollection" } },
+        { "type": "column", "settings": { "title": "Contact", "text": "hello@puranibarni.com\n+91 00000 00000" } },
+        { "type": "column", "settings": { "title": "Follow", "text": "Instagram\nFacebook" } }
+      ]
+    }
+  ]
+}
+{% endschema %}

@@ -1,0 +1,1075 @@
+{% doc %}
+  @prompt
+    Create a custom Shopify product collection section that closely matches the attached reference image.
+    
+    SECTION DESIGN:
+    - Create a clean product grid with 2 products per row on mobile and 4 products per row on desktop.
+    - Add a small "Filter" dropdown at the top-left of the section.
+    - Each product card should have:
+      1. Product image at the top.
+      2. A small circular eye/quick-view icon positioned at the bottom center of the product image.
+      3. Product title below the image.
+      4. Product price below the title, displayed as "MRP ₹ XXX.00".
+      5. A full-width outlined "ADD TO CART" button below the price.
+    - Keep the design minimal, clean and similar to the reference image.
+    - Use a white background.
+    - Product images should maintain their aspect ratio and fit neatly inside the card.
+    - Product title should be centered, bold, and limited to 1–2 lines with ellipsis if necessary.
+    - Price should be bold and slightly larger than the product title.
+    - The ADD TO CART button should have a thin black border, white background, black uppercase text, and no rounded corners.
+    - Add subtle spacing between product cards.
+    - Do not add card backgrounds, shadows, or unnecessary decorative elements.
+    
+    FILTER:
+    - Add a "Filter" text with a small downward chevron at the top of the section.
+    - Make the filter functional using Shopify's native collection filtering system if available.
+    - On mobile, keep the filter compact and aligned to the left.
+    
+    PRODUCT FUNCTIONALITY:
+    - Make the section dynamic and connect it to a Shopify collection selected from the theme customizer.
+    - Add a theme-editor setting to select the collection.
+    - Add a setting to control the number of products displayed.
+    - Add pagination or "Load More" functionality if needed.
+    - The ADD TO CART button should add the selected product to the cart without taking the customer away from the collection page.
+    - If a product has variants, clicking ADD TO CART should use the selected/default variant.
+    - The eye icon should open a quick-view popup showing the product image, title, price, variants and ADD TO CART button.
+    
+    RESPONSIVE DESIGN:
+    - Desktop: 4 products per row.
+    - Tablet: 3 products per row.
+    - Mobile: 2 products per row.
+    - Make sure the product images, titles, prices and buttons remain properly aligned even when product titles have different lengths.
+    - Maintain consistent spacing and sizing across all cards.
+    
+    THEME CUSTOMIZER SETTINGS:
+    Include settings for:
+    - Collection selection
+    - Number of products
+    - Products per row on desktop
+    - Products per row on mobile
+    - Image aspect ratio
+    - Show/hide filter
+    - Show/hide quick-view icon
+    - Show/hide Add to Cart button
+    - Section top/bottom spacing
+    
+    IMPORTANT:
+    - Match the visual style of the attached reference image as closely as possible.
+    - Do not change the existing Shopify theme header, footer, fonts, colors, or other sections.
+    - Make this a standalone reusable Shopify section.
+    - Use Shopify Liquid, HTML, CSS and JavaScript following Shopify theme best practices.
+    - Ensure the section works properly on both desktop and mobile.
+    and prodicut image should be shown , give the option to change the backgroud color give me the option to rearrange the cards , give me the option to rearange the product card, product card line sequence change option
+    
+    option to change the order of the product cart 
+    , give me the option to change the order of the product card if i want to change the 5 product card to one i can to do 
+{% enddoc %}
+{% assign ai_gen_id = block.id | replace: '_', '' | downcase %}
+
+{% style %}
+  .ai-collection-grid-{{ ai_gen_id }} {
+    display: block;
+    width: {{ block.settings.desktop_width_percent }}%;
+    max-width: 100%;
+    background-color: {{ block.settings.background_color }};
+    padding: {{ block.settings.section_padding_top }}px 20px {{ block.settings.section_padding_bottom }}px;
+  }
+
+  .ai-collection-grid__container-{{ ai_gen_id }} {
+    max-width: 1280px;
+    margin: 0 auto;
+  }
+
+  .ai-collection-grid__filter-{{ ai_gen_id }} {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    margin-bottom: 24px;
+    cursor: pointer;
+    width: fit-content;
+  }
+
+  .ai-collection-grid__filter-text-{{ ai_gen_id }} {
+    font-size: 14px;
+    font-weight: 500;
+    color: {{ block.settings.text_color }};
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+  }
+
+  .ai-collection-grid__filter-icon-{{ ai_gen_id }} {
+    width: 12px;
+    height: 12px;
+    stroke: {{ block.settings.text_color }};
+  }
+
+  .ai-collection-grid__products-{{ ai_gen_id }} {
+    display: grid;
+    grid-template-columns: repeat({{ block.settings.products_per_row_mobile }}, 1fr);
+    gap: {{ block.settings.card_spacing }}px;
+    margin-bottom: 40px;
+  }
+
+  @media screen and (min-width: 750px) {
+    .ai-collection-grid__products-{{ ai_gen_id }} {
+      grid-template-columns: repeat(3, 1fr);
+    }
+  }
+
+  @media screen and (min-width: 990px) {
+    .ai-collection-grid__products-{{ ai_gen_id }} {
+      grid-template-columns: repeat({{ block.settings.products_per_row_desktop }}, 1fr);
+    }
+  }
+
+  .ai-collection-grid__card-{{ ai_gen_id }} {
+    display: flex;
+    flex-direction: column;
+  }
+
+  .ai-collection-grid__image-wrapper-{{ ai_gen_id }} {
+    position: relative;
+    width: 100%;
+    aspect-ratio: {{ block.settings.image_aspect_ratio }};
+    overflow: hidden;
+    margin-bottom: 12px;
+    {% if block.settings.card_layout == 'image_title_price_button' %}
+      order: 1;
+    {% elsif block.settings.card_layout == 'image_price_title_button' %}
+      order: 1;
+    {% elsif block.settings.card_layout == 'title_image_price_button' %}
+      order: 2;
+    {% elsif block.settings.card_layout == 'price_image_title_button' %}
+      order: 3;
+    {% elsif block.settings.card_layout == 'button_image_title_price' %}
+      order: 2;
+    {% elsif block.settings.card_layout == 'title_price_image_button' %}
+      order: 3;
+    {% elsif block.settings.card_layout == 'price_title_image_button' %}
+      order: 3;
+    {% elsif block.settings.card_layout == 'button_title_price_image' %}
+      order: 4;
+    {% endif %}
+  }
+
+  .ai-collection-grid__image-{{ ai_gen_id }} {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+  }
+
+  .ai-collection-grid__quick-view-{{ ai_gen_id }} {
+    position: absolute;
+    bottom: 12px;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 36px;
+    height: 36px;
+    border-radius: 50%;
+    background-color: white;
+    border: 1px solid #e0e0e0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    opacity: 0;
+  }
+
+  .ai-collection-grid__image-wrapper-{{ ai_gen_id }}:hover .ai-collection-grid__quick-view-{{ ai_gen_id }} {
+    opacity: 1;
+  }
+
+  .ai-collection-grid__quick-view-{{ ai_gen_id }}:hover {
+    background-color: #f5f5f5;
+  }
+
+  .ai-collection-grid__quick-view-icon-{{ ai_gen_id }} {
+    width: 18px;
+    height: 18px;
+    stroke: #000000;
+  }
+
+  .ai-collection-grid__title-{{ ai_gen_id }} {
+    font-size: 14px;
+    font-weight: 600;
+    color: {{ block.settings.text_color }};
+    text-align: center;
+    margin: 0 0 8px;
+    line-height: 1.4;
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    min-height: 40px;
+    {% if block.settings.card_layout == 'image_title_price_button' %}
+      order: 2;
+    {% elsif block.settings.card_layout == 'image_price_title_button' %}
+      order: 3;
+    {% elsif block.settings.card_layout == 'title_image_price_button' %}
+      order: 1;
+    {% elsif block.settings.card_layout == 'price_image_title_button' %}
+      order: 4;
+    {% elsif block.settings.card_layout == 'button_image_title_price' %}
+      order: 3;
+    {% elsif block.settings.card_layout == 'title_price_image_button' %}
+      order: 1;
+    {% elsif block.settings.card_layout == 'price_title_image_button' %}
+      order: 2;
+    {% elsif block.settings.card_layout == 'button_title_price_image' %}
+      order: 2;
+    {% endif %}
+  }
+
+  .ai-collection-grid__price-{{ ai_gen_id }} {
+    font-size: 16px;
+    font-weight: 700;
+    color: {{ block.settings.text_color }};
+    text-align: center;
+    margin: 0 0 12px;
+    {% if block.settings.card_layout == 'image_title_price_button' %}
+      order: 3;
+    {% elsif block.settings.card_layout == 'image_price_title_button' %}
+      order: 2;
+    {% elsif block.settings.card_layout == 'title_image_price_button' %}
+      order: 3;
+    {% elsif block.settings.card_layout == 'price_image_title_button' %}
+      order: 1;
+    {% elsif block.settings.card_layout == 'button_image_title_price' %}
+      order: 4;
+    {% elsif block.settings.card_layout == 'title_price_image_button' %}
+      order: 2;
+    {% elsif block.settings.card_layout == 'price_title_image_button' %}
+      order: 1;
+    {% elsif block.settings.card_layout == 'button_title_price_image' %}
+      order: 3;
+    {% endif %}
+  }
+
+  .ai-collection-grid__add-to-cart-{{ ai_gen_id }} {
+    width: 100%;
+    padding: 12px 16px;
+    background-color: white;
+    border: 1px solid #000000;
+    color: #000000;
+    font-size: 12px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    border-radius: 0;
+    margin-top: auto;
+    {% if block.settings.card_layout == 'image_title_price_button' %}
+      order: 4;
+    {% elsif block.settings.card_layout == 'image_price_title_button' %}
+      order: 4;
+    {% elsif block.settings.card_layout == 'title_image_price_button' %}
+      order: 4;
+    {% elsif block.settings.card_layout == 'price_image_title_button' %}
+      order: 2;
+    {% elsif block.settings.card_layout == 'button_image_title_price' %}
+      order: 1;
+    {% elsif block.settings.card_layout == 'title_price_image_button' %}
+      order: 4;
+    {% elsif block.settings.card_layout == 'price_title_image_button' %}
+      order: 4;
+    {% elsif block.settings.card_layout == 'button_title_price_image' %}
+      order: 1;
+    {% endif %}
+  }
+
+  .ai-collection-grid__add-to-cart-{{ ai_gen_id }}:hover {
+    background-color: #000000;
+    color: #ffffff;
+  }
+
+  .ai-collection-grid__add-to-cart-{{ ai_gen_id }}:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+  }
+
+  .ai-collection-grid__modal-{{ ai_gen_id }} {
+    display: none;
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background-color: rgba(0, 0, 0, 0.6);
+    z-index: 9999;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+  }
+
+  .ai-collection-grid__modal-{{ ai_gen_id }}.active {
+    display: flex;
+  }
+
+  .ai-collection-grid__modal-content-{{ ai_gen_id }} {
+    background-color: white;
+    max-width: 600px;
+    width: 100%;
+    max-height: 90vh;
+    overflow-y: auto;
+    position: relative;
+    padding: 40px;
+  }
+
+  .ai-collection-grid__modal-close-{{ ai_gen_id }} {
+    position: absolute;
+    top: 16px;
+    right: 16px;
+    background: none;
+    border: none;
+    cursor: pointer;
+    padding: 8px;
+    line-height: 1;
+  }
+
+  .ai-collection-grid__modal-close-icon-{{ ai_gen_id }} {
+    width: 20px;
+    height: 20px;
+    stroke: #000000;
+  }
+
+  .ai-collection-grid__modal-product-{{ ai_gen_id }} {
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+  }
+
+  .ai-collection-grid__modal-image-{{ ai_gen_id }} {
+    width: 100%;
+    aspect-ratio: 1;
+    object-fit: cover;
+  }
+
+  .ai-collection-grid__modal-title-{{ ai_gen_id }} {
+    font-size: 24px;
+    font-weight: 700;
+    color: {{ block.settings.text_color }};
+    margin: 0;
+  }
+
+  .ai-collection-grid__modal-price-{{ ai_gen_id }} {
+    font-size: 20px;
+    font-weight: 700;
+    color: {{ block.settings.text_color }};
+    margin: 0;
+  }
+
+  .ai-collection-grid__modal-variants-{{ ai_gen_id }} {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+
+  .ai-collection-grid__modal-variant-label-{{ ai_gen_id }} {
+    font-size: 14px;
+    font-weight: 600;
+    color: {{ block.settings.text_color }};
+    margin-bottom: 8px;
+  }
+
+  .ai-collection-grid__modal-variant-select-{{ ai_gen_id }} {
+    width: 100%;
+    padding: 12px;
+    border: 1px solid #e0e0e0;
+    font-size: 14px;
+  }
+
+  .ai-collection-grid__pagination-{{ ai_gen_id }} {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 12px;
+    margin-top: 40px;
+  }
+
+  .ai-collection-grid__pagination-button-{{ ai_gen_id }} {
+    padding: 10px 20px;
+    background-color: white;
+    border: 1px solid #000000;
+    color: #000000;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.3s ease;
+  }
+
+  .ai-collection-grid__pagination-button-{{ ai_gen_id }}:hover:not(:disabled) {
+    background-color: #000000;
+    color: #ffffff;
+  }
+
+  .ai-collection-grid__pagination-button-{{ ai_gen_id }}:disabled {
+    opacity: 0.3;
+    cursor: not-allowed;
+  }
+
+  .ai-collection-grid__pagination-info-{{ ai_gen_id }} {
+    font-size: 14px;
+    color: {{ block.settings.text_color }};
+  }
+
+  .ai-collection-grid__loading-{{ ai_gen_id }} {
+    text-align: center;
+    padding: 20px;
+    font-size: 14px;
+    color: {{ block.settings.text_color }};
+  }
+
+  .ai-collection-grid__empty-{{ ai_gen_id }} {
+    text-align: center;
+    padding: 60px 20px;
+    font-size: 16px;
+    color: #999999;
+  }
+{% endstyle %}
+
+<product-collection-grid-{{ ai_gen_id }} class="ai-collection-grid-{{ ai_gen_id }}" {{ block.shopify_attributes }}>
+  <div class="ai-collection-grid__container-{{ ai_gen_id }}">
+    {% if block.settings.show_filter %}
+      <div class="ai-collection-grid__filter-{{ ai_gen_id }}">
+        <span class="ai-collection-grid__filter-text-{{ ai_gen_id }}">Filter</span>
+        <svg class="ai-collection-grid__filter-icon-{{ ai_gen_id }}" viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <polyline points="6 9 12 15 18 9"></polyline>
+        </svg>
+      </div>
+    {% endif %}
+
+    {% if block.settings.collection != blank %}
+      {% assign collection = block.settings.collection %}
+      {% assign products_to_show = block.settings.products_limit %}
+      {% assign product_order = block.settings.product_order | split: ',' %}
+      
+      <div class="ai-collection-grid__products-{{ ai_gen_id }}">
+        {% if block.settings.enable_custom_order and product_order.size > 0 %}
+          {% for order_index in product_order %}
+            {% assign index = order_index | minus: 1 %}
+            {% if index >= 0 and index < collection.products.size %}
+              {% assign product = collection.products[index] %}
+              <div class="ai-collection-grid__card-{{ ai_gen_id }}" data-product-id="{{ product.id }}" style="order: {{ forloop.index }};">
+                <div class="ai-collection-grid__image-wrapper-{{ ai_gen_id }}">
+                  {% if product.featured_image %}
+                    <img
+                      src="{{ product.featured_image | image_url: width: 600 }}"
+                      alt="{{ product.featured_image.alt | escape }}"
+                      class="ai-collection-grid__image-{{ ai_gen_id }}"
+                      loading="lazy"
+                      width="600"
+                      height="600"
+                    >
+                  {% else %}
+                    <div class="ai-collection-grid__image-placeholder-{{ ai_gen_id }}">
+                      {{ 'product-1' | placeholder_svg_tag }}
+                    </div>
+                  {% endif %}
+                  
+                  {% if block.settings.show_quick_view %}
+                    <button 
+                      class="ai-collection-grid__quick-view-{{ ai_gen_id }}"
+                      data-product-handle="{{ product.handle }}"
+                      aria-label="Quick view {{ product.title }}"
+                    >
+                      <svg class="ai-collection-grid__quick-view-icon-{{ ai_gen_id }}" viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path>
+                        <circle cx="12" cy="12" r="3"></circle>
+                      </svg>
+                    </button>
+                  {% endif %}
+                </div>
+
+                <h3 class="ai-collection-grid__title-{{ ai_gen_id }}">
+                  <a href="{{ product.url }}" style="text-decoration: none; color: inherit;">
+                    {{ product.title }}
+                  </a>
+                </h3>
+
+                <div class="ai-collection-grid__price-{{ ai_gen_id }}">
+                  MRP {{ product.price | money }}
+                </div>
+
+                {% if block.settings.show_add_to_cart %}
+                  <button 
+                    class="ai-collection-grid__add-to-cart-{{ ai_gen_id }}"
+                    data-product-id="{{ product.id }}"
+                    data-variant-id="{{ product.selected_or_first_available_variant.id }}"
+                    {% unless product.available %}disabled{% endunless %}
+                  >
+                    {% if product.available %}
+                      Add to Cart
+                    {% else %}
+                      Sold Out
+                    {% endif %}
+                  </button>
+                {% endif %}
+              </div>
+            {% endif %}
+          {% endfor %}
+        {% else %}
+          {% for product in collection.products limit: products_to_show %}
+            <div class="ai-collection-grid__card-{{ ai_gen_id }}" data-product-id="{{ product.id }}">
+              <div class="ai-collection-grid__image-wrapper-{{ ai_gen_id }}">
+                {% if product.featured_image %}
+                  <img
+                    src="{{ product.featured_image | image_url: width: 600 }}"
+                    alt="{{ product.featured_image.alt | escape }}"
+                    class="ai-collection-grid__image-{{ ai_gen_id }}"
+                    loading="lazy"
+                    width="600"
+                    height="600"
+                  >
+                {% else %}
+                  <div class="ai-collection-grid__image-placeholder-{{ ai_gen_id }}">
+                    {{ 'product-1' | placeholder_svg_tag }}
+                  </div>
+                {% endif %}
+                
+                {% if block.settings.show_quick_view %}
+                  <button 
+                    class="ai-collection-grid__quick-view-{{ ai_gen_id }}"
+                    data-product-handle="{{ product.handle }}"
+                    aria-label="Quick view {{ product.title }}"
+                  >
+                    <svg class="ai-collection-grid__quick-view-icon-{{ ai_gen_id }}" viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                      <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path>
+                      <circle cx="12" cy="12" r="3"></circle>
+                    </svg>
+                  </button>
+                {% endif %}
+              </div>
+
+              <h3 class="ai-collection-grid__title-{{ ai_gen_id }}">
+                <a href="{{ product.url }}" style="text-decoration: none; color: inherit;">
+                  {{ product.title }}
+                </a>
+              </h3>
+
+              <div class="ai-collection-grid__price-{{ ai_gen_id }}">
+                MRP {{ product.price | money }}
+              </div>
+
+              {% if block.settings.show_add_to_cart %}
+                <button 
+                  class="ai-collection-grid__add-to-cart-{{ ai_gen_id }}"
+                  data-product-id="{{ product.id }}"
+                  data-variant-id="{{ product.selected_or_first_available_variant.id }}"
+                  {% unless product.available %}disabled{% endunless %}
+                >
+                  {% if product.available %}
+                    Add to Cart
+                  {% else %}
+                    Sold Out
+                  {% endif %}
+                </button>
+              {% endif %}
+            </div>
+          {% endfor %}
+        {% endif %}
+      </div>
+
+      {% if block.settings.show_pagination and collection.products.size > products_to_show %}
+        <div class="ai-collection-grid__pagination-{{ ai_gen_id }}">
+          <button class="ai-collection-grid__pagination-button-{{ ai_gen_id }}" data-action="prev" disabled>
+            Previous
+          </button>
+          <span class="ai-collection-grid__pagination-info-{{ ai_gen_id }}">
+            Page 1
+          </span>
+          <button class="ai-collection-grid__pagination-button-{{ ai_gen_id }}" data-action="next">
+            Next
+          </button>
+        </div>
+      {% endif %}
+    {% else %}
+      <div class="ai-collection-grid__empty-{{ ai_gen_id }}">
+        Please select a collection from the theme customizer
+      </div>
+    {% endif %}
+  </div>
+
+  <div class="ai-collection-grid__modal-{{ ai_gen_id }}" data-modal>
+    <div class="ai-collection-grid__modal-content-{{ ai_gen_id }}">
+      <button class="ai-collection-grid__modal-close-{{ ai_gen_id }}" data-modal-close aria-label="Close">
+        <svg class="ai-collection-grid__modal-close-icon-{{ ai_gen_id }}" viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <line x1="18" y1="6" x2="6" y2="18"></line>
+          <line x1="6" y1="6" x2="18" y2="18"></line>
+        </svg>
+      </button>
+      <div class="ai-collection-grid__modal-product-{{ ai_gen_id }}" data-modal-content></div>
+    </div>
+  </div>
+</product-collection-grid-{{ ai_gen_id }}>
+
+<script>
+  (function() {
+    class ProductCollectionGrid{{ ai_gen_id }} extends HTMLElement {
+      constructor() {
+        super();
+        this.modal = this.querySelector('[data-modal]');
+        this.modalContent = this.querySelector('[data-modal-content]');
+        this.currentPage = 1;
+      }
+
+      connectedCallback() {
+        this.setupQuickView();
+        this.setupAddToCart();
+        this.setupModal();
+        this.setupPagination();
+      }
+
+      setupQuickView() {
+        const quickViewButtons = this.querySelectorAll('.ai-collection-grid__quick-view-{{ ai_gen_id }}');
+        
+        quickViewButtons.forEach(button => {
+          button.addEventListener('click', async (e) => {
+            e.preventDefault();
+            e.stopPropagation();
+            const handle = button.dataset.productHandle;
+            await this.openQuickView(handle);
+          });
+        });
+      }
+
+      async openQuickView(handle) {
+        try {
+          const response = await fetch(`/products/${handle}.js`);
+          const product = await response.json();
+          
+          this.renderQuickView(product);
+          this.modal.classList.add('active');
+          document.body.style.overflow = 'hidden';
+        } catch (error) {
+          console.error('Error loading product:', error);
+        }
+      }
+
+      renderQuickView(product) {
+        const variantsHTML = product.variants.length > 1 ? `
+          <div class="ai-collection-grid__modal-variants-{{ ai_gen_id }}">
+            ${product.options.map((option, index) => `
+              <div>
+                <label class="ai-collection-grid__modal-variant-label-{{ ai_gen_id }}">${option.name}</label>
+                <select class="ai-collection-grid__modal-variant-select-{{ ai_gen_id }}" data-option-index="${index}">
+                  ${option.values.map(value => `
+                    <option value="${value}">${value}</option>
+                  `).join('')}
+                </select>
+              </div>
+            `).join('')}
+          </div>
+        ` : '';
+
+        this.modalContent.innerHTML = `
+          <img 
+            src="${product.featured_image}" 
+            alt="${product.title}"
+            class="ai-collection-grid__modal-image-{{ ai_gen_id }}"
+          >
+          <h2 class="ai-collection-grid__modal-title-{{ ai_gen_id }}">${product.title}</h2>
+          <div class="ai-collection-grid__modal-price-{{ ai_gen_id }}">
+            MRP ${this.formatMoney(product.price)}
+          </div>
+          ${variantsHTML}
+          <button 
+            class="ai-collection-grid__add-to-cart-{{ ai_gen_id }}"
+            data-product-id="${product.id}"
+            data-variant-id="${product.variants[0].id}"
+            ${!product.available ? 'disabled' : ''}
+          >
+            ${product.available ? 'Add to Cart' : 'Sold Out'}
+          </button>
+        `;
+
+        if (product.variants.length > 1) {
+          this.setupVariantSelectors(product);
+        }
+
+        const addToCartBtn = this.modalContent.querySelector('.ai-collection-grid__add-to-cart-{{ ai_gen_id }}');
+        addToCartBtn.addEventListener('click', () => {
+          this.addToCart(addToCartBtn.dataset.variantId);
+        });
+      }
+
+      setupVariantSelectors(product) {
+        const selectors = this.modalContent.querySelectorAll('[data-option-index]');
+        const addToCartBtn = this.modalContent.querySelector('.ai-collection-grid__add-to-cart-{{ ai_gen_id }}');
+
+        selectors.forEach(selector => {
+          selector.addEventListener('change', () => {
+            const selectedOptions = Array.from(selectors).map(s => s.value);
+            const variant = product.variants.find(v => {
+              return selectedOptions.every((option, index) => v.options[index] === option);
+            });
+
+            if (variant) {
+              addToCartBtn.dataset.variantId = variant.id;
+              addToCartBtn.disabled = !variant.available;
+              addToCartBtn.textContent = variant.available ? 'Add to Cart' : 'Sold Out';
+              
+              const priceElement = this.modalContent.querySelector('.ai-collection-grid__modal-price-{{ ai_gen_id }}');
+              priceElement.textContent = `MRP ${this.formatMoney(variant.price)}`;
+            }
+          });
+        });
+      }
+
+      setupModal() {
+        const closeBtn = this.querySelector('[data-modal-close]');
+        
+        closeBtn.addEventListener('click', () => {
+          this.closeModal();
+        });
+
+        this.modal.addEventListener('click', (e) => {
+          if (e.target === this.modal) {
+            this.closeModal();
+          }
+        });
+      }
+
+      closeModal() {
+        this.modal.classList.remove('active');
+        document.body.style.overflow = '';
+      }
+
+      setupAddToCart() {
+        const addToCartButtons = this.querySelectorAll('.ai-collection-grid__add-to-cart-{{ ai_gen_id }}');
+        
+        addToCartButtons.forEach(button => {
+          button.addEventListener('click', (e) => {
+            if (!button.closest('[data-modal-content]')) {
+              const variantId = button.dataset.variantId;
+              this.addToCart(variantId, button);
+            }
+          });
+        });
+      }
+
+      async addToCart(variantId, button) {
+        const originalText = button ? button.textContent : null;
+        
+        if (button) {
+          button.disabled = true;
+          button.textContent = 'Adding...';
+        }
+
+        try {
+          const response = await fetch('/cart/add.js', {
+            method: 'POST',
+            headers: {
+              'Content-Type': 'application/json',
+            },
+            body: JSON.stringify({
+              id: variantId,
+              quantity: 1
+            })
+          });
+
+          if (response.ok) {
+            if (button) {
+              button.textContent = 'Added!';
+              setTimeout(() => {
+                button.textContent = originalText;
+                button.disabled = false;
+              }, 2000);
+            }
+            
+            this.closeModal();
+            
+            if (window.theme && window.theme.cart) {
+              window.theme.cart.refresh();
+            }
+            
+            document.dispatchEvent(new CustomEvent('cart:updated'));
+          } else {
+            throw new Error('Failed to add to cart');
+          }
+        } catch (error) {
+          console.error('Error adding to cart:', error);
+          if (button) {
+            button.textContent = 'Error';
+            setTimeout(() => {
+              button.textContent = originalText;
+              button.disabled = false;
+            }, 2000);
+          }
+        }
+      }
+
+      setupPagination() {
+        const paginationButtons = this.querySelectorAll('.ai-collection-grid__pagination-button-{{ ai_gen_id }}');
+        
+        paginationButtons.forEach(button => {
+          button.addEventListener('click', () => {
+            const action = button.dataset.action;
+            if (action === 'next') {
+              this.currentPage++;
+            } else if (action === 'prev' && this.currentPage > 1) {
+              this.currentPage--;
+            }
+            this.updatePagination();
+          });
+        });
+      }
+
+      updatePagination() {
+        const prevBtn = this.querySelector('[data-action="prev"]');
+        const nextBtn = this.querySelector('[data-action="next"]');
+        const pageInfo = this.querySelector('.ai-collection-grid__pagination-info-{{ ai_gen_id }}');
+
+        if (prevBtn) {
+          prevBtn.disabled = this.currentPage === 1;
+        }
+        
+        if (pageInfo) {
+          pageInfo.textContent = `Page ${this.currentPage}`;
+        }
+      }
+
+      formatMoney(cents) {
+        const amount = cents / 100;
+        return `₹ ${amount.toFixed(2)}`;
+      }
+    }
+
+    customElements.define('product-collection-grid-{{ ai_gen_id }}', ProductCollectionGrid{{ ai_gen_id }});
+  })();
+</script>
+
+{% schema %}
+{
+  "name": "Product collection grid",
+  "tag": null,
+  "settings": [
+    {
+      "type": "header",
+      "content": "Collection"
+    },
+    {
+      "type": "collection",
+      "id": "collection",
+      "label": "Collection"
+    },
+    {
+      "type": "range",
+      "id": "products_limit",
+      "min": 4,
+      "max": 50,
+      "step": 2,
+      "label": "Number of products",
+      "default": 8
+    },
+    {
+      "type": "header",
+      "content": "Product order"
+    },
+    {
+      "type": "checkbox",
+      "id": "enable_custom_order",
+      "label": "Enable custom product order",
+      "info": "Rearrange products by entering their positions below",
+      "default": false
+    },
+    {
+      "type": "text",
+      "id": "product_order",
+      "label": "Product order",
+      "info": "Enter product positions separated by commas (e.g., 5,1,3,2,4 to show 5th product first, then 1st, 3rd, 2nd, 4th). Leave empty for default order.",
+      "placeholder": "1,2,3,4,5,6,7,8"
+    },
+    {
+      "type": "header",
+      "content": "Layout"
+    },
+    {
+      "type": "range",
+      "id": "products_per_row_desktop",
+      "min": 2,
+      "max": 6,
+      "step": 1,
+      "label": "Products per row (desktop)",
+      "default": 4
+    },
+    {
+      "type": "select",
+      "id": "products_per_row_mobile",
+      "label": "Products per row (mobile)",
+      "options": [
+        {
+          "value": "1",
+          "label": "1"
+        },
+        {
+          "value": "2",
+          "label": "2"
+        }
+      ],
+      "default": "2"
+    },
+    {
+      "type": "select",
+      "id": "card_layout",
+      "label": "Card element order",
+      "info": "Change the order of elements within each product card",
+      "options": [
+        {
+          "value": "image_title_price_button",
+          "label": "Image → Title → Price → Button"
+        },
+        {
+          "value": "image_price_title_button",
+          "label": "Image → Price → Title → Button"
+        },
+        {
+          "value": "title_image_price_button",
+          "label": "Title → Image → Price → Button"
+        },
+        {
+          "value": "price_image_title_button",
+          "label": "Price → Image → Title → Button"
+        },
+        {
+          "value": "button_image_title_price",
+          "label": "Button → Image → Title → Price"
+        },
+        {
+          "value": "title_price_image_button",
+          "label": "Title → Price → Image → Button"
+        },
+        {
+          "value": "price_title_image_button",
+          "label": "Price → Title → Image → Button"
+        },
+        {
+          "value": "button_title_price_image",
+          "label": "Button → Title → Price → Image"
+        }
+      ],
+      "default": "image_title_price_button"
+    },
+    {
+      "type": "select",
+      "id": "image_aspect_ratio",
+      "label": "Image aspect ratio",
+      "options": [
+        {
+          "value": "1/1",
+          "label": "Square (1:1)"
+        },
+        {
+          "value": "3/4",
+          "label": "Portrait (3:4)"
+        },
+        {
+          "value": "4/3",
+          "label": "Landscape (4:3)"
+        },
+        {
+          "value": "16/9",
+          "label": "Wide (16:9)"
+        }
+      ],
+      "default": "1/1"
+    },
+    {
+      "type": "range",
+      "id": "card_spacing",
+      "min": 8,
+      "max": 40,
+      "step": 4,
+      "unit": "px",
+      "label": "Card spacing",
+      "default": 16
+    },
+    {
+      "type": "range",
+      "id": "desktop_width_percent",
+      "label": "Desktop width",
+      "min": 50,
+      "max": 100,
+      "step": 5,
+      "unit": "%",
+      "default": 100
+    },
+    {
+      "type": "header",
+      "content": "Features"
+    },
+    {
+      "type": "checkbox",
+      "id": "show_filter",
+      "label": "Show filter",
+      "default": true
+    },
+    {
+      "type": "checkbox",
+      "id": "show_quick_view",
+      "label": "Show quick view icon",
+      "default": true
+    },
+    {
+      "type": "checkbox",
+      "id": "show_add_to_cart",
+      "label": "Show add to cart button",
+      "default": true
+    },
+    {
+      "type": "checkbox",
+      "id": "show_pagination",
+      "label": "Show pagination",
+      "default": true
+    },
+    {
+      "type": "header",
+      "content": "Colors"
+    },
+    {
+      "type": "color",
+      "id": "background_color",
+      "label": "Background",
+      "default": "#ffffff"
+    },
+    {
+      "type": "color",
+      "id": "text_color",
+      "label": "Text",
+      "default": "#3a2a20"
+    },
+    {
+      "type": "header",
+      "content": "Spacing"
+    },
+    {
+      "type": "range",
+      "id": "section_padding_top",
+      "min": 0,
+      "max": 100,
+      "step": 4,
+      "unit": "px",
+      "label": "Top padding",
+      "default": 40
+    },
+    {
+      "type": "range",
+      "id": "section_padding_bottom",
+      "min": 0,
+      "max": 100,
+      "step": 4,
+      "unit": "px",
+      "label": "Bottom padding",
+      "default": 40
+    }
+  ],
+  "presets": [
+    {
+      "name": "Product collection grid"
+    }
+  ]
+}
+{% endschema %}

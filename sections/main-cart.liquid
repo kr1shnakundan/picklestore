@@ -1,0 +1,88 @@
+<div class="page-width pb-cart-page">
+
+  <h1 class="section-heading">Cart</h1>
+
+  <div id="PBCartPageContent">
+    <div hidden data-pb-cart-state="{{ cart | json | escape }}"></div>
+
+    {% if cart.item_count > 0 %}
+    <div class="pb-cart-list">
+      {% for item in cart.items %}
+        <div class="pb-cart-row" data-cart-line="{{ forloop.index }}" data-cart-key="{{ item.key | escape }}">
+          <div class="pb-cart-image">
+            {% if item.image %}
+              <img src="{{ item.image | image_url: width: 240 }}" alt="{{ item.title | escape }}">
+            {% endif %}
+          </div>
+
+          <div class="pb-cart-info">
+            <a href="{{ item.url }}" class="pb-cart-title">{{ item.product.title }}</a>
+
+            {% unless item.variant.title == 'Default Title' %}
+              <div class="pb-cart-variant">{{ item.variant.title }}</div>
+            {% endunless %}
+
+            <div class="pb-cart-price">{{ item.final_line_price | money }}</div>
+
+            <div class="pb-cart-controls">
+              <button type="button" class="pb-cart-qty" data-line="{{ forloop.index }}" data-delta="-1" aria-label="Decrease quantity">−</button>
+              <span class="pb-cart-qty-value">{{ item.quantity }}</span>
+              <button type="button" class="pb-cart-qty" data-line="{{ forloop.index }}" data-delta="1" aria-label="Increase quantity">+</button>
+            </div>
+
+            <button type="button" class="pb-remove-btn" data-line="{{ forloop.index }}">Remove</button>
+          </div>
+
+          <div class="pb-line-total">{{ item.final_line_price | money }}</div>
+        </div>
+      {% endfor %}
+    </div>
+
+    <div class="pb-cart-summary">
+      <div class="pb-subtotal">
+        <span>Subtotal</span>
+        <strong>{{ cart.total_price | money }}</strong>
+      </div>
+
+      <form action="{{ routes.cart_url }}" method="post"><button type="submit" name="checkout" class="pb-checkout-btn">CHECKOUT</button></form>
+    </div>
+  {% else %}
+    <div class="pb-empty">
+      <h2>Your cart is empty</h2>
+      <a href="{{ routes.root_url }}" class="pb-continue">CONTINUE SHOPPING</a>
+    </div>
+      {% endif %}
+
+  </div>
+
+</div>
+
+<style>
+.pb-cart-page{padding:60px 0 80px}
+.pb-cart-list{width:100%}
+.pb-cart-row{display:grid;grid-template-columns:96px 1fr 160px;gap:24px;align-items:center;padding:20px 0;border-bottom:1px solid var(--color-cream-dark)}
+.pb-cart-image{width:88px;height:88px;background:var(--color-cream-dark);overflow:hidden}
+.pb-cart-image img{display:block;width:100%;height:100%;object-fit:cover}
+.pb-cart-title{font-size:17px;color:var(--color-maroon-dark)}
+.pb-cart-variant{margin-top:4px;color:#777;font-size:13px}
+.pb-cart-price{margin-top:7px;font-size:14px}
+.pb-cart-controls{display:inline-flex;align-items:center;border:1px solid #ddd;margin-top:12px}
+.pb-cart-qty{width:34px;height:32px;border:0;background:#f7f7f7;cursor:pointer;font-size:18px}
+.pb-cart-qty-value{width:34px;text-align:center;font-size:14px}
+.pb-remove-btn{display:block;margin-top:9px;border:0;background:none;text-decoration:underline;cursor:pointer;font-size:12px;padding:0}
+.pb-line-total{text-align:right;font-size:16px}
+.pb-cart-summary{max-width:320px;margin:30px 0 0 auto}
+.pb-subtotal{display:flex;justify-content:space-between;margin-bottom:18px;font-size:17px}
+.pb-checkout-btn{display:flex;align-items:center;justify-content:center;width:100%;height:46px;background:var(--color-maroon);color:#fff;text-transform:uppercase;letter-spacing:.1em;font-size:12px}
+.pb-empty{text-align:center;padding:70px 20px}
+.pb-empty h2{font-weight:400}
+.pb-continue{display:inline-flex;margin-top:20px;padding:13px 24px;background:var(--color-maroon);color:#fff}
+@media(max-width:700px){.pb-cart-row{grid-template-columns:80px 1fr}.pb-line-total{grid-column:2;text-align:left}.pb-cart-summary{max-width:none}}
+</style>
+
+{% schema %}
+{
+  "name": "Cart",
+  "settings": []
+}
+{% endschema %}

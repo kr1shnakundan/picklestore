@@ -1,0 +1,1519 @@
+<div class="page-width pb-product-page">
+
+  <div class="pb-product-detail">
+
+    <!-- =====================================================
+         PRODUCT IMAGE
+    ====================================================== -->
+
+    <div class="pb-product-media">
+
+      {% if product.featured_media %}
+
+        {% assign pb_product_image = product.featured_media.preview_image %}
+
+        {% if pb_product_image %}
+
+          <img
+            src="{{ pb_product_image | image_url: width: 1000 }}"
+            alt="{{ pb_product_image.alt | default: product.title | escape }}"
+            class="pb-main-product-image"
+            loading="eager"
+            width="{{ pb_product_image.width }}"
+            height="{{ pb_product_image.height }}"
+          >
+
+        {% endif %}
+
+      {% elsif product.featured_image %}
+
+        <img
+          src="{{ product.featured_image | image_url: width: 1000 }}"
+          alt="{{ product.featured_image.alt | default: product.title | escape }}"
+          class="pb-main-product-image"
+          loading="eager"
+          width="{{ product.featured_image.width }}"
+          height="{{ product.featured_image.height }}"
+        >
+
+      {% endif %}
+
+    </div>
+
+
+    <!-- =====================================================
+         PRODUCT INFORMATION
+    ====================================================== -->
+
+    <div class="pb-product-info">
+
+      <h1 class="pb-product-title">
+        {{ product.title }}
+      </h1>
+
+
+      <!-- PRICE -->
+
+      <div
+        id="PBProductPrice"
+        class="pb-product-price"
+      >
+        {{ product.selected_or_first_available_variant.price | money }}
+      </div>
+
+
+      <!-- COMPARE PRICE -->
+
+      {% if product.selected_or_first_available_variant.compare_at_price > product.selected_or_first_available_variant.price %}
+
+        <div
+          id="PBProductCompare"
+          class="pb-product-compare"
+        >
+          <s>
+            {{ product.selected_or_first_available_variant.compare_at_price | money }}
+          </s>
+        </div>
+
+      {% else %}
+
+        <div
+          id="PBProductCompare"
+          class="pb-product-compare"
+          hidden
+        ></div>
+
+      {% endif %}
+
+
+      <!-- DESCRIPTION -->
+
+      <div class="pb-product-description rte">
+        {{ product.description }}
+      </div>
+
+
+      <!-- =====================================================
+           PRODUCT FORM
+      ====================================================== -->
+
+      {% form 'product',
+        product,
+        id: 'PBProductForm',
+        class: 'pb-product-form',
+        data-pb-product-form: 'true'
+      %}
+
+
+        <!-- ===================================================
+             VARIANT
+        ==================================================== -->
+
+        {% if product.variants.size > 1 %}
+
+          <label
+            for="PBVariantSelect"
+            class="pb-field-label"
+          >
+            Choose option
+          </label>
+
+
+          <select
+            name="id"
+            id="PBVariantSelect"
+            class="pb-variant-select"
+          >
+
+            {% for variant in product.variants %}
+
+              <option
+                value="{{ variant.id }}"
+                data-price="{{ variant.price }}"
+                data-compare-price="{{ variant.compare_at_price | default: 0 }}"
+                data-available="{{ variant.available }}"
+                {% if variant == product.selected_or_first_available_variant %}
+                  selected
+                {% endif %}
+                {% unless variant.available %}
+                  disabled
+                {% endunless %}
+              >
+
+                {{ variant.title }}
+
+                {% unless variant.available %}
+                  - Sold out
+                {% endunless %}
+
+              </option>
+
+            {% endfor %}
+
+          </select>
+
+        {% else %}
+
+          <input
+            type="hidden"
+            name="id"
+            value="{{ product.selected_or_first_available_variant.id }}"
+          >
+
+        {% endif %}
+
+
+        <!-- ===================================================
+             QUANTITY
+        ==================================================== -->
+
+        <div
+          class="pb-product-quantity"
+          aria-label="Quantity"
+        >
+
+          <button
+            type="button"
+            id="PBProductMinus"
+            class="pb-product-qty-button"
+            aria-label="Decrease quantity"
+          >
+            −
+          </button>
+
+
+          <input
+            type="number"
+            name="quantity"
+            id="PBProductQuantity"
+            value="1"
+            min="1"
+            step="1"
+            inputmode="numeric"
+            aria-label="Quantity"
+          >
+
+
+          <button
+            type="button"
+            id="PBProductPlus"
+            class="pb-product-qty-button"
+            aria-label="Increase quantity"
+          >
+            +
+          </button>
+
+        </div>
+
+
+        <!-- ===================================================
+             ADD TO CART
+        ==================================================== -->
+
+        <button
+          type="button"
+          id="PBAddToCart"
+          class="pb-add-to-cart"
+          {% unless product.selected_or_first_available_variant.available %}
+            disabled
+          {% endunless %}
+        >
+
+          {% if product.selected_or_first_available_variant.available %}
+            ADD TO CART
+          {% else %}
+            SOLD OUT
+          {% endif %}
+
+        </button>
+
+
+        <!-- ===================================================
+             BUY NOW
+        ==================================================== -->
+
+        <a
+          href="/checkout"
+          id="PBBuyNow"
+          class="pb-buy-now"
+          {% unless product.selected_or_first_available_variant.available %}
+            aria-disabled="true"
+          {% endunless %}
+        >
+          BUY NOW
+        </a>
+
+
+        <!-- ===================================================
+             MESSAGE
+        ==================================================== -->
+
+        <p
+          id="PBProductMessage"
+          class="pb-product-message"
+          role="status"
+          aria-live="polite"
+        ></p>
+
+
+      {% endform %}
+
+    </div>
+
+  </div>
+
+</div>
+
+
+<style>
+
+/* =========================================================
+   PRODUCT PAGE
+========================================================= */
+
+.pb-product-page {
+  padding: 60px 0 80px;
+}
+
+
+/* =========================================================
+   PRODUCT LAYOUT
+========================================================= */
+
+.pb-product-detail {
+  display: grid;
+  grid-template-columns: minmax(0, 1.08fr) minmax(0, 0.92fr);
+  gap: 64px;
+  align-items: start;
+}
+
+
+/* =========================================================
+   PRODUCT MEDIA
+========================================================= */
+
+.pb-product-media {
+  background: var(--color-cream-dark);
+  overflow: hidden;
+}
+
+
+.pb-main-product-image {
+  width: 100%;
+  height: auto;
+  display: block;
+  object-fit: contain;
+}
+
+
+/* =========================================================
+   PRODUCT INFORMATION
+========================================================= */
+
+.pb-product-info {
+  min-width: 0;
+}
+
+
+.pb-product-title {
+  margin: 0 0 12px;
+  color: var(--color-maroon-dark);
+  font-size: clamp(30px, 4vw, 46px);
+  line-height: 1.12;
+}
+
+
+.pb-product-price {
+  color: var(--color-maroon);
+  font-size: 21px;
+  margin-bottom: 6px;
+}
+
+
+.pb-product-compare {
+  color: #777;
+  font-size: 14px;
+  margin-bottom: 22px;
+}
+
+
+.pb-product-description {
+  margin: 0 0 28px;
+  padding: 0;
+  max-width: none;
+}
+
+
+/* =========================================================
+   FORM
+========================================================= */
+
+.pb-product-form {
+  max-width: 520px;
+}
+
+
+/* =========================================================
+   LABEL
+========================================================= */
+
+.pb-field-label {
+  display: block;
+  font-size: 12px;
+  text-transform: uppercase;
+  letter-spacing: .08em;
+  margin-bottom: 8px;
+  color: var(--color-maroon-dark);
+}
+
+
+/* =========================================================
+   VARIANT SELECT
+========================================================= */
+
+.pb-variant-select {
+  width: 100%;
+  height: 46px;
+  padding: 0 12px;
+  border: 1px solid #b9b0a4;
+  background: #fff;
+  margin-bottom: 16px;
+  font: inherit;
+  color: var(--color-text);
+  cursor: pointer;
+}
+
+
+/* =========================================================
+   QUANTITY
+========================================================= */
+
+.pb-product-quantity {
+  display: inline-flex;
+  align-items: center;
+  border: 1px solid #cfc6bb;
+  margin-bottom: 14px;
+}
+
+
+.pb-product-qty-button {
+  width: 42px;
+  height: 42px;
+  border: 0;
+  background: #f5f1ea;
+  cursor: pointer;
+  font-size: 20px;
+  line-height: 1;
+}
+
+
+.pb-product-qty-button:hover {
+  background: #ebe5dc;
+}
+
+
+#PBProductQuantity {
+  width: 52px;
+  height: 42px;
+  border: 0;
+  background: #fff;
+  text-align: center;
+  font: inherit;
+  outline: none;
+}
+
+
+/* Remove browser number arrows */
+
+#PBProductQuantity::-webkit-inner-spin-button,
+#PBProductQuantity::-webkit-outer-spin-button {
+  -webkit-appearance: none;
+  margin: 0;
+}
+
+
+#PBProductQuantity {
+  -moz-appearance: textfield;
+}
+
+
+/* =========================================================
+   ADD TO CART
+========================================================= */
+
+.pb-add-to-cart {
+  width: 100%;
+  height: 48px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  text-transform: uppercase;
+  letter-spacing: .1em;
+  font-size: 12px;
+  border-radius: 2px;
+  border: 1px solid var(--color-maroon);
+  background: var(--color-maroon);
+  color: #fff;
+  cursor: pointer;
+  transition: opacity .2s ease, transform .2s ease;
+}
+
+
+.pb-add-to-cart:hover {
+  opacity: .9;
+}
+
+
+.pb-add-to-cart:active {
+  transform: translateY(1px);
+}
+
+
+.pb-add-to-cart:disabled {
+  opacity: .55;
+  cursor: not-allowed;
+}
+
+
+/* =========================================================
+   BUY NOW
+========================================================= */
+
+.pb-buy-now {
+  margin-top: 10px;
+  width: 100%;
+  height: 48px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid var(--color-gold);
+  background: var(--color-gold);
+  color: #fff;
+  text-decoration: none;
+  text-transform: uppercase;
+  letter-spacing: .1em;
+  font-size: 12px;
+  border-radius: 2px;
+}
+
+
+.pb-buy-now:hover {
+  opacity: .9;
+}
+
+
+.pb-buy-now[aria-disabled="true"] {
+  opacity: .55;
+  cursor: not-allowed;
+}
+
+
+/* =========================================================
+   MESSAGE
+========================================================= */
+
+.pb-product-message {
+  min-height: 20px;
+  margin: 10px 0 0;
+  font-size: 13px;
+  color: var(--color-maroon);
+}
+
+
+/* =========================================================
+   MOBILE
+========================================================= */
+
+@media (max-width: 768px) {
+
+  .pb-product-detail {
+    grid-template-columns: 1fr;
+    gap: 34px;
+  }
+
+  .pb-product-page {
+    padding: 36px 0 50px;
+  }
+
+  .pb-product-title {
+    font-size: 32px;
+  }
+
+}
+
+</style>
+
+
+<script>
+
+(function () {
+
+  'use strict';
+
+
+  /* =======================================================
+     PREVENT DOUBLE INITIALIZATION
+  ======================================================= */
+
+  if (window.__PB_PRODUCT_PAGE_INITIALIZED) {
+    return;
+  }
+
+  window.__PB_PRODUCT_PAGE_INITIALIZED = true;
+
+
+  /* =======================================================
+     FORM
+  ======================================================= */
+
+  var form =
+    document.getElementById('PBProductForm');
+
+
+  if (!form) {
+    return;
+  }
+
+
+  /* =======================================================
+     ELEMENTS
+  ======================================================= */
+
+  var select =
+    document.getElementById('PBVariantSelect');
+
+  var price =
+    document.getElementById('PBProductPrice');
+
+  var compare =
+    document.getElementById('PBProductCompare');
+
+  var addButton =
+    document.getElementById('PBAddToCart');
+
+  var buyNow =
+    document.getElementById('PBBuyNow');
+
+  var quantity =
+    document.getElementById('PBProductQuantity');
+
+  var minus =
+    document.getElementById('PBProductMinus');
+
+  var plus =
+    document.getElementById('PBProductPlus');
+
+  var message =
+    document.getElementById('PBProductMessage');
+
+
+  /* =======================================================
+     SHOPIFY ROOT
+  ======================================================= */
+
+  function shopRoot() {
+
+    var root =
+      (
+        window.Shopify &&
+        window.Shopify.routes &&
+        window.Shopify.routes.root
+      ) || '/';
+
+    return root.endsWith('/')
+      ? root
+      : root + '/';
+
+  }
+
+
+  /* =======================================================
+     MONEY
+  ======================================================= */
+
+  function formatMoney(cents) {
+
+    var currency =
+      (
+        window.Shopify &&
+        window.Shopify.currency &&
+        window.Shopify.currency.active
+      ) || 'INR';
+
+
+    var locale =
+      document.documentElement.lang ||
+      'en-IN';
+
+
+    try {
+
+      return new Intl.NumberFormat(
+        locale,
+        {
+          style: 'currency',
+          currency: currency
+        }
+      ).format(
+        Number(cents || 0) / 100
+      );
+
+    } catch (error) {
+
+      return '₹' +
+        (
+          Number(cents || 0) / 100
+        ).toFixed(2);
+
+    }
+
+  }
+
+
+  /* =======================================================
+     UPDATE HEADER CART COUNT
+  ======================================================= */
+
+  function updateCartCount(count) {
+
+    document
+      .querySelectorAll('[data-cart-count]')
+      .forEach(function (element) {
+
+        element.textContent = count;
+
+      });
+
+  }
+
+
+  /* =======================================================
+     GET CURRENT CART
+  ======================================================= */
+
+  function getCart() {
+
+    return fetch(
+      shopRoot() + 'cart.js',
+      {
+        method: 'GET',
+        headers: {
+          'Accept': 'application/json'
+        },
+        credentials: 'same-origin'
+      }
+    )
+
+    .then(function (response) {
+
+      if (!response.ok) {
+
+        throw new Error(
+          'Unable to load cart.'
+        );
+
+      }
+
+      return response.json();
+
+    });
+
+  }
+
+
+  /* =======================================================
+     ESCAPE HTML
+  ======================================================= */
+
+  function escapeHtml(value) {
+
+    var div =
+      document.createElement('div');
+
+    div.textContent =
+      value == null
+        ? ''
+        : String(value);
+
+    return div.innerHTML;
+
+  }
+
+
+  /* =======================================================
+     UPDATE CART DRAWER
+  ======================================================= */
+
+  function updateCartDrawer(cart) {
+
+    var itemsContainer =
+      document.getElementById(
+        'PBGlobalCartItems'
+      );
+
+    var empty =
+      document.getElementById(
+        'PBGlobalCartEmpty'
+      );
+
+    var footer =
+      document.getElementById(
+        'PBGlobalCartFooter'
+      );
+
+    var subtotal =
+      document.getElementById(
+        'PBGlobalCartSubtotal'
+      );
+
+
+    if (!itemsContainer) {
+      return;
+    }
+
+
+    itemsContainer.innerHTML = '';
+
+
+    /* Empty cart */
+
+    if (!cart.item_count) {
+
+      if (empty) {
+        empty.hidden = false;
+      }
+
+      if (footer) {
+        footer.hidden = true;
+      }
+
+      if (subtotal) {
+        subtotal.textContent =
+          formatMoney(0);
+      }
+
+      return;
+    }
+
+
+    if (empty) {
+      empty.hidden = true;
+    }
+
+    if (footer) {
+      footer.hidden = false;
+    }
+
+
+    /* Cart items */
+
+    cart.items.forEach(
+      function (item, index) {
+
+        var row =
+          document.createElement('div');
+
+        row.className =
+          'pb-global-cart-item';
+
+        row.setAttribute(
+          'data-line',
+          index + 1
+        );
+
+
+        var image =
+          item.image || '';
+
+        var title =
+          item.product_title ||
+          item.title ||
+          '';
+
+        var variant =
+          item.variant_title ||
+          '';
+
+        var itemUrl =
+          item.url ||
+          '#';
+
+
+        row.innerHTML =
+
+          '<div class="pb-global-cart-item-image">' +
+
+            (
+              image
+                ? '<img src="' +
+                  escapeHtml(image) +
+                  '" alt="' +
+                  escapeHtml(title) +
+                  '">'
+                : ''
+            ) +
+
+          '</div>' +
+
+
+          '<div class="pb-global-cart-item-info">' +
+
+            '<a class="pb-global-cart-item-title" href="' +
+              escapeHtml(itemUrl) +
+            '">' +
+
+              escapeHtml(title) +
+
+            '</a>' +
+
+
+            (
+              variant &&
+              variant !== 'Default Title'
+
+                ? '<div class="pb-global-cart-item-variant">' +
+                    escapeHtml(variant) +
+                  '</div>'
+
+                : ''
+            ) +
+
+
+            '<div class="pb-global-cart-item-price">' +
+
+              formatMoney(
+                item.final_line_price
+              ) +
+
+            '</div>' +
+
+
+            '<div class="pb-global-cart-item-bottom">' +
+
+              '<div class="pb-global-cart-quantity">' +
+
+                '<button type="button" data-cart-action="decrease" aria-label="Decrease quantity">−</button>' +
+
+                '<span>' +
+                  item.quantity +
+                '</span>' +
+
+                '<button type="button" data-cart-action="increase" aria-label="Increase quantity">+</button>' +
+
+              '</div>' +
+
+
+              '<button type="button" class="pb-global-cart-remove" data-cart-action="remove">' +
+
+                'Remove' +
+
+              '</button>' +
+
+            '</div>' +
+
+          '</div>';
+
+
+        itemsContainer.appendChild(row);
+
+      }
+    );
+
+
+    if (subtotal) {
+
+      subtotal.textContent =
+        formatMoney(
+          cart.total_price
+        );
+
+    }
+
+  }
+
+
+  /* =======================================================
+     OPEN CART DRAWER
+  ======================================================= */
+
+  function openCartDrawer() {
+
+    var drawer =
+      document.getElementById(
+        'PBGlobalCartDrawer'
+      );
+
+    var overlay =
+      document.getElementById(
+        'PBGlobalCartOverlay'
+      );
+
+
+    if (!drawer || !overlay) {
+      return;
+    }
+
+
+    overlay.classList.add(
+      'is-open'
+    );
+
+    drawer.classList.add(
+      'is-open'
+    );
+
+
+    drawer.setAttribute(
+      'aria-hidden',
+      'false'
+    );
+
+    overlay.setAttribute(
+      'aria-hidden',
+      'false'
+    );
+
+
+    document.body.style.overflow =
+      'hidden';
+
+  }
+
+
+  /* =======================================================
+     ADD PRODUCT
+  ======================================================= */
+
+  function addProductToCart() {
+
+    var formData =
+      new FormData(form);
+
+
+    var variantId =
+      formData.get('id');
+
+
+    var selectedQuantity =
+      Number(
+        formData.get('quantity') || 1
+      );
+
+
+    if (!variantId) {
+
+      return Promise.reject(
+        new Error(
+          'Please select a product option.'
+        )
+      );
+
+    }
+
+
+    formData.set(
+      'id',
+      String(variantId)
+    );
+
+
+    formData.set(
+      'quantity',
+      String(
+        Math.max(
+          1,
+          selectedQuantity
+        )
+      )
+    );
+
+
+    return fetch(
+      shopRoot() + 'cart/add.js',
+      {
+        method: 'POST',
+
+        headers: {
+          'Accept':
+            'application/json'
+        },
+
+        credentials:
+          'same-origin',
+
+        body:
+          formData
+      }
+    )
+
+    .then(function (response) {
+
+      return response
+        .json()
+        .catch(function () {
+          return {};
+        })
+
+        .then(function (data) {
+
+          if (!response.ok) {
+
+            throw new Error(
+              data.description ||
+              data.message ||
+              'Unable to add this product to cart.'
+            );
+
+          }
+
+          return data;
+
+        });
+
+    });
+
+  }
+
+
+  /* =======================================================
+     ADD TO CART
+  ======================================================= */
+
+  addButton.addEventListener(
+    'click',
+    function (event) {
+
+      /*
+       * Prevent Shopify's normal
+       * page reload.
+       */
+
+      event.preventDefault();
+
+      event.stopPropagation();
+
+      event.stopImmediatePropagation();
+
+
+      if (
+        !addButton ||
+        addButton.disabled
+      ) {
+        return;
+      }
+
+
+      var originalText =
+        addButton.textContent.trim() ||
+        'ADD TO CART';
+
+
+      addButton.disabled =
+        true;
+
+      addButton.textContent =
+        'ADDING...';
+
+
+      if (message) {
+
+        message.textContent =
+          '';
+
+      }
+
+
+      /*
+       * ADD PRODUCT
+       */
+
+      addProductToCart()
+
+        .then(function () {
+
+          /*
+           * Get fresh cart.
+           */
+
+          return getCart();
+
+        })
+
+        .then(function (cart) {
+
+          console.log(
+            'PB CART UPDATED:',
+            cart
+          );
+
+
+          /*
+           * Update header count.
+           */
+
+          updateCartCount(
+            cart.item_count || 0
+          );
+
+
+          /*
+           * Update drawer.
+           */
+
+          updateCartDrawer(
+            cart
+          );
+
+
+          /*
+           * Notify theme.
+           */
+
+          document.dispatchEvent(
+            new CustomEvent(
+              'pb:cart:updated',
+              {
+                detail: cart
+              }
+            )
+          );
+
+
+          /*
+           * Message.
+           */
+
+          if (message) {
+
+            message.textContent =
+              'Added to cart successfully.';
+
+          }
+
+
+          /*
+           * Button.
+           */
+
+          addButton.textContent =
+            'ADDED TO CART';
+
+
+          /*
+           * Open drawer.
+           */
+
+          openCartDrawer();
+
+
+          /*
+           * Restore button.
+           */
+
+          addButton.disabled = false;
+          addButton.textContent = originalText;
+
+        })
+
+        .catch(function (error) {
+
+          console.error(
+            'PB Add to Cart Error:',
+            error
+          );
+
+
+          if (message) {
+
+            message.textContent =
+              error.message ||
+              'Unable to add product to cart.';
+
+          }
+
+
+          addButton.disabled =
+            false;
+
+          addButton.textContent =
+            originalText;
+
+        });
+
+    },
+    false
+  );
+
+
+  /* =======================================================
+     VARIANT CHANGE
+  ======================================================= */
+
+  function syncVariant() {
+
+    if (!select) {
+      return;
+    }
+
+
+    var option =
+      select.options[
+        select.selectedIndex
+      ];
+
+
+    if (!option) {
+      return;
+    }
+
+
+    var available =
+      option.getAttribute(
+        'data-available'
+      ) === 'true';
+
+
+    var priceValue =
+      Number(
+        option.getAttribute(
+          'data-price'
+        ) || 0
+      );
+
+
+    var compareValue =
+      Number(
+        option.getAttribute(
+          'data-compare-price'
+        ) || 0
+      );
+
+
+    if (price) {
+
+      price.textContent =
+        formatMoney(
+          priceValue
+        );
+
+    }
+
+
+    if (compare) {
+
+      if (
+        compareValue >
+        priceValue
+      ) {
+
+        compare.hidden =
+          false;
+
+        compare.innerHTML =
+          '<s>' +
+          formatMoney(
+            compareValue
+          ) +
+          '</s>';
+
+      } else {
+
+        compare.hidden =
+          true;
+
+        compare.textContent =
+          '';
+
+      }
+
+    }
+
+
+    if (addButton) {
+
+      addButton.disabled =
+        !available;
+
+      addButton.textContent =
+        available
+          ? 'ADD TO CART'
+          : 'SOLD OUT';
+
+    }
+
+
+    if (buyNow) {
+
+      if (available) {
+
+        buyNow.removeAttribute(
+          'aria-disabled'
+        );
+
+      } else {
+
+        buyNow.setAttribute(
+          'aria-disabled',
+          'true'
+        );
+
+      }
+
+    }
+
+  }
+
+
+  /* =======================================================
+     VARIANT LISTENER
+  ======================================================= */
+
+  if (select) {
+
+    select.addEventListener(
+      'change',
+      syncVariant
+    );
+
+  }
+
+
+  /* =======================================================
+     MINUS
+  ======================================================= */
+
+  if (minus) {
+
+    minus.addEventListener(
+      'click',
+      function () {
+
+        if (!quantity) {
+          return;
+        }
+
+
+        var current =
+          Number(
+            quantity.value || 1
+          );
+
+
+        quantity.value =
+          Math.max(
+            1,
+            current - 1
+          );
+
+      }
+    );
+
+  }
+
+
+  /* =======================================================
+     PLUS
+  ======================================================= */
+
+  if (plus) {
+
+    plus.addEventListener(
+      'click',
+      function () {
+
+        if (!quantity) {
+          return;
+        }
+
+
+        var current =
+          Number(
+            quantity.value || 1
+          );
+
+
+        quantity.value =
+          Math.max(
+            1,
+            current + 1
+          );
+
+      }
+    );
+
+  }
+
+
+  /* =======================================================
+     QUANTITY INPUT
+  ======================================================= */
+
+  if (quantity) {
+
+    quantity.addEventListener(
+      'change',
+      function () {
+
+        var value =
+          Number(
+            quantity.value || 1
+          );
+
+
+        quantity.value =
+          Math.max(
+            1,
+            value
+          );
+
+      }
+    );
+
+  }
+
+
+  /* =======================================================
+     BUY NOW
+  ======================================================= */
+
+  if (buyNow) {
+
+    buyNow.addEventListener(
+      'click',
+      function (event) {
+
+        if (
+          buyNow.getAttribute(
+            'aria-disabled'
+          ) === 'true'
+        ) {
+
+          event.preventDefault();
+
+        }
+
+      }
+    );
+
+  }
+
+
+  /* =======================================================
+     INITIALIZE
+  ======================================================= */
+
+  syncVariant();
+
+})();
+
+</script>
+
+
+{% schema %}
+
+{
+  "name": "Product page",
+  "settings": []
+}
+
+{% endschema %}

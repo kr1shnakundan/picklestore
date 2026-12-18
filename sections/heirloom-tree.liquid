@@ -1,0 +1,57 @@
+<section class="heirloom-tree" style="{% if section.settings.bg_color != blank %}background-color:{{ section.settings.bg_color }};{% endif %}">
+  <div class="heirloom-tree__frame" style="{% if section.settings.frame_color != blank %}border-color:{{ section.settings.frame_color }};{% endif %}">
+    {% if section.settings.tree_image != blank %}
+      <img src="{{ section.settings.tree_image | image_url: width: 1600 }}" alt="" style="width:100%;height:auto;display:block;{% if section.settings.show_grid %}margin-bottom:30px;{% endif %}">
+    {% endif %}
+    {% if section.settings.show_grid %}
+    <div class="heirloom-tree__grid">
+      {% for block in section.blocks %}
+        <div class="heirloom-tree__item">
+          {% if block.settings.image != blank %}
+            <img src="{{ block.settings.image | image_url: width: 300 }}" alt="{{ block.settings.title | escape }}">
+          {% endif %}
+          <h4>{{ block.settings.title }}</h4>
+          <p>{{ block.settings.caption }}</p>
+        </div>
+      {% endfor %}
+    </div>
+    {% endif %}
+  </div>
+</section>
+
+{% schema %}
+{
+  "name": "Heirloom tree",
+  "settings": [
+    { "type": "image_picker", "id": "tree_image", "label": "Full illustration image (tree + jars, fills the frame)" },
+    { "type": "checkbox", "id": "show_grid", "label": "Also show separate jar grid below image", "default": false },
+    { "type": "color", "id": "bg_color", "label": "Background color", "default": "#5c1620" },
+    { "type": "color", "id": "frame_color", "label": "Frame border color", "default": "#b8862f" }
+  ],
+  "blocks": [
+    {
+      "type": "jar",
+      "name": "Pickle jar",
+      "settings": [
+        { "type": "image_picker", "id": "image", "label": "Jar image" },
+        { "type": "text", "id": "title", "label": "Name", "default": "Mango Pickle" },
+        { "type": "text", "id": "caption", "label": "Caption", "default": "Sabki Aachari ka Raja" }
+      ]
+    }
+  ],
+  "max_blocks": 6,
+  "presets": [
+    {
+      "name": "Heirloom tree",
+      "blocks": [
+        { "type": "jar", "settings": { "title": "Mango Pickle", "caption": "Sabki Aachari ka Raja" } },
+        { "type": "jar", "settings": { "title": "Red Chilli Pickle", "caption": "Dad ka favourite" } },
+        { "type": "jar", "settings": { "title": "Green Chilli Pickle", "caption": "Paratha aur thepla best friend" } },
+        { "type": "jar", "settings": { "title": "Mixed Pickle", "caption": "Kulche ki jaan, best for every meal" } },
+        { "type": "jar", "settings": { "title": "Lemon Pickle", "caption": "Baccho ka favourite" } },
+        { "type": "jar", "settings": { "title": "Kair Sangri Pickle", "caption": "Dada dadi ki bachpan ki yaadein" } }
+      ]
+    }
+  ]
+}
+{% endschema %}

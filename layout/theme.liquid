@@ -1,0 +1,530 @@
+<!doctype html>
+<html lang="{{ request.locale.iso_code }}" class="no-js">
+
+<head>
+
+  <meta charset="utf-8">
+
+  <meta
+    name="viewport"
+    content="width=device-width,initial-scale=1"
+  >
+
+  <title>
+    {{ page_title }}
+    {% if current_tags %}
+      &ndash; tagged "{{ current_tags | join: ', ' }}"
+    {% endif %}
+    {% if current_page != 1 %}
+      &ndash; Page {{ current_page }}
+    {% endif %}
+    {% unless page_title contains shop.name %}
+      &ndash; {{ shop.name }}
+    {% endunless %}
+  </title>
+
+  {% if page_description %}
+    <meta
+      name="description"
+      content="{{ page_description | escape }}"
+    >
+  {% endif %}
+
+  <link
+    rel="canonical"
+    href="{{ canonical_url }}"
+  >
+
+  <link
+    rel="preconnect"
+    href="https://fonts.googleapis.com"
+  >
+
+  <link
+    rel="preconnect"
+    href="https://fonts.gstatic.com"
+    crossorigin
+  >
+
+  <link
+    href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,600;1,400&family=Lora:ital,wght@0,400;0,600;1,400&display=swap"
+    rel="stylesheet"
+  >
+
+  {{ content_for_header }}
+
+
+  {%- style -%}
+
+    {% if settings.font_heading %}
+      {{ settings.font_heading | font_face: font_display: 'swap' }}
+    {% endif %}
+
+    {% if settings.font_body %}
+      {{ settings.font_body | font_face: font_display: 'swap' }}
+    {% endif %}
+
+    :root {
+
+      --color-maroon:
+        {{ settings.color_maroon | default: '#7a1f2b' }};
+
+      --color-maroon-dark:
+        {{ settings.color_maroon_dark | default: '#5c1620' }};
+
+      --color-cream:
+        {{ settings.color_cream | default: '#f5ecdd' }};
+
+      --color-cream-dark:
+        {{ settings.color_cream_dark | default: '#ece0c9' }};
+
+      --color-gold:
+        {{ settings.color_gold | default: '#b8862f' }};
+
+      --color-text:
+        {{ settings.color_text | default: '#3a2a20' }};
+
+      --font-heading:
+        {% if settings.font_heading %}
+          {{ settings.font_heading.family }},
+        {% endif %}
+        'Playfair Display',
+        serif;
+
+      --font-body:
+        {% if settings.font_body %}
+          {{ settings.font_body.family }},
+        {% endif %}
+        'Lora',
+        serif;
+
+      --page-width:
+        {{ settings.page_width | default: 1280 }}px;
+
+    }
+
+  {%- endstyle -%}
+
+
+  {{ 'theme.css' | asset_url | stylesheet_tag }}
+
+  <script
+    src="{{ 'theme.js' | asset_url }}"
+    defer
+  ></script>
+
+  {% render 'rapid-search-settings' %}
+
+
+  <!-- =====================================================
+       FIXED HEADER SYSTEM
+  ====================================================== -->
+
+  <style>
+
+    /*
+     * Header placeholder.
+     *
+     * JavaScript automatically changes this height
+     * to exactly match the header.
+     */
+
+    :root {
+      --site-header-height: 0px;
+    }
+
+
+    /*
+     * The actual fixed header.
+     */
+
+    .site-header-fixed-wrapper {
+
+      position: fixed !important;
+
+      top: 0 !important;
+
+      left: 0 !important;
+
+      right: 0 !important;
+
+      width: 100% !important;
+
+      z-index: 2147483647 !important;
+
+      margin: 0 !important;
+
+      padding: 0 !important;
+
+      transform: translateZ(0);
+
+      -webkit-transform: translateZ(0);
+
+      backface-visibility: hidden;
+
+      -webkit-backface-visibility: hidden;
+
+    }
+
+
+    /*
+     * Shopify section wrapper around header.
+     */
+
+    .site-header-fixed-wrapper
+    .shopify-section {
+
+      width: 100% !important;
+
+      margin: 0 !important;
+
+      padding: 0 !important;
+
+    }
+
+
+    /*
+     * Header itself is normal inside fixed wrapper.
+     */
+
+    .site-header-fixed-wrapper
+    .site-header {
+
+      position: relative !important;
+
+      top: auto !important;
+
+      left: auto !important;
+
+      right: auto !important;
+
+      width: 100% !important;
+
+      margin: 0 !important;
+
+    }
+
+
+    /*
+     * Reserve space for the fixed header.
+     */
+
+    #MainContent {
+
+      padding-top: var(--site-header-height);
+
+    }
+
+
+    /*
+     * Don't let theme CSS interfere.
+     */
+
+    html,
+    body {
+
+      overflow-x: hidden !important;
+
+    }
+
+
+    /*
+     * Mobile
+     */
+
+    @media screen and (max-width: 749px) {
+
+      #MainContent {
+
+        padding-top: var(--site-header-height);
+
+      }
+
+    }
+
+  </style>
+
+</head>
+
+
+<body>
+
+  <!-- =====================================================
+       SKIP LINK
+  ====================================================== -->
+
+  <a
+    class="skip-to-content"
+    href="#MainContent"
+  >
+    Skip to content
+  </a>
+
+
+  <!-- =====================================================
+       ANNOUNCEMENT BAR
+       
+       This stays ABOVE the fixed header initially.
+  ====================================================== -->
+
+  {% section 'announcement-bar' %}
+
+
+  <!-- =====================================================
+       FIXED HEADER
+  ====================================================== -->
+
+  <div
+    class="site-header-fixed-wrapper"
+    id="SiteHeaderFixed"
+  >
+
+    {% section 'header' %}
+
+  </div>
+
+
+  <!-- =====================================================
+       MAIN CONTENT
+  ====================================================== -->
+
+  <main
+    id="MainContent"
+    role="main"
+  >
+
+    {{ content_for_layout }}
+
+  </main>
+
+
+  <!-- =====================================================
+       FOOTER
+  ====================================================== -->
+
+  {% section 'footer' %}
+
+
+  <!-- =====================================================
+       CART DRAWER
+  ====================================================== -->
+
+  {% render 'pb-cart-drawer' %}
+
+
+  <!-- =====================================================
+       FIXED HEADER JAVASCRIPT
+  ====================================================== -->
+
+  <script>
+
+    (function () {
+
+      'use strict';
+
+
+      function setupFixedHeader() {
+
+        var wrapper =
+          document.getElementById(
+            'SiteHeaderFixed'
+          );
+
+
+        if (!wrapper) {
+
+          console.warn(
+            'Fixed header wrapper not found.'
+          );
+
+          return;
+
+        }
+
+
+        var header =
+          wrapper.querySelector(
+            '.site-header'
+          );
+
+
+        if (!header) {
+
+          console.warn(
+            'Site header not found.'
+          );
+
+          return;
+
+        }
+
+
+        var root =
+          document.documentElement;
+
+
+        function updateHeaderHeight() {
+
+          /*
+           * getBoundingClientRect gives us the
+           * actual rendered height.
+           */
+
+          var height =
+            header.getBoundingClientRect().height;
+
+
+          root.style.setProperty(
+            '--site-header-height',
+            height + 'px'
+          );
+
+        }
+
+
+        function updateScrollClass() {
+
+          if (window.scrollY > 5) {
+
+            header.classList.add(
+              'is-scrolled'
+            );
+
+          } else {
+
+            header.classList.remove(
+              'is-scrolled'
+            );
+
+          }
+
+        }
+
+
+        /*
+         * Initial calculation.
+         */
+
+        updateHeaderHeight();
+
+        updateScrollClass();
+
+
+        /*
+         * Recalculate on resize.
+         */
+
+        window.addEventListener(
+          'resize',
+          function () {
+
+            updateHeaderHeight();
+
+          }
+        );
+
+
+        /*
+         * Recalculate when page finishes loading.
+         */
+
+        window.addEventListener(
+          'load',
+          function () {
+
+            updateHeaderHeight();
+
+          }
+        );
+
+
+        /*
+         * Recalculate when fonts/images
+         * change the header size.
+         */
+
+        if (
+          document.fonts &&
+          document.fonts.ready
+        ) {
+
+          document.fonts.ready.then(
+            function () {
+
+              updateHeaderHeight();
+
+            }
+          );
+
+        }
+
+
+        /*
+         * Scroll shadow.
+         */
+
+        window.addEventListener(
+          'scroll',
+          function () {
+
+            updateScrollClass();
+
+          },
+          {
+            passive: true
+          }
+        );
+
+
+        /*
+         * ResizeObserver is useful if the
+         * logo changes size dynamically.
+         */
+
+        if (
+          window.ResizeObserver
+        ) {
+
+          var observer =
+            new ResizeObserver(
+              function () {
+
+                updateHeaderHeight();
+
+              }
+            );
+
+
+          observer.observe(header);
+
+        }
+
+      }
+
+
+      /*
+       * Run after DOM is available.
+       */
+
+      if (
+        document.readyState === 'loading'
+      ) {
+
+        document.addEventListener(
+          'DOMContentLoaded',
+          setupFixedHeader
+        );
+
+      } else {
+
+        setupFixedHeader();
+
+      }
+
+    })();
+
+  </script>
+
+</body>
+
+</html>

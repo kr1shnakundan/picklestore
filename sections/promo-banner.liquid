@@ -1,0 +1,43 @@
+<section class="promo-banner" style="{% if section.settings.bg_color != blank %}background-color:{{ section.settings.bg_color }};{% endif %}">
+  <div class="page-width">
+    <div class="promo-banner__grid">
+      {% for block in section.blocks %}
+        <div class="promo-banner__item">
+          <h4>{{ block.settings.title }}</h4>
+          <p>{{ block.settings.text }}</p>
+        </div>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+
+{% schema %}
+{
+  "name": "Promo banner",
+  "settings": [
+    { "type": "color", "id": "bg_color", "label": "Background color", "default": "#5c1620" }
+  ],
+  "blocks": [
+    {
+      "type": "item",
+      "name": "Item",
+      "settings": [
+        { "type": "text", "id": "title", "label": "Title", "default": "Hand-made" },
+        { "type": "text", "id": "text", "label": "Text", "default": "Crafted in small batches" }
+      ]
+    }
+  ],
+  "max_blocks": 4,
+  "presets": [
+    {
+      "name": "Promo banner",
+      "blocks": [
+        { "type": "item", "settings": { "title": "Hand-made", "text": "Crafted in small batches" } },
+        { "type": "item", "settings": { "title": "100% Vegetarian", "text": "Pure ingredients only" } },
+        { "type": "item", "settings": { "title": "No Preservatives", "text": "Just salt, sun and spice" } },
+        { "type": "item", "settings": { "title": "Royal Heritage", "text": "Recipes from the courts of Rajasthan" } }
+      ]
+    }
+  ]
+}
+{% endschema %}

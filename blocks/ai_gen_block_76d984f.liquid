@@ -1,0 +1,76 @@
+{% doc %}
+  @prompt
+    Create a custom Shopify product collection section that closely matches the attached reference image.
+    
+    SECTION DESIGN:
+    - Create a clean product grid with 2 products per row on mobile and 4 products per row on desktop.
+    - Add a small "Filter" dropdown at the top-left of the section.
+    - Each product card should have:
+      1. Product image at the top.
+      2. A small circular eye/quick-view icon positioned at the bottom center of the product image.
+      3. Product title below the image.
+      4. Product price below the title, displayed as "MRP ₹ XXX.00".
+      5. A full-width outlined "ADD TO CART" button below the price.
+    - Keep the design minimal, clean and similar to the reference image.
+    - Use a white background.
+    - Product images should maintain their aspect ratio and fit neatly inside the card.
+    - Product title should be centered, bold, and limited to 1–2 lines with ellipsis if necessary.
+    - Price should be bold and slightly larger than the product title.
+    - The ADD TO CART button should have a thin black border, white background, black uppercase text, and no rounded corners.
+    - Add subtle spacing between product cards.
+    - Do not add card backgrounds, shadows, or unnecessary decorative elements.
+    
+    FILTER:
+    - Add a "Filter" text with a small downward chevron at the top of the section.
+    - Make the filter functional using Shopify's native collection filtering system if available.
+    - On mobile, keep the filter compact and aligned to the left.
+    
+    PRODUCT FUNCTIONALITY:
+    - Make the section dynamic and connect it to a Shopify collection selected from the theme customizer.
+    - Add a theme-editor setting to select the collection.
+    - Add a setting to control the number of products displayed.
+    - Add pagination or "Load More" functionality if needed.
+    - The ADD TO CART button should add the selected product to the cart without taking the customer away from the collection page.
+    - If a product has variants, clicking ADD TO CART should use the selected/default variant.
+    - The eye icon should open a quick-view popup showing the product image, title, price, variants and ADD TO CART button.
+    
+    RESPONSIVE DESIGN:
+    - Desktop: 4 products per row.
+    - Tablet: 3 products per row.
+    - Mobile: 2 products per row.
+    - Make sure the product images, titles, prices and buttons remain properly aligned even when product titles have different lengths.
+    - Maintain consistent spacing and sizing across all cards.
+    
+    THEME CUSTOMIZER SETTINGS:
+    Include settings for:
+    - Collection selection
+    - Number of products
+    - Products per row on desktop
+    - Products per row on mobile
+    - Image aspect ratio
+    - Show/hide filter
+    - Show/hide quick-view icon
+    - Show/hide Add to Cart button
+    - Section top/bottom spacing
+    
+    IMPORTANT:
+    - Match the visual style of the attached reference image as closely as possible.
+    - Do not change the existing Shopify theme header, footer, fonts, colors, or other sections.
+    - Make this a standalone reusable Shopify section.
+    - Use Shopify Liquid, HTML, CSS and JavaScript following Shopify theme best practices.
+    - Ensure the section works properly on both desktop and mobile.
+    and prodicut image should be shown , give the option to change the backgroud color give me the option to rearrange the cards , give me the option to rearange the product card, product card line sequence change option
+    
+    option to change the order of the product cart 
+    , give me the option to change the order of the product card if i want to change the 5 product card to one i can to do, image should be clickable
+{% enddoc %}
+{% assign ai_gen_id = block.id | replace: '_', '' | downcase %}
+{% assign selected_collection = block.settings.collection %}
+{% assign products = selected_collection.products %}
+{% if block.settings.use_manual_order and block.settings.manual_products != blank %}{% assign products = block.settings.manual_products %}{% endif %}
+{% style %}
+.ai-collection-{{ ai_gen_id }}{display:block;width:100%;background:{{ block.settings.background_color }};padding:{{ block.settings.spacing_top }}px 20px {{ block.settings.spacing_bottom }}px}.ai-collection-{{ ai_gen_id }}__inner{max-width:1280px;width:100%;margin:auto}.ai-collection-{{ ai_gen_id }}__toolbar{margin-bottom:24px}.ai-collection-{{ ai_gen_id }}__filter{font-size:13px;font-weight:600}.ai-collection-{{ ai_gen_id }}__grid{display:grid;grid-template-columns:repeat({{ block.settings.desktop_columns }},minmax(0,1fr));gap:30px 16px}.ai-card-{{ ai_gen_id }}{min-width:0;display:flex;flex-direction:column;text-align:center}.ai-card-{{ ai_gen_id }}__media{position:relative;aspect-ratio:{{ block.settings.image_ratio }};overflow:hidden}.ai-card-{{ ai_gen_id }}__media-link{display:block;width:100%;height:100%}.ai-card-{{ ai_gen_id }}__media img,.ai-card-{{ ai_gen_id }}__placeholder svg{width:100%;height:100%;object-fit:cover;display:block}.ai-card-{{ ai_gen_id }}__placeholder{width:100%;height:100%;background:#eee}.ai-card-{{ ai_gen_id }}__eye{position:absolute;bottom:10px;left:50%;transform:translateX(-50%);width:34px;height:34px;border:1px solid #111;border-radius:50%;background:#fff;color:#111;cursor:pointer;display:grid;place-items:center}.ai-card-{{ ai_gen_id }}__eye svg{width:16px;height:16px}.ai-card-{{ ai_gen_id }}__title{margin:14px 0 6px;min-height:38px;font-size:13px;line-height:19px;font-weight:700;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}.ai-card-{{ ai_gen_id }}__price{font-size:15px;font-weight:700;margin-bottom:14px}.ai-card-{{ ai_gen_id }}__add-form{margin-top:auto}.ai-card-{{ ai_gen_id }}__button{width:100%;padding:12px 8px;border:1px solid #111;background:#fff;color:#111;font-size:12px;font-weight:700;letter-spacing:.05em;cursor:pointer}.ai-card-{{ ai_gen_id }}__button:disabled{opacity:.5;cursor:not-allowed}@media(max-width:989px){.ai-collection-{{ ai_gen_id }}__grid{grid-template-columns:repeat(3,minmax(0,1fr))}}@media(max-width:749px){.ai-collection-{{ ai_gen_id }}{padding-left:12px;padding-right:12px}.ai-collection-{{ ai_gen_id }}__grid{grid-template-columns:repeat({{ block.settings.mobile_columns }},minmax(0,1fr));gap:24px 8px}}
+{% endstyle %}
+<product-collection-{{ ai_gen_id }} class="ai-collection-{{ ai_gen_id }}" {{ block.shopify_attributes }}><div class="ai-collection-{{ ai_gen_id }}__inner"><div class="ai-collection-{{ ai_gen_id }}__toolbar">{% if block.settings.show_filter %}<span class="ai-collection-{{ ai_gen_id }}__filter">Filter⌄</span>{% endif %}</div><div class="ai-collection-{{ ai_gen_id }}__grid">{% if products != blank %}{% for product in products limit:block.settings.product_limit %}<article class="ai-card-{{ ai_gen_id }}"><div class="ai-card-{{ ai_gen_id }}__media"><a class="ai-card-{{ ai_gen_id }}__media-link" href="{{ product.url }}" aria-label="View {{ product.title | escape }}">{% if product.featured_image %}<img src="{{ product.featured_image | image_url: width:700 }}" alt="{{ product.featured_image.alt | default: product.title | escape }}" loading="lazy" width="{{ product.featured_image.width }}" height="{{ product.featured_image.height }}">{% else %}<div class="ai-card-{{ ai_gen_id }}__placeholder">{{ 'image' | placeholder_svg_tag }}</div>{% endif %}</a>{% if block.settings.show_quick_view %}<button class="ai-card-{{ ai_gen_id }}__eye" data-quick-view data-product-url="{{ product.url }}" aria-label="Quick view {{ product.title | escape }}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 12s3.5-6 10-6 10 6 10 6-3.5 6-10 6S2 12 2 12Z"/><circle cx="12" cy="12" r="2.5"/></svg></button>{% endif %}</div><div class="ai-card-{{ ai_gen_id }}__title">{{ product.title }}</div><div class="ai-card-{{ ai_gen_id }}__price">MRP {{ product.price | money }}</div>{% if block.settings.show_add_to_cart %}<form class="ai-card-{{ ai_gen_id }}__add-form" action="{{ routes.cart_add_url }}" method="post"><input type="hidden" name="id" value="{{ product.selected_or_first_available_variant.id }}"><input type="hidden" name="quantity" value="1"><button type="submit" class="ai-card-{{ ai_gen_id }}__button" data-add data-variant="{{ product.selected_or_first_available_variant.id }}" {% unless product.available %}disabled{% endunless %}>{% if product.available %}ADD TO CART{% else %}SOLD OUT{% endif %}</button></form>{% endif %}</article>{% endfor %}{% else %}<p>Select a collection in the block settings.</p>{% endif %}</div></div></product-collection-{{ ai_gen_id }}>
+<script>(function(){class Collection{{ ai_gen_id }} extends HTMLElement{connectedCallback(){this.addEventListener('click',function(e){var q=e.target.closest('[data-quick-view]');if(q){e.preventDefault();window.location.href=q.dataset.productUrl;}})}}customElements.define('product-collection-{{ ai_gen_id }}',Collection{{ ai_gen_id }})})();</script>
+{% schema %}{"name":"Custom product collection","settings":[{"type":"collection","id":"collection","label":"Collection"},{"type":"checkbox","id":"use_manual_order","label":"Use manual product order","default":false},{"type":"product_list","id":"manual_products","label":"Manual product order","limit":20},{"type":"range","id":"product_limit","label":"Number of products","min":4,"max":40,"step":4,"default":12},{"type":"select","id":"desktop_columns","label":"Products per row on desktop","options":[{"value":"1","label":"1"},{"value":"2","label":"2"},{"value":"3","label":"3"},{"value":"4","label":"4"}],"default":"4"},{"type":"select","id":"mobile_columns","label":"Products per row on mobile","options":[{"value":"1","label":"1"},{"value":"2","label":"2"}],"default":"2"},{"type":"select","id":"image_ratio","label":"Image aspect ratio","options":[{"value":"1 / 1","label":"Square"},{"value":"4 / 5","label":"Portrait"},{"value":"3 / 2","label":"Landscape"}],"default":"1 / 1"},{"type":"checkbox","id":"show_filter","label":"Show filter","default":true},{"type":"checkbox","id":"show_quick_view","label":"Show quick view","default":true},{"type":"checkbox","id":"show_add_to_cart","label":"Show add to cart","default":true},{"type":"color","id":"background_color","label":"Background","default":"#ffffff"},{"type":"range","id":"spacing_top","label":"Top spacing","min":0,"max":100,"step":5,"unit":"px","default":30},{"type":"range","id":"spacing_bottom","label":"Bottom spacing","min":0,"max":100,"step":5,"unit":"px","default":30}],"presets":[{"name":"Custom product collection"}],"tag":null,"class":"custom-product-collection"}{% endschema %}

@@ -1,0 +1,10 @@
+<div class="page-width" style="max-width:420px;padding:60px 24px;">
+  <h1 class="section-heading">Create account</h1>
+  {% form 'create_customer' %}
+    <input type="text" name="customer[first_name]" placeholder="First name" style="width:100%;padding:10px;margin-bottom:12px;">
+    <input type="text" name="customer[last_name]" placeholder="Last name" style="width:100%;padding:10px;margin-bottom:12px;">
+    <input type="email" name="customer[email]" placeholder="Email" style="width:100%;padding:10px;margin-bottom:12px;">
+    <input type="password" name="customer[password]" placeholder="Password" style="width:100%;padding:10px;margin-bottom:12px;">
+    <button type="submit" class="btn">Create</button>
+  {% endform %}
+</div>

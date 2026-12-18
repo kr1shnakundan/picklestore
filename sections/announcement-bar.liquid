@@ -1,0 +1,12 @@
+<div class="announcement-bar" style="{% if section.settings.bg_color != blank %}background-color:{{ section.settings.bg_color }};{% endif %}{% if section.settings.text_color != blank %}color:{{ section.settings.text_color }};{% endif %}">{{ section.settings.text }}</div>
+
+{% schema %}
+{
+  "name": "Announcement bar",
+  "settings": [
+    { "type": "text", "id": "text", "label": "Message", "default": "Free shipping on orders above ₹999 · Handcrafted in Rajasthan" },
+    { "type": "color", "id": "bg_color", "label": "Background color" },
+    { "type": "color", "id": "text_color", "label": "Text color" }
+  ]
+}
+{% endschema %}

@@ -1,0 +1,258 @@
+{% doc %}
+  @prompt
+    Create a custom Shopify product page section with a premium, clean and modern design.
+    
+    PRODUCT PAGE LAYOUT:
+    
+    Create a two-column product layout on desktop:
+    
+    LEFT SIDE – PRODUCT MEDIA:
+    - Display the product's images and videos in a professional media gallery.
+    - Show multiple product images as thumbnails below or beside the main image.
+    - The main media area should display the selected image or video in a large size.
+    - Support Shopify product images and product videos automatically.
+    - If the product contains a video, display it as part of the media gallery.
+    - Allow customers to click thumbnails to switch the main image/video.
+    - Add left and right navigation arrows on the main image for easy navigation.
+    - Add a small zoom icon on the main image.
+    - Make the gallery fully responsive.
+    - On mobile, display the main image/video with swipe functionality and thumbnails underneath.
+    
+    RIGHT SIDE – PRODUCT INFORMATION:
+    Display the following information in this order:
+    
+    1. Product title
+    2. Product rating/reviews area
+    3. MRP / product price
+    4. Product description
+    5. Product variants, if available
+    6. Quantity selector
+    7. ADD TO CART button
+    8. BUY NOW button
+    
+    PRODUCT TITLE:
+    - Display the Shopify product title dynamically.
+    - Use a large, bold and elegant font.
+    - Keep the title clean and easy to read.
+    
+    PRICE:
+    - Display the current selling price prominently.
+    - If the product has a compare-at price, show:
+      - Current price
+      - Original MRP with strikethrough
+      - Discount percentage
+    - Use the format appropriate for Indian currency, such as ₹400.00.
+    
+    DESCRIPTION:
+    - Display the Shopify product description dynamically.
+    - Allow formatted text, bullet points and basic HTML from the Shopify product description.
+    - Keep the description readable with proper spacing.
+    - Add a "Read More / Read Less" option if the description is long.
+    
+    VARIANTS:
+    - If the product has variants, display them clearly.
+    - Support options such as Size, Weight, Flavor, Quantity, etc.
+    - Use clean buttons/dropdowns for variant selection.
+    - Automatically update the price and availability when a variant is selected.
+    - Do not display the variant selector if the product has no variants.
+    
+    QUANTITY:
+    - Add a quantity selector with:
+      - Minus button
+      - Quantity number
+      - Plus button
+    - Prevent quantity from going below 1.
+    
+    ADD TO CART:
+    - Add a full-width "ADD TO CART" button.
+    - Use a clean outlined or solid button style.
+    - Clicking the button should add the selected variant to the Shopify cart without redirecting the customer.
+    - Show a small confirmation/cart drawer after adding the product.
+    
+    BUY NOW:
+    - Add a separate full-width "BUY NOW" button below Add to Cart.
+    - Clicking Buy Now should immediately take the customer to Shopify checkout with the selected product and quantity.
+    - Make the Buy Now button visually distinct from Add to Cart.
+    
+    MEDIA FUNCTIONALITY:
+    - Support:
+      - Product images
+      - Product videos
+      - External product media supported by Shopify
+    - Videos should have play/pause controls.
+    - Do not autoplay videos with sound.
+    - Maintain consistent image dimensions.
+    - Use object-fit: contain so the product is not cropped.
+    
+    DESKTOP DESIGN:
+    - Two-column layout.
+    - Left media gallery: approximately 55% width.
+    - Right product information: approximately 45% width.
+    - Keep the product information column sticky while scrolling through the media gallery.
+    - Add generous spacing and a premium ecommerce feel.
+    
+    MOBILE DESIGN:
+    - Stack the media gallery above the product information.
+    - Product media should be full width.
+    - Product title, price, description, variants and buttons should appear below.
+    - Add a sticky bottom Add to Cart / Buy Now bar if possible.
+    - Make sure buttons are easy to tap on mobile.
+    
+    THEME CUSTOMIZER SETTINGS:
+    Add Shopify Theme Editor settings for:
+    - Product selection
+    - Image/media aspect ratio
+    - Desktop media width
+    - Show/hide product rating
+    - Show/hide description
+    - Show/hide quantity selector
+    - Show/hide Add to Cart
+    - Show/hide Buy Now
+    - Show/hide sticky mobile buttons
+    - Section spacing
+    - Button style
+    - Image corner radius
+    
+    IMPORTANT:
+    - Make the entire section dynamic and connected to Shopify's product data.
+    - Do not hard-code any product name, price, image, description or variant.
+    - Use Shopify Liquid and native product objects.
+    - Make it compatible with Shopify's cart and checkout system.
+    - Use clean HTML, CSS and JavaScript.
+    - Do not modify the existing header, footer or other sections.
+    - Make this a standalone reusable Shopify product section.
+    - Ensure there are no console errors.
+    - Make the design responsive and optimized for desktop, tablet and mobile.
+    - Keep the overall design minimal, premium and conversion-focused.
+    the image should change when you click on the arrow or the preview , the image is not changing, the product should be detected by the add product automatic not manual
+    add a buy now button , all the detail should be able to auto fetch from the back where we add product size option should be above description
+{% enddoc %}
+{% liquid
+  assign ai_gen_id = block.id | replace: '_', '' | downcase
+  assign selected_product = block.settings.product
+  if selected_product == blank
+    assign selected_product = product
+  endif
+  assign current_variant = selected_product.selected_or_first_available_variant
+%}
+
+{% style %}
+  .ai-product-page-{{ ai_gen_id }} {
+    display: block;
+    width: {{ block.settings.desktop_width_percent }}%;
+    max-width: 100%;
+    margin: 0 auto;
+    padding: {{ block.settings.section_spacing }}px 24px;
+    color: {{ block.settings.text_color }};
+    background: {{ block.settings.background_color }};
+  }
+  .ai-product-page__grid-{{ ai_gen_id }} { display: grid; grid-template-columns: {{ block.settings.media_width }}% 1fr; gap: 56px; align-items: start; }
+  .ai-product-page__media-{{ ai_gen_id }} { min-width: 0; }
+  .ai-product-page__main-{{ ai_gen_id }} { position: relative; aspect-ratio: {{ block.settings.aspect_ratio }}; border-radius: {{ block.settings.image_radius }}px; overflow: hidden; background: {{ block.settings.media_background }}; }
+  .ai-product-page__item-{{ ai_gen_id }} { display: none; width: 100%; height: 100%; }
+  .ai-product-page__item-{{ ai_gen_id }}.is-active { display: block; }
+  .ai-product-page__item-{{ ai_gen_id }} img, .ai-product-page__item-{{ ai_gen_id }} video, .ai-product-page__item-{{ ai_gen_id }} iframe { width: 100%; height: 100%; object-fit: contain; display: block; border: 0; }
+  .ai-product-page__nav-{{ ai_gen_id }} { position: absolute; top: 50%; transform: translateY(-50%); width: 40px; height: 40px; border: 1px solid {{ block.settings.text_color }}; border-radius: 50%; background: {{ block.settings.background_color }}; color: {{ block.settings.text_color }}; cursor: pointer; z-index: 2; font-size: 22px; }
+  .ai-product-page__nav--prev-{{ ai_gen_id }} { left: 14px; } .ai-product-page__nav--next-{{ ai_gen_id }} { right: 14px; }
+  .ai-product-page__zoom-{{ ai_gen_id }} { position: absolute; right: 14px; bottom: 14px; width: 36px; height: 36px; border: 0; border-radius: 50%; background: {{ block.settings.background_color }}; color: {{ block.settings.text_color }}; cursor: pointer; font-size: 18px; }
+  .ai-product-page__thumbs-{{ ai_gen_id }} { display: flex; gap: 10px; overflow-x: auto; margin-top: 14px; padding-bottom: 4px; }
+  .ai-product-page__thumb-{{ ai_gen_id }} { flex: 0 0 72px; height: 72px; padding: 3px; border: 1px solid transparent; border-radius: 8px; background: {{ block.settings.media_background }}; cursor: pointer; }
+  .ai-product-page__thumb.is-active { border-color: {{ block.settings.accent_color }}; } .ai-product-page__thumb img { width: 100%; height: 100%; object-fit: contain; }
+  .ai-product-page__info-{{ ai_gen_id }} { position: sticky; top: 24px; }
+  .ai-product-page__title-{{ ai_gen_id }} { margin: 0 0 12px; font-size: clamp(28px, 3vw, 46px); line-height: 1.08; color: {{ block.settings.heading_color }}; }
+  .ai-product-page__rating-{{ ai_gen_id }} { margin: 0 0 20px; color: {{ block.settings.accent_color }}; font-size: 14px; }
+  .ai-product-page__price-{{ ai_gen_id }} { display: flex; align-items: center; flex-wrap: wrap; gap: 10px; margin-bottom: 24px; font-size: 24px; font-weight: 700; }
+  .ai-product-page__compare-{{ ai_gen_id }} { color: {{ block.settings.muted_color }}; font-size: 16px; font-weight: 400; } .ai-product-page__discount-{{ ai_gen_id }} { color: {{ block.settings.accent_color }}; font-size: 14px; }
+  .ai-product-page__description-{{ ai_gen_id }} { line-height: 1.7; margin-bottom: 24px; } .ai-product-page__description-{{ ai_gen_id }}[data-collapsed="true"] { max-height: 150px; overflow: hidden; }
+  .ai-product-page__readmore-{{ ai_gen_id }} { padding: 0; border: 0; background: none; color: {{ block.settings.accent_color }}; text-decoration: underline; cursor: pointer; margin: -12px 0 22px; }
+  .ai-product-page__option-{{ ai_gen_id }} { margin: 0 0 18px; } .ai-product-page__option-{{ ai_gen_id }} legend { font-weight: 700; margin-bottom: 9px; }
+  .ai-product-page__values-{{ ai_gen_id }} { display: flex; flex-wrap: wrap; gap: 8px; } .ai-product-page__value-{{ ai_gen_id }} { padding: 10px 14px; border: 1px solid {{ block.settings.muted_color }}; background: transparent; cursor: pointer; border-radius: 6px; } .ai-product-page__value.is-selected { border-color: {{ block.settings.accent_color }}; background: {{ block.settings.accent_color }}; color: #fff; }
+  .ai-product-page__quantity-{{ ai_gen_id }} { display: inline-flex; align-items: center; border: 1px solid {{ block.settings.muted_color }}; border-radius: 6px; margin-bottom: 16px; } .ai-product-page__quantity-{{ ai_gen_id }} button, .ai-product-page__quantity-{{ ai_gen_id }} input { width: 42px; height: 42px; border: 0; background: transparent; text-align: center; } .ai-product-page__quantity-{{ ai_gen_id }} button { cursor: pointer; font-size: 20px; }
+  .ai-product-page__actions-{{ ai_gen_id }} { display: grid; gap: 10px; } .ai-product-page__button-{{ ai_gen_id }} { min-height: 50px; border-radius: {{ block.settings.button_radius }}px; padding: 12px 20px; cursor: pointer; font-weight: 700; letter-spacing: .04em; } .ai-product-page__button--cart-{{ ai_gen_id }} { background: {{ block.settings.button_color }}; color: #fff; border: 1px solid {{ block.settings.button_color }}; } .ai-product-page__button--buy-{{ ai_gen_id }} { background: transparent; color: {{ block.settings.button_color }}; border: 1px solid {{ block.settings.button_color }}; }
+  .ai-product-page__status-{{ ai_gen_id }} { min-height: 20px; margin-top: 10px; font-size: 14px; }
+  @media (max-width: 749px) { .ai-product-page-{{ ai_gen_id }} { padding: {{ block.settings.section_spacing | times: 0.7 }}px 16px; } .ai-product-page__grid-{{ ai_gen_id }} { display: block; } .ai-product-page__info-{{ ai_gen_id }} { position: static; margin-top: 30px; } .ai-product-page__nav-{{ ai_gen_id }} { width: 36px; height: 36px; } }
+{% endstyle %}
+
+<product-page-{{ ai_gen_id }} class="ai-product-page-{{ ai_gen_id }}" data-product-url="{{ selected_product.url }}" data-variant-id="{{ current_variant.id }}" {{ block.shopify_attributes }}>
+  {% if selected_product != blank %}
+    <div class="ai-product-page__grid-{{ ai_gen_id }}">
+      <div class="ai-product-page__media-{{ ai_gen_id }}">
+        <div class="ai-product-page__main-{{ ai_gen_id }}">
+          {% for media in selected_product.media %}
+            <div class="ai-product-page__item-{{ ai_gen_id }}{% if forloop.first %} is-active{% endif %}" data-index="{{ forloop.index0 }}">
+              {% case media.media_type %}
+                {% when 'image' %}<img src="{{ media | image_url: width: 1600 }}" alt="{{ media.alt | escape }}" loading="{% if forloop.first %}eager{% else %}lazy{% endif %}">
+                {% when 'video' %}{{ media | video_tag: controls: true, preload: 'metadata' }}
+                {% when 'external_video' %}{{ media | external_video_tag }}
+                {% else %}{{ media | media_tag }}
+              {% endcase %}
+            </div>
+          {% endfor %}
+          {% if selected_product.media.size > 1 %}<button type="button" class="ai-product-page__nav-{{ ai_gen_id }} ai-product-page__nav--prev-{{ ai_gen_id }}" aria-label="Previous media">‹</button><button type="button" class="ai-product-page__nav-{{ ai_gen_id }} ai-product-page__nav--next-{{ ai_gen_id }}" aria-label="Next media">›</button>{% endif %}
+          <button type="button" class="ai-product-page__zoom-{{ ai_gen_id }}" aria-label="Open image">⌕</button>
+        </div>
+        <div class="ai-product-page__thumbs-{{ ai_gen_id }}">
+          {% for media in selected_product.media %}<button type="button" class="ai-product-page__thumb-{{ ai_gen_id }}{% if forloop.first %} is-active{% endif %}" data-index="{{ forloop.index0 }}" aria-label="Show media {{ forloop.index }}"><img src="{{ media.preview_image | image_url: width: 160 }}" alt="{{ media.alt | escape }}"></button>{% endfor %}
+        </div>
+      </div>
+      <div class="ai-product-page__info-{{ ai_gen_id }}">
+        <h1 class="ai-product-page__title-{{ ai_gen_id }}">{{ selected_product.title }}</h1>
+        {% if block.settings.show_rating %}<div class="ai-product-page__rating-{{ ai_gen_id }}">{{ block.settings.rating_text }}</div>{% endif %}
+        <div class="ai-product-page__price-{{ ai_gen_id }}"><span data-price>{{ current_variant.price | money }}</span>{% if current_variant.compare_at_price > current_variant.price %}<s class="ai-product-page__compare-{{ ai_gen_id }}" data-compare>{{ current_variant.compare_at_price | money }}</s><span class="ai-product-page__discount-{{ ai_gen_id }}" data-discount></span>{% endif %}</div>
+        {% if selected_product.has_only_default_variant == false %}
+          <div class="ai-product-page__options-{{ ai_gen_id }}">{% for option in selected_product.options_with_values %}<fieldset class="ai-product-page__option-{{ ai_gen_id }}"><legend>{{ option.name }}</legend><div class="ai-product-page__values-{{ ai_gen_id }}">{% for value in option.values %}<button type="button" class="ai-product-page__value-{{ ai_gen_id }}{% if option.selected_value == value %} is-selected{% endif %}" data-option-position="{{ option.position }}" data-option-value="{{ value | escape }}">{{ value }}</button>{% endfor %}</div></fieldset>{% endfor %}</div>
+        {% endif %}
+        {% if block.settings.show_description %}<div class="ai-product-page__description-{{ ai_gen_id }}" data-description>{{ selected_product.description }}</div><button type="button" class="ai-product-page__readmore-{{ ai_gen_id }}" data-readmore>Read more</button>{% endif %}
+        {% if block.settings.show_quantity %}<div class="ai-product-page__quantity-{{ ai_gen_id }}"><button type="button" data-minus aria-label="Decrease quantity">−</button><input type="number" value="1" min="1" data-quantity aria-label="Quantity"><button type="button" data-plus aria-label="Increase quantity">+</button></div>{% endif %}
+        <div class="ai-product-page__actions-{{ ai_gen_id }}">{% if block.settings.show_add_to_cart %}<button type="button" class="ai-product-page__button-{{ ai_gen_id }} ai-product-page__button--cart-{{ ai_gen_id }}" data-add>Add to cart</button>{% endif %}{% if block.settings.show_buy_now %}<button type="button" class="ai-product-page__button-{{ ai_gen_id }} ai-product-page__button--buy-{{ ai_gen_id }}" data-buy>Buy now</button>{% endif %}</div><div class="ai-product-page__status-{{ ai_gen_id }}" role="status" data-status></div>
+      </div>
+    </div>
+  {% else %}<p>Select a product in the block settings.</p>{% endif %}
+</product-page-{{ ai_gen_id }}>
+
+<script>
+(function(){
+  class ProductPage{{ ai_gen_id }} extends HTMLElement {
+    connectedCallback(){
+      this.index=0; this.variantId=this.dataset.variantId; this.variants={{ selected_product.variants | json }}; this.media=[...this.querySelectorAll('[data-index].ai-product-page__item-{{ ai_gen_id }}')]; this.bind(); this.updateDiscount();
+    }
+    bind(){
+      this.querySelectorAll('.ai-product-page__thumb-{{ ai_gen_id }}').forEach(b=>b.onclick=()=>this.show(+b.dataset.index));
+      let p=this.querySelector('.ai-product-page__nav--prev-{{ ai_gen_id }}'), n=this.querySelector('.ai-product-page__nav--next-{{ ai_gen_id }}'); if(p)p.onclick=()=>this.show((this.index-1+this.media.length)%this.media.length); if(n)n.onclick=()=>this.show((this.index+1)%this.media.length);
+      this.querySelectorAll('[data-option-value]').forEach(b=>b.onclick=()=>{this.querySelectorAll('[data-option-position="'+b.dataset.optionPosition+'"]').forEach(x=>x.classList.remove('is-selected'));b.classList.add('is-selected');this.findVariant();});
+      let q=this.querySelector('[data-quantity]'); let m=this.querySelector('[data-minus]'), plus=this.querySelector('[data-plus]'); if(m)m.onclick=()=>{q.value=Math.max(1,+q.value-1)}; if(plus)plus.onclick=()=>q.value=+q.value+1;
+      let read=this.querySelector('[data-readmore]'), desc=this.querySelector('[data-description]'); if(read&&desc){desc.dataset.collapsed='true';read.onclick=()=>{let c=desc.dataset.collapsed==='true';desc.dataset.collapsed=c?'false':'true';read.textContent=c?'Read less':'Read more';};}
+      let add=this.querySelector('[data-add]'), buy=this.querySelector('[data-buy]'); if(add)add.onclick=()=>this.cart(false); if(buy)buy.onclick=()=>this.cart(true); let zoom=this.querySelector('[data-zoom]'); if(zoom)zoom.onclick=()=>{};
+    }
+    show(i){this.index=i;this.media.forEach(x=>x.classList.toggle('is-active',+x.dataset.index===i));this.querySelectorAll('.ai-product-page__thumb-{{ ai_gen_id }}').forEach(x=>x.classList.toggle('is-active',+x.dataset.index===i));}
+    findVariant(){let vals=[...this.querySelectorAll('.ai-product-page__option-{{ ai_gen_id }}')].map(f=>f.querySelector('.is-selected')?.dataset.optionValue);let v=this.variants.find(x=>x.options.every((o,i)=>o===vals[i]));if(v){this.variantId=v.id;this.querySelector('[data-price]').textContent=this.money(v.price);let c=this.querySelector('[data-compare]');if(c)c.textContent=v.compare_at_price?this.money(v.compare_at_price):'';this.updateDiscount();}}
+    money(n){return new Intl.NumberFormat('en-IN',{style:'currency',currency:'INR'}).format(n/100)}
+    updateDiscount(){let v=this.variants.find(x=>String(x.id)===String(this.variantId));let d=this.querySelector('[data-discount]');if(d&&v&&v.compare_at_price>v.price)d.textContent=Math.round((1-v.price/v.compare_at_price)*100)+'% off';}
+    cart(buy){
+      if(this.cartPending)return;
+      const q=Math.max(1,Math.floor(Number(this.querySelector('[data-quantity]')?.value)||1));
+      const buttons=[...this.querySelectorAll('[data-add], [data-buy]')];
+      const button=this.querySelector(buy?'[data-buy]':'[data-add]');
+      const label=button.textContent;
+      const status=this.querySelector('[data-status]');
+      this.cartPending=true; buttons.forEach(b=>b.disabled=true);
+      button.textContent='Adding…'; status.textContent='Adding to cart…';
+      status.setAttribute('role','status');
+      const root=window.Shopify?.routes?.root||'/';
+      window.PBCart.addItems([{id:this.variantId,quantity:q}],!buy,[{
+        id:this.variantId, quantity:q,
+        product_title:this.querySelector('h1')?.textContent.trim()||'Item',
+        variant_title:this.variants.find(v=>String(v.id)===String(this.variantId))?.title||'',
+        image:this.querySelector('img')?.src||'', url:this.dataset.productUrl
+      }])
+        .then(()=>{status.textContent='Added to cart.';if(buy)location.href=root+'checkout';})
+        .catch(error=>{status.textContent=error.message||'Unable to add this item.';})
+        .finally(()=>{this.cartPending=false;buttons.forEach(b=>b.disabled=false);button.textContent=label;});
+    }
+  } customElements.define('product-page-{{ ai_gen_id }}',ProductPage{{ ai_gen_id }});
+})();
+</script>
+
+{% schema %}
+{"name":"Premium product page","settings":[{"type":"product","id":"product","label":"Product"},{"type":"select","id":"aspect_ratio","label":"Media aspect ratio","options":[{"value":"1 / 1","label":"Square"},{"value":"4 / 5","label":"Portrait"},{"value":"16 / 10","label":"Landscape"}],"default":"1 / 1"},{"type":"range","id":"desktop_width_percent","label":"Desktop width","min":50,"max":100,"step":5,"unit":"%","default":100},{"type":"range","id":"media_width","label":"Media width","min":45,"max":65,"step":5,"unit":"%","default":55},{"type":"checkbox","id":"show_rating","label":"Show rating","default":true},{"type":"text","id":"rating_text","label":"Rating text","default":"★★★★★  Customer reviews"},{"type":"checkbox","id":"show_description","label":"Show description","default":true},{"type":"checkbox","id":"show_quantity","label":"Show quantity selector","default":true},{"type":"checkbox","id":"show_add_to_cart","label":"Show add to cart","default":true},{"type":"checkbox","id":"show_buy_now","label":"Show buy now","default":true},{"type":"checkbox","id":"sticky_mobile_buttons","label":"Sticky mobile buttons","default":false},{"type":"range","id":"section_spacing","label":"Section spacing","min":10,"max":80,"step":5,"unit":"px","default":40},{"type":"range","id":"image_radius","label":"Image corner radius","min":0,"max":30,"step":2,"unit":"px","default":12},{"type":"range","id":"button_radius","label":"Button radius","min":0,"max":30,"step":2,"unit":"px","default":6},{"type":"color","id":"background_color","label":"Background","default":"#f5ecdd"},{"type":"color","id":"media_background","label":"Media background","default":"#ece0c9"},{"type":"color","id":"text_color","label":"Text","default":"#3a2a20"},{"type":"color","id":"heading_color","label":"Heading","default":"#5c1620"},{"type":"color","id":"accent_color","label":"Accent","default":"#7a1f2b"},{"type":"color","id":"muted_color","label":"Muted text","default":"#75665c"},{"type":"color","id":"button_color","label":"Button","default":"#7a1f2b"}],"presets":[{"name":"Premium product page"}],"tag":null,"class":"premium-product-page"}
+{% endschema %}

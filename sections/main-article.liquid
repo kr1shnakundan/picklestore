@@ -1,0 +1,6 @@
+<div class="rte">
+  <h1 class="section-heading">{{ article.title }}</h1>
+  {% if article.image %}<img src="{{ article.image | image_url: width: 800 }}" alt="{{ article.title | escape }}" style="margin-bottom:24px;border-radius:6px;">{% endif %}
+  {{ article.content }}
+</div>
+{% schema %}{ "name": "Article", "settings": [] }{% endschema %}

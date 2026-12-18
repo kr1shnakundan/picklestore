@@ -1,0 +1,51 @@
+<section class="story-stats" style="{% if section.settings.bg_color != blank %}background-color:{{ section.settings.bg_color }};{% endif %}">
+  <div class="page-width">
+    <div class="story-stats__grid">
+      <div>
+        <h2>{{ section.settings.heading }}</h2>
+        <p>{{ section.settings.text }}</p>
+        <div class="story-stats__numbers">
+          {% for block in section.blocks %}
+            <div>
+              <strong>{{ block.settings.number }}</strong>
+              <span>{{ block.settings.label }}</span>
+            </div>
+          {% endfor %}
+        </div>
+      </div>
+      <div class="story-stats__quote">&ldquo;{{ section.settings.quote }}&rdquo;</div>
+    </div>
+  </div>
+</section>
+
+{% schema %}
+{
+  "name": "Story stats",
+  "settings": [
+    { "type": "richtext", "id": "heading", "label": "Heading", "default": "<p>Pickles made the way <em>grandmothers made them.</em></p>" },
+    { "type": "richtext", "id": "text", "label": "Text", "default": "<p>No preservatives, no shortcuts. We make our pickles exactly like your grandmother did — sun-cured spices, aged with the same patience and love that's been passed down for generations.</p>" },
+    { "type": "text", "id": "quote", "label": "Quote", "default": "Salt, sun, spice and patience." },
+    { "type": "color", "id": "bg_color", "label": "Background color" }
+  ],
+  "blocks": [
+    {
+      "type": "stat",
+      "name": "Stat",
+      "settings": [
+        { "type": "text", "id": "number", "label": "Number", "default": "100%" },
+        { "type": "text", "id": "label", "label": "Label", "default": "Handmade" }
+      ]
+    }
+  ],
+  "max_blocks": 3,
+  "presets": [
+    {
+      "name": "Story stats",
+      "blocks": [
+        { "type": "stat", "settings": { "number": "100%", "label": "Handmade" } },
+        { "type": "stat", "settings": { "number": "0", "label": "Preservatives" } }
+      ]
+    }
+  ]
+}
+{% endschema %}

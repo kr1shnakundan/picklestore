@@ -1,0 +1,49 @@
+{% doc %}
+  @prompt
+    Create a clean, premium Shopify header inspired by the attached reference image.
+    
+    Header layout:
+    
+    Use a full-width header with a warm cream/beige background.
+    Add a very thin dark maroon/burgundy strip across the very top.
+    Keep the header minimal, elegant, and spacious.
+    On the left/center area, add navigation links:
+    HOME
+    CATALOG
+    CONTACT
+    Place the brand logo "PURANI BARNI" immediately after the navigation links, using an elegant vintage/heritage-style serif typography.
+    On the right side, add:
+    SEARCH
+    CART (1)
+    Use uppercase navigation text with a refined serif font, small font size, and generous letter spacing.
+    Maintain equal vertical alignment between navigation, logo, search, and cart.
+    Keep the header height approximately 80px.
+    Add generous horizontal padding on desktop.
+    
+    Design style:
+    
+    Minimal luxury
+    Vintage Indian / heritage aesthetic
+    Sophisticated and editorial
+    Cream/beige + dark burgundy color palette
+    No unnecessary borders, shadows, buttons, or decorative elements.
+    
+    Responsive behavior:
+    
+    Make the header fully responsive.
+    On mobile, use a hamburger menu on the left, centered "PURANI BARNI" logo, and cart icon on the right.
+    Keep the same cream/beige background and burgundy top strip on mobile.
+    Navigation should collapse cleanly without affecting the logo alignment.
+    
+    Important:
+    
+    Do not change the rest of the Shopify theme.
+    Only modify/create the header section.
+    Make all navigation links functional using Shopify's existing menu/navigation settings.
+    Use the Shopify cart and search functionality rather than creating dummy elements.
+    Make the header compatible with Shopify's theme editor and allow the logo, colors, spacing, typography, and menu to be customized from the Theme Editor., search is not working fix it , still not working , still not working is should be albe to do seacrch 
+{% enddoc %}
+{% assign ai_gen_id = block.id | replace: '_', '' | downcase %}
+{% style %}.ai-working-search-{{ ai_gen_id }}{display:block;width:{{ block.settings.desktop_width_percent }}%;max-width:100%;padding:20px;background:{{ block.settings.background }};box-sizing:border-box}.ai-working-search-{{ ai_gen_id }} form{display:flex;align-items:center;gap:8px;max-width:520px;margin:auto}.ai-working-search-{{ ai_gen_id }} input{flex:1;min-width:0;padding:13px 16px;border:1px solid {{ block.settings.border }};background:#fff;color:{{ block.settings.text }};font-size:16px}.ai-working-search-{{ ai_gen_id }} button{padding:13px 20px;border:0;background:{{ block.settings.button }};color:#fff;cursor:pointer;font-size:14px;text-transform:uppercase;letter-spacing:1px}.ai-working-search-{{ ai_gen_id }} button:focus,.ai-working-search-{{ ai_gen_id }} input:focus{outline:2px solid {{ block.settings.button }};outline-offset:2px}@media(max-width:749px){.ai-working-search-{{ ai_gen_id }} form{width:100%}.ai-working-search-{{ ai_gen_id }} button{padding-left:14px;padding-right:14px}}
+{% endstyle %}<div class="ai-working-search-{{ ai_gen_id }}" {{ block.shopify_attributes }}><form action="{{ routes.search_url }}" method="get" role="search"><input id="ai-search-{{ ai_gen_id }}" type="search" name="q" placeholder="{{ block.settings.placeholder }}" aria-label="Search" autocomplete="off" required><input type="hidden" name="options[prefix]" value="last"><button type="submit">{{ block.settings.button_label }}</button></form></div>
+{% schema %}{"name":"Working search","settings":[{"type":"range","id":"desktop_width_percent","label":"Desktop width","min":50,"max":100,"step":5,"unit":"%","default":100},{"type":"text","id":"placeholder","label":"Placeholder","default":"Search products"},{"type":"text","id":"button_label","label":"Button label","default":"Search"},{"type":"color","id":"background","label":"Background","default":"#f5ecdd"},{"type":"color","id":"border","label":"Border","default":"#5c1620"},{"type":"color","id":"button","label":"Button","default":"#5c1620"},{"type":"color","id":"text","label":"Text","default":"#3a2a20"}],"presets":[{"name":"Working search"}],"tag":null,"class":"working-search-block"}{% endschema %}

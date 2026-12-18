@@ -1,0 +1,97 @@
+/*
+ * ------------------------------------------------------------
+ * IMPORTANT: The contents of this file are auto-generated.
+ *
+ * This file may be updated by the Shopify admin theme editor
+ * or related systems. Please exercise caution as any changes
+ * made to this file may be overwritten.
+ * ------------------------------------------------------------
+ */
+{
+  "sections": {
+    "main": {
+      "type": "main-collection",
+      "disabled": true,
+      "settings": {}
+    },
+    "1786189489ee0beff7": {
+      "type": "_blocks",
+      "blocks": {
+        "ai_gen_block_5cb3397_LFJ8Jh": {
+          "type": "ai_gen_block_5cb3397",
+          "disabled": true,
+          "settings": {
+            "collection": "frontpage",
+            "products_limit": 8,
+            "enable_custom_order": true,
+            "product_order": "7,1,5,4,3,2,6",
+            "products_per_row_desktop": 4,
+            "products_per_row_mobile": "2",
+            "card_layout": "image_title_price_button",
+            "image_aspect_ratio": "1/1",
+            "card_spacing": 16,
+            "desktop_width_percent": 100,
+            "show_filter": true,
+            "show_quick_view": true,
+            "show_add_to_cart": true,
+            "show_pagination": true,
+            "background_color": "#f1ece4",
+            "text_color": "#3a2a20",
+            "section_padding_top": 40,
+            "section_padding_bottom": 40
+          },
+          "blocks": {}
+        }
+      },
+      "block_order": [
+        "ai_gen_block_5cb3397_LFJ8Jh"
+      ],
+      "settings": {}
+    },
+    "178765119623e2b6d9": {
+      "type": "_blocks",
+      "blocks": {
+        "ai_gen_block_76d984f_EbMHUi": {
+          "type": "ai_gen_block_76d984f",
+          "settings": {
+            "collection": "frontpage",
+            "use_manual_order": true,
+            "manual_products": [
+              "classic-combo-mango-pickle-sweet-lime-pickle-2-200-g",
+              "the-spicy-combo-lal-mirch-lahsun-chutney",
+              "the-bestseller-combo-3x-200g-lahsun-chutney-lal-mirch-kair",
+              "pack-of-four",
+              "mango-pickel",
+              "mixed-pickle",
+              "kair-sangri-pickle",
+              "red-chilli-pickle",
+              "green-chilli-pickle",
+              "lemon-pickle",
+              "lasun-chatni"
+            ],
+            "product_limit": 12,
+            "desktop_columns": "4",
+            "mobile_columns": "2",
+            "image_ratio": "1 / 1",
+            "show_filter": true,
+            "show_quick_view": true,
+            "show_add_to_cart": true,
+            "background_color": "#ffffff",
+            "spacing_top": 30,
+            "spacing_bottom": 30
+          },
+          "blocks": {}
+        }
+      },
+      "block_order": [
+        "ai_gen_block_76d984f_EbMHUi"
+      ],
+      "settings": {}
+    }
+  },
+  "order": [
+    "main",
+    "1786189489ee0beff7",
+    "178765119623e2b6d9"
+  ]
+}

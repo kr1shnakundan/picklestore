@@ -1,0 +1,69 @@
+{% render 'rapid-search-results-template-v2' %}
+<div class="page-width pb-search-page">
+  <h1 class="search-page-title">Search</h1>
+
+  <form action="{{ routes.search_url }}" method="get" role="search" class="search-form">
+    <input type="search" name="q" value="{{ search.terms | escape }}" placeholder="Search products" class="search-input" autocomplete="off">
+    <input type="hidden" name="type" value="product">
+    <button type="submit" class="search-button">SEARCH</button>
+  </form>
+
+  {% if search.performed %}
+    {% if search.results_count > 0 %}
+      <p class="search-result-count">
+        {{ search.results_count }} result{% if search.results_count != 1 %}s{% endif %} for "{{ search.terms | escape }}"
+      </p>
+
+      <div class="pb-search-grid">
+        {% for item in search.results %}
+          {% if item.object_type == 'product' %}
+            <a href="{{ item.url }}" class="pb-search-card">
+              <div class="pb-search-image">
+                {% if item.featured_image %}
+                  <img src="{{ item.featured_image | image_url: width: 700 }}" alt="{{ item.title | escape }}" loading="lazy">
+                {% endif %}
+              </div>
+              <h2>{{ item.title }}</h2>
+              {% if item.price %}
+                <p>{{ item.price | money }}</p>
+              {% endif %}
+            </a>
+          {% endif %}
+        {% endfor %}
+      </div>
+    {% else %}
+      <div class="pb-no-results">
+        <h2>No products found</h2>
+        <p>We couldn't find anything for "{{ search.terms | escape }}".</p>
+        <a href="{{ routes.all_products_collection_url }}" class="pb-search-action">VIEW ALL PRODUCTS</a>
+      </div>
+    {% endif %}
+  {% endif %}
+</div>
+
+<style>
+.pb-search-page{padding:48px 0 80px}
+.search-page-title{text-align:center;margin:0 0 24px;font-size:clamp(30px,4vw,40px);color:var(--color-maroon-dark)}
+.search-form{display:flex;width:100%;max-width:720px;margin:0 auto 42px}
+.search-input{flex:1;min-width:0;height:44px;padding:0 14px;border:1px solid #888;background:#fff;font:inherit}
+.search-button{height:44px;padding:0 28px;border:0;background:var(--color-maroon);color:#fff;letter-spacing:.08em;cursor:pointer}
+.search-result-count{text-align:center;font-size:13px;margin-bottom:20px}
+.pb-search-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:34px 22px}
+.pb-search-card{text-align:center}
+.pb-search-image{aspect-ratio:1/1;background:var(--color-cream-dark);overflow:hidden;margin-bottom:12px}
+.pb-search-image img{width:100%;height:100%;object-fit:cover}
+.pb-search-card h2{font-size:16px;color:var(--color-maroon-dark);margin:0 0 5px}
+.pb-search-card p{margin:0;color:var(--color-maroon)}
+.pb-no-results{text-align:center;padding:50px 20px}
+.pb-no-results h2{font-weight:400}
+.pb-search-action{display:inline-flex;margin-top:18px;padding:12px 22px;background:var(--color-maroon);color:#fff}
+@media(max-width:900px){.pb-search-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:480px){.pb-search-grid{grid-template-columns:1fr}.search-form{flex-direction:column}.search-button{margin-top:8px}}
+</style>
+
+{% schema %}
+{
+  "name": "Search",
+  "settings": []
+}
+{% endschema %}
