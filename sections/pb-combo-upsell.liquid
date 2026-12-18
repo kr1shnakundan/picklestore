@@ -1,8 +1,12 @@
 {%- comment -%}
   Purani Barni – "Better together" combo upsell on the product page.
-  The combo comes from the product metafield custom.combo_product (product reference);
-  if that is empty, the combo picked in this section is used. The section hides itself
-  when there is no combo, when the combo is the product being viewed, or when it is sold out.
+  Pick the paired product for each product in Shopify admin: product field
+  "Better together product" (metafield custom.combo_product, product reference).
+  If a product has none, the fallback product picked in this section is used.
+  The short text under the heading comes from the paired product:
+  custom.short_description, else custom.combo_contents, else the start of its description.
+  On the live store the section hides when there is no pair, when the pair is the
+  product being viewed, or when it is sold out. In the theme editor it shows a note instead.
 {%- endcomment -%}
 {%- liquid
   assign s = section.settings
@@ -17,7 +21,13 @@
     assign pname = product.metafields.custom.short_name.value | default: product.title
     assign cv = combo.selected_or_first_available_variant
     assign heading = s.heading | replace: '[product]', pname | replace: '[combo]', combo.title
-    assign intro = combo.metafields.custom.combo_contents.value | default: combo.metafields.custom.short_description.value | default: s.text
+    assign intro = combo.metafields.custom.short_description.value | default: combo.metafields.custom.combo_contents.value
+    if intro == blank
+      assign intro = combo.description | strip_html | truncatewords: s.words
+    endif
+    if intro == blank
+      assign intro = s.text
+    endif
     assign intro = intro | replace: '[product]', pname | replace: '[combo]', combo.title
     assign combo_form_id = 'PbCombo-' | append: section.id
     assign img = combo.featured_media.preview_image
@@ -42,11 +52,21 @@
             <span class="pb-save">{{ s.save_text | replace: '[amount]', saved }}</span>
           {%- endif -%}
         </div>
-        {%- form 'product', combo, id: combo_form_id, style: 'margin-top:22px' -%}
+        {%- form 'product', combo, id: combo_form_id, class: 'pdp-combo__form', data-product-id: combo.id -%}
           <input type="hidden" name="id" value="{{ cv.id }}">
           <input type="hidden" name="quantity" value="1">
           <button class="pb-btn" type="submit" name="add">{{ s.button_label }}</button>
+          {% render 'pb-cart-preview', product: combo %}
         {%- endform -%}
+      </div>
+    </div>
+  </section>
+{%- elsif request.design_mode -%}
+  <section class="pb pb-sec pb-bg-{{ s.background }}">
+    <div class="pb-wrap">
+      <div class="pdp-combo-note">
+        <b>Better together is hidden for this product.</b>
+        It shows when the product has a "Better together product" picked in Shopify admin (metafield custom.combo_product), or when a fallback product is picked in this section's settings. A sold-out pair, or a pair that is this same product, is not shown.
       </div>
     </div>
   </section>
@@ -58,10 +78,11 @@
   "tag": "div",
   "class": "pb-section",
   "settings": [
-    { "type": "product", "id": "combo", "label": "Fallback combo", "info": "Used when the product has no custom.combo_product metafield." },
+    { "type": "product", "id": "combo", "label": "Fallback product", "info": "Used when the product has no Better together product (metafield custom.combo_product)." },
     { "type": "text", "id": "eyebrow", "label": "Eyebrow", "default": "Better together" },
     { "type": "text", "id": "heading", "label": "Heading", "info": "[product] = this product's short name, [combo] = the combo's title.", "default": "Get [product] in [combo]" },
-    { "type": "textarea", "id": "text", "label": "Fallback text", "info": "Used when the combo has no custom.combo_contents or custom.short_description metafield." },
+    { "type": "range", "id": "words", "label": "Words taken from the paired product's description", "min": 10, "max": 60, "step": 2, "default": 28 },
+    { "type": "textarea", "id": "text", "label": "Fallback text", "info": "Used when the paired product has no short description and no description." },
     { "type": "text", "id": "save_text", "label": "Saving text", "info": "Shown when the combo has a compare-at price. [amount] is the saving.", "default": "Save [amount] vs buying separately" },
     { "type": "text", "id": "button_label", "label": "Button label", "default": "Add combo to cart" },
     { "type": "select", "id": "background", "label": "Background", "default": "cream", "options": [ { "value": "page", "label": "Page" }, { "value": "cream", "label": "Cream" }, { "value": "sand", "label": "Sand" } ] }

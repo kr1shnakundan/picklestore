@@ -49,10 +49,17 @@
     </div>
     <div class="pb-card__cta">
       {%- if product.available -%}
-        {%- form 'product', product, id: add_form_id -%}
+        {%- form 'product', product, id: add_form_id, class: 'pb-card__form', data-product-id: product.id -%}
           <input type="hidden" name="id" value="{{ variant.id }}">
           <input type="hidden" name="quantity" value="1">
           <button class="pb-btn pb-btn--sm" type="submit" name="add">Add to cart</button>
+          {% render 'pb-cart-preview', product: product %}
+        {%- endform -%}
+      {%- elsif settings.pb_builtin_notify == false -%}
+        {%- comment -%} A notify-me app takes over here: standard sold-out product form {%- endcomment -%}
+        {%- form 'product', product, id: add_form_id, class: 'pb-card__form pb-card__form--soldout', data-product-id: product.id -%}
+          <input type="hidden" name="id" value="{{ variant.id }}">
+          <button class="pb-btn pb-btn--sm" type="submit" name="add" disabled aria-disabled="true">Sold out</button>
         {%- endform -%}
       {%- else -%}
         <details class="pb-notify">

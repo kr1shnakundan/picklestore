@@ -80,23 +80,20 @@
     dots();
   }
 
-  /* Founders video: swap the play card for the embed on click */
+  /* Founders video: swap the play card for the Shopify-hosted video on click */
   function initFounders(el) {
     if (!once(el, 'pbInit')) return;
     var b = el.querySelector('[data-fd-play]');
-    if (!b) return;
+    var tpl = el.querySelector('template');
+    if (!b || !tpl) return;
     b.addEventListener('click', function () {
-      var tpl = el.querySelector('template');
-      if (tpl) {
-        el.appendChild(tpl.content.cloneNode(true));
-        var v = el.querySelector('video');
-        if (v) { v.play && v.play(); }
-      } else if (el.getAttribute('data-src')) {
-        var f = document.createElement('iframe');
-        f.src = el.getAttribute('data-src');
-        f.allow = 'autoplay; fullscreen';
-        f.title = b.getAttribute('aria-label') || 'Video';
-        el.appendChild(f);
+      el.appendChild(tpl.content.cloneNode(true));
+      var v = el.querySelector('video');
+      if (v) {
+        v.setAttribute('controlslist', 'nodownload noplaybackrate noremoteplayback');
+        v.disablePictureInPicture = true;
+        var p = v.play && v.play();
+        if (p && p.catch) p.catch(function () {});
       }
       b.remove();
     });
@@ -277,8 +274,12 @@
         if (sepP) sepP.hidden = !v.available;
         if (atcPrice) atcPrice.hidden = !v.available;
       }
+      if (atc) atc.setAttribute('aria-disabled', String(!v.available));
+      sec.classList.toggle('is-soldout', !v.available);
       var now = $('[data-buynow]');
       if (now) now.hidden = !v.available;
+      var sAtc = $('[data-stickyatc]');
+      if (sAtc) { sAtc.disabled = !v.available; sAtc.textContent = v.available ? data.labels.add : data.labels.sold_out; }
       var sticky = $('[data-stickyinfo]');
       if (sticky) sticky.textContent = (v.title !== 'Default Title' ? v.title + ' · ' : '') + money(v.price, fmt);
       var bar = $('[data-shipbar]'), msg = $('[data-shipmsg]');
@@ -290,6 +291,10 @@
           : data.labels.ship_done.replace('[free shipping]', '<b>free shipping</b>');
       }
       if (fromChange && v.featured_media_id && gal && gal.pbGo) gal.pbGo(v.featured_media_id);
+      if (fromChange) {
+        /* Let apps (notify-me, reviews) follow the chosen variant */
+        sec.dispatchEvent(new CustomEvent('pb:variant:change', { bubbles: true, detail: { variant: v } }));
+      }
       if (fromChange && data.update_url && window.history && history.replaceState) {
         var url = new URL(location.href);
         url.searchParams.set('variant', v.id);
@@ -347,6 +352,51 @@
     }).catch(function () {});
   }
 
+  /* Tree banner: product spots. Hover (or tap on touch screens) opens the card;
+     a second tap on the jar goes to the product. */
+  function initTree(el) {
+    if (!once(el, 'pbInit')) return;
+    var spots = [].slice.call(el.querySelectorAll('[data-pb-spot]'));
+    var touch = matchMedia('(hover: none)');
+    function place(spot) {
+      var mobile = matchMedia('(max-width: 760px)').matches;
+      var side = spot.getAttribute(mobile ? 'data-mside' : 'data-side') || 'right';
+      spot.setAttribute('data-now', side);
+      var pop = spot.querySelector('.pb-spot__pop');
+      if (!pop) return;
+      var r = pop.getBoundingClientRect(), vw = document.documentElement.clientWidth;
+      if (side === 'right' && r.right > vw - 8) spot.setAttribute('data-now', 'left');
+      else if (side === 'left' && r.left < 8) spot.setAttribute('data-now', 'right');
+    }
+    function closeAll(except) {
+      spots.forEach(function (s) { if (s !== except) s.classList.remove('is-open'); });
+    }
+    spots.forEach(function (spot) {
+      place(spot);
+      spot.addEventListener('mouseenter', function () { place(spot); });
+      spot.addEventListener('focusin', function () { place(spot); });
+      var hit = spot.querySelector('[data-spot-hit]');
+      if (hit) hit.addEventListener('click', function (e) {
+        if (!touch.matches || spot.classList.contains('is-open')) return;
+        e.preventDefault();
+        closeAll(spot);
+        spot.classList.add('is-open');
+        place(spot);
+      });
+    });
+    document.addEventListener('click', function (e) {
+      if (!e.target.closest('[data-pb-spot]')) closeAll();
+    });
+    document.addEventListener('keydown', function (e) { if (e.key === 'Escape') closeAll(); });
+    document.addEventListener('pb:cart:added', function () { closeAll(); });
+    window.addEventListener('resize', function () { spots.forEach(place); });
+    document.addEventListener('shopify:block:select', function (e) {
+      var s = e.target.closest && e.target.closest('[data-pb-spot]');
+      if (s && el.contains(s)) { closeAll(s); s.classList.add('is-open'); place(s); }
+    });
+    document.addEventListener('shopify:block:deselect', function () { closeAll(); });
+  }
+
   function boot() {
     document.querySelectorAll('[data-pb-slider]').forEach(initSlider);
     document.querySelectorAll('[data-pb-cs]').forEach(initCombo);
@@ -356,6 +406,7 @@
     document.querySelectorAll('[data-gal]').forEach(initGallery);
     document.querySelectorAll('[data-pdp]').forEach(initProduct);
     document.querySelectorAll('[data-pb-recs]').forEach(initRecs);
+    document.querySelectorAll('[data-pb-tree]').forEach(initTree);
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot); else boot();
   document.addEventListener('shopify:section:load', boot);

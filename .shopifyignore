@@ -1,12 +1,34 @@
 # Files Shopify CLI must not push to the store (shopify theme push / dev).
-# Notes, docs and dev tooling live in the repo only.
+# Notes, docs, previews, design references and dev tooling live in the repo only.
+# Note: the CLI only ever uploads the theme folders (assets, blocks, config,
+# layout, locales, sections, snippets, templates). The lines below are a safety
+# net in case such files end up inside one of those folders.
 
+# Notes and docs
 AGENTS.md
 CHANGELOG_INTERNAL.md
 THEME-AUDIT.md
 README.md
 *.md
+
+# Local preview tool, its screenshots and copied images/fonts
 dev/**
+previews/**
+preview/**
+screenshots/**
+
+# Design references: mockups, PDFs, source files
+mockups/**
+references/**
+design/**
+*.pdf
+*.psd
+*.fig
+*.sketch
+*.xd
+*.zip
+
+# Tooling
 node_modules/**
 package.json
 package-lock.json

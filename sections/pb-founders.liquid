@@ -1,29 +1,26 @@
 {%- comment -%}
   Purani Barni – founders: tall video card (play on click) beside a quote and signature.
-  The video can be a Shopify-hosted file, a YouTube/Vimeo link, or any embed URL
-  (for example a Google Drive "preview" link).
+  The video is uploaded in the theme editor (Shopify-hosted), so it plays right
+  here on the page with no outside player or pop-out link.
 {%- endcomment -%}
 {%- assign s = section.settings -%}
+{%- liquid
+  assign poster = s.poster
+  if poster == blank and s.video != blank
+    assign poster = s.video.preview_image
+  endif
+-%}
 <section class="pb pb-sec pb-bg-{{ s.background }} fd" aria-label="{{ s.eyebrow | escape }}">
   <div class="pb-wrap fd__grid">
-    {%- liquid
-      assign embed = s.embed_url
-      if s.video_url != blank
-        if s.video_url.type == 'youtube'
-          assign embed = 'https://www.youtube.com/embed/' | append: s.video_url.id | append: '?autoplay=1&rel=0'
-        elsif s.video_url.type == 'vimeo'
-          assign embed = 'https://player.vimeo.com/video/' | append: s.video_url.id | append: '?autoplay=1'
-        endif
-      endif
-    -%}
-    <div class="fd-reel" data-fd-reel{% if embed != blank %} data-src="{{ embed }}"{% endif %}>
+    <div class="fd-reel" data-fd-reel>
       {%- if s.video != blank -%}
-        <template>{{ s.video | video_tag: controls: true, playsinline: true, image_size: '720x', style: 'position:absolute;inset:0;width:100%;height:100%;object-fit:cover' }}</template>
+        <template>{{ s.video | video_tag: controls: true, playsinline: true, preload: 'metadata', controlslist: 'nodownload noplaybackrate noremoteplayback', disablepictureinpicture: true, image_size: '720x', style: 'position:absolute;inset:0;width:100%;height:100%;object-fit:cover' }}</template>
       {%- endif -%}
-      <button type="button" class="fd-play" data-fd-play aria-label="Play the video: {{ s.play_title | escape }}"{% if s.poster != blank %} style="background:linear-gradient(rgba(93,23,31,.35),rgba(93,23,31,.55)),url('{{ s.poster | image_url: width: 720 }}') center/cover"{% endif %}>
+      <button type="button" class="fd-play" data-fd-play aria-label="Play the video: {{ s.play_title | escape }}"{% if poster != blank %} style="background:linear-gradient(rgba(93,23,31,.35),rgba(93,23,31,.55)),url('{{ poster | image_url: width: 720 }}') center/cover"{% endif %}{% if s.video == blank %} disabled{% endif %}>
         <span class="fd-play__ring"><svg viewBox="0 0 24 24"><path d="M6 4l14 8-14 8z"/></svg></span>
         {%- if s.play_title != blank -%}<b>{{ s.play_title }}</b>{%- endif -%}
         {%- if s.play_small != blank -%}<small>{{ s.play_small }}</small>{%- endif -%}
+        {%- if s.video == blank and request.design_mode -%}<small>Add a video in the section settings</small>{%- endif -%}
       </button>
     </div>
     <div class="fd-copy">
@@ -44,10 +41,8 @@
   "class": "pb-section",
   "settings": [
     { "type": "header", "content": "Video" },
-    { "type": "video", "id": "video", "label": "Shopify-hosted video", "info": "Used first if set." },
-    { "type": "video_url", "id": "video_url", "label": "YouTube or Vimeo link", "accept": ["youtube", "vimeo"] },
-    { "type": "text", "id": "embed_url", "label": "Other embed link", "info": "For example a Google Drive link ending in /preview.", "default": "https://drive.google.com/file/d/1St7YirlaIAlRZVb8TeZUZqcFg4h-rWiF/preview" },
-    { "type": "image_picker", "id": "poster", "label": "Cover image (optional)", "info": "Without one the card is plain maroon." },
+    { "type": "video", "id": "video", "label": "Founders video", "info": "Upload the reel here. It plays on the page itself, with no outside player or pop-out link." },
+    { "type": "image_picker", "id": "poster", "label": "Cover image (optional)", "info": "Without one the video's own cover frame is used." },
     { "type": "text", "id": "play_title", "label": "Play card title", "default": "Meet Sheetal & Disha" },
     { "type": "text", "id": "play_small", "label": "Play card small text", "default": "Watch our story" },
     { "type": "header", "content": "Text" },

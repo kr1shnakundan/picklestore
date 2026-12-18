@@ -7,6 +7,10 @@
  *
  * Usage:  node dev/preview/render.js home
  *         node dev/preview/render.js product ker-sangri-pickle
+ * Flags:  --chrome      also render the announcement bar, header and cart drawer
+ *                       (with a fake cart API, so add to cart can be tried)
+ *         --short-menu  header with five menu links instead of eight
+ *         --design      as if inside the theme editor (request.design_mode)
  */
 const fs = require('fs');
 const path = require('path');
@@ -158,10 +162,15 @@ function sectionObject(id, data) {
   for (const [k, v] of Object.entries((mock.fill[data.type]) || {})) if (settings[k] == null || settings[k] === '') settings[k] = resolveSetting(v);
   if (settings.collection && typeof settings.collection === 'string') settings.collection = mock.collections[settings.collection] || null;
   if (settings.combo && typeof settings.combo === 'string') settings.combo = mock.productsByHandle[settings.combo] || null;
+  let spot = 0;
   const blocks = (data.block_order || []).map((bid) => {
     const b = data.blocks[bid];
     const bs = {};
     for (const [k, v] of Object.entries(b.settings || {})) bs[k] = resolveSetting(v);
+    if (typeof bs.product === 'string') bs.product = mock.productsByHandle[bs.product] || null;
+    // Tree banner spots are left without products in the template; fill them for the preview
+    if (b.type === 'spot' && !bs.product) bs.product = mock.spotProducts[spot] || null;
+    if (b.type === 'spot') spot++;
     return { id: bid, type: b.type, settings: bs, shopify_attributes: '' };
   });
   return { id, settings, blocks };
@@ -193,7 +202,59 @@ function fontFaces() {
     return `@font-face{font-family:"${fam[name]}";font-style:${style};font-weight:${weight};src:url("../fonts/${f}") format("woff2")}`;
   }).join('\n');
 }
-function page(title, body) {
+/* ---------- optional store chrome: announcement bar, header, cart drawer ---------- */
+const CHROME = process.argv.includes('--chrome');
+const DESIGN = process.argv.includes('--design');
+const MENU = process.argv.includes('--short-menu') ? 'shortMenu' : 'mainMenu';
+async function renderChrome(extra) {
+  const g = Object.assign({}, mock.globals, extra);
+  const ann = { id: 'announcement-bar', settings: { show: true, speed: 5, bg_color: '#5d171f', text_color: '#f4e4c8', text: '' },
+    blocks: [
+      { id: 'm1', type: 'message', settings: { text: 'Free shipping on orders above ₹449', link: '' }, shopify_attributes: '' },
+      { id: 'm2', type: 'message', settings: { text: 'Handmade in small batches in Rajasthan', link: '/pages/about-us' }, shopify_attributes: '' },
+    ] };
+  const hdr = { id: 'header', settings: { logo: null, menu: mock[MENU], bg_color: '#fffaf2', text_color: '#3a2a20', product_menu_collection: null, product_menu_limit: 8, product_menu_all_label: 'View all' }, blocks: [] };
+  const a = await engine.renderFile('announcement-bar', Object.assign({}, g, { section: ann }));
+  const h = await engine.renderFile('header', Object.assign({}, g, { section: hdr }));
+  const d = await engine.renderFile('pb-cart-drawer', g);
+  const layout = fs.readFileSync(path.join(THEME, 'layout/theme.liquid'), 'utf8');
+  const css = (layout.match(/<style>[\s\S]*?--site-header-height[\s\S]*?<\/style>/) || [''])[0];
+  const js = (layout.match(/<script>\s*\(function \(\) \{\s*'use strict';[\s\S]*?setupFixedHeader[\s\S]*?<\/script>/) || [''])[0];
+  return { top: `<div class="site-header-fixed-wrapper" id="SiteHeaderFixed"><div class="shopify-section">${a}</div><div class="shopify-section">${h}</div></div>`, bottom: d + js, head: css };
+}
+const CART_STUB = `<script>
+/* Preview only: a fake cart API so the drawer can be tried without a store */
+(function(){
+  var cart={token:'x',note:'',item_count:0,total_price:0,items:[]};
+  function json(o){return Promise.resolve(new Response(JSON.stringify(o),{status:200,headers:{'Content-Type':'application/json'}}));}
+  var real=window.fetch;
+  window.fetch=function(url,opt){
+    url=String(url);
+    if(/cart\\.js/.test(url)) return new Promise(function(r){setTimeout(function(){r(json(cart))},120)});
+    if(/cart\\/add\\.js/.test(url)){
+      var body=opt&&opt.body, id, q=1;
+      if(body instanceof FormData){id=body.get('id');q=Number(body.get('quantity'))||1;}
+      var info=window.__pbLastPreview||{};
+      var it=cart.items.find(function(i){return String(i.variant_id)===String(id)});
+      if(it){it.quantity+=q;it.final_line_price=it.final_price*it.quantity;}
+      else cart.items.unshift({key:'k'+id,id:Number(id),variant_id:Number(id),quantity:q,product_title:info.title||'Item',variant_title:info.vt||'',image:info.image||'',url:info.url||'#',final_price:info.price||0,final_line_price:(info.price||0)*q,properties:{}});
+      cart.item_count=cart.items.reduce(function(s,i){return s+i.quantity},0);
+      cart.total_price=cart.items.reduce(function(s,i){return s+i.final_line_price},0);
+      return new Promise(function(r){setTimeout(function(){r(json({items:[]}))},400)});
+    }
+    if(/cart\\/change\\.js/.test(url)) return json(cart);
+    return real?real.apply(this,arguments):Promise.reject(new Error('offline'));
+  };
+  document.addEventListener('submit',function(e){
+    var f=e.target, s=f.querySelector&&f.querySelector('script[data-pb-preview]');
+    if(!s)return; var p=JSON.parse(s.textContent), v=(p.variants||{})[f.querySelector('[name=id]:checked, [name=id]').value]||{};
+    window.__pbLastPreview={title:p.title,url:p.url,image:v.image||p.image,price:v.price,vt:v.title==='Default Title'?'':v.title};
+  },true);
+})();
+</script>`;
+
+function page(title, body, chrome) {
+  chrome = chrome || { top: '', bottom: '', head: '' };
   return `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>${title} – PB preview</title>
 <style>${fontFaces()}
@@ -202,26 +263,34 @@ function page(title, body) {
 <link rel="stylesheet" href="../../../assets/theme.css">
 <link rel="stylesheet" href="../../../assets/pb-sections.css">
 <script src="../../../assets/pb-sections.js" defer></script>
-</head><body><main id="MainContent">${body}</main></body></html>`;
+${chrome.head}${CHROME ? CART_STUB + '<script src="../../../assets/theme.js"></script>' : ''}
+</head><body>${chrome.top}<main id="MainContent">${body}</main>${chrome.bottom}</body></html>`;
 }
 
 (async () => {
   const which = process.argv[2] || 'home';
   fs.mkdirSync(OUT, { recursive: true });
   if (which === 'home') {
-    const body = await renderPage('index.json', { template: { name: 'index' } });
-    fs.writeFileSync(path.join(OUT, 'home.html'), page('Home', body));
-    console.log('wrote out/home.html');
+    const extra = { template: { name: 'index' }, request: { design_mode: DESIGN, locale: { iso_code: 'en' } } };
+    const body = await renderPage('index.json', extra);
+    const chrome = CHROME ? await renderChrome(extra) : null;
+    const name = 'home' + (CHROME ? '-chrome' : '') + (MENU === 'shortMenu' ? '-short' : '') + (DESIGN ? '-design' : '');
+    fs.writeFileSync(path.join(OUT, name + '.html'), page('Home', body, chrome));
+    console.log('wrote out/' + name + '.html');
   } else {
     const handle = process.argv[3] || 'ker-sangri-pickle';
     const product = mock.productsByHandle[handle];
     if (!product) throw new Error('no mock product ' + handle);
     const recs = mock.related(product);
-    const body = await renderPage('product.json', {
+    const extra = {
       product, template: { name: 'product' }, collection: null,
+      request: { design_mode: DESIGN, locale: { iso_code: 'en' } },
       recommendations: { performed: true, products_count: recs.length, products: recs },
-    });
-    fs.writeFileSync(path.join(OUT, `product-${handle}.html`), page(product.title, body));
-    console.log(`wrote out/product-${handle}.html`);
+    };
+    const body = await renderPage('product.json', extra);
+    const chrome = CHROME ? await renderChrome(extra) : null;
+    const name = `product-${handle}` + (CHROME ? '-chrome' : '') + (DESIGN ? '-design' : '');
+    fs.writeFileSync(path.join(OUT, name + '.html'), page(product.title, body, chrome));
+    console.log('wrote out/' + name + '.html');
   }
 })();

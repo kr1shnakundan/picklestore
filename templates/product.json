@@ -12,20 +12,53 @@
     "pb_main": {
       "type": "pb-main-product",
       "blocks": {
+        "title_pb1": {
+          "type": "title",
+          "settings": {
+            "show_eyebrow": true
+          }
+        },
+        "rating_pb1": {
+          "type": "rating",
+          "settings": {
+            "no_reviews_text": "Be the first to review"
+          }
+        },
+        "intro_pb1": {
+          "type": "intro",
+          "settings": {}
+        },
+        "flavours_pb1": {
+          "type": "flavours",
+          "settings": {}
+        },
+        "price_pb1": {
+          "type": "price",
+          "settings": {
+            "tax_text": "Inclusive of all taxes"
+          }
+        },
+        "buy_pb1": {
+          "type": "buy_buttons",
+          "settings": {
+            "show_ship": true,
+            "show_buy_now": true
+          }
+        },
         "assure_4Qwb8D": {
           "type": "assure",
           "settings": {
             "icon": "ship",
             "title": "Pan-India delivery",
-            "text": "Free above ₹449"
+            "text": "Free above [threshold]"
           }
         },
         "assure_wkNhFd": {
           "type": "assure",
           "settings": {
-            "icon": "glass-jar",
-            "title": "Glass jar",
-            "text": "Packed to travel safely"
+            "icon": "parcel",
+            "title": "Packed with care",
+            "text": "Sealed to travel safely"
           }
         },
         "assure_nXsiVp": {
@@ -73,11 +106,17 @@
             "source": "content",
             "open": false,
             "metafield": "",
-            "content": "<ul><li>Free shipping on orders above ₹449.</li><li>Delivery across India.</li><li>Read our <a href=\"/policies/shipping-policy\" title=\"Shipping Policy\">Shipping Policy</a> and <a href=\"/policies/refund-policy\" title=\"Refund Policy\">Refund Policy</a>.</li></ul>"
+            "content": "<ul><li>Free shipping on orders above [threshold].</li><li>Delivery across India.</li><li>Read our <a href=\"/policies/shipping-policy\" title=\"Shipping Policy\">Shipping Policy</a> and <a href=\"/policies/refund-policy\" title=\"Refund Policy\">Refund Policy</a>.</li></ul>"
           }
         }
       },
       "block_order": [
+        "title_pb1",
+        "rating_pb1",
+        "intro_pb1",
+        "flavours_pb1",
+        "price_pb1",
+        "buy_pb1",
         "assure_4Qwb8D",
         "assure_wkNhFd",
         "assure_nXsiVp",
@@ -87,14 +126,6 @@
         "accordion_TAwR4y"
       ],
       "settings": {
-        "eyebrow": "Traditional Rajasthani recipe",
-        "show_rating": true,
-        "no_reviews_text": "Be the first to review",
-        "tax_text": "Inclusive of all taxes",
-        "free_shipping": 449,
-        "ship_more_text": "Add [amount] more for free shipping",
-        "ship_done_text": "You have unlocked [free shipping]",
-        "show_buy_now": true,
         "show_sticky": true,
         "update_url": true
       }
@@ -121,8 +152,8 @@
         "item_Llqsaj": {
           "type": "item",
           "settings": {
-            "icon": "jar",
-            "title": "Glass jar packaging",
+            "icon": "premium",
+            "title": "Handcrafted in Rajasthan",
             "text": ""
           }
         },

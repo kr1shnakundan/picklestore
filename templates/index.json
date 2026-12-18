@@ -65,7 +65,81 @@
       "settings": {
         "alt": "The Purani Barni pickle family tree",
         "image": "shopify://shop_images/Purani_Barni_Pickle_Family_Tree_2.png"
-      }
+      },
+      "blocks": {
+        "spot_mango": {
+          "type": "spot",
+          "settings": {
+            "x": 46,
+            "y": 17,
+            "size": 9,
+            "side": "auto"
+          }
+        },
+        "spot_red_chilli": {
+          "type": "spot",
+          "settings": {
+            "x": 65,
+            "y": 27,
+            "size": 9,
+            "side": "auto"
+          }
+        },
+        "spot_green_chilli": {
+          "type": "spot",
+          "settings": {
+            "x": 26,
+            "y": 38,
+            "size": 9,
+            "side": "auto"
+          }
+        },
+        "spot_mixed": {
+          "type": "spot",
+          "settings": {
+            "x": 72,
+            "y": 53,
+            "size": 9,
+            "side": "auto"
+          }
+        },
+        "spot_lemon": {
+          "type": "spot",
+          "settings": {
+            "x": 26,
+            "y": 66,
+            "size": 9,
+            "side": "auto"
+          }
+        },
+        "spot_ker_sangri": {
+          "type": "spot",
+          "settings": {
+            "x": 63,
+            "y": 78,
+            "size": 9,
+            "side": "auto"
+          }
+        },
+        "spot_lasun": {
+          "type": "spot",
+          "settings": {
+            "x": 42,
+            "y": 89,
+            "size": 9,
+            "side": "auto"
+          }
+        }
+      },
+      "block_order": [
+        "spot_mango",
+        "spot_red_chilli",
+        "spot_green_chilli",
+        "spot_mixed",
+        "spot_lemon",
+        "spot_ker_sangri",
+        "spot_lasun"
+      ]
     },
     "pb_bestsellers": {
       "type": "pb-featured-products",
@@ -76,7 +150,7 @@
         "limit": 4,
         "columns": 4,
         "show_size": true,
-        "ship_note": "Free shipping on orders above ₹449",
+        "ship_note": "Free shipping on orders above [threshold]",
         "button_label": "View all pickles",
         "background": "page",
         "anchor": "bestsellers"
@@ -253,7 +327,6 @@
     "pb_founders": {
       "type": "pb-founders",
       "settings": {
-        "embed_url": "https://drive.google.com/file/d/1St7YirlaIAlRZVb8TeZUZqcFg4h-rWiF/preview",
         "play_title": "Meet Sheetal & Disha",
         "play_small": "Watch our story",
         "eyebrow": "Meet the founders",

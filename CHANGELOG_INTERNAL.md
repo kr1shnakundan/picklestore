@@ -2,6 +2,23 @@
 
 Not pushed to Shopify (listed in `.shopifyignore`). Newest first.
 
+## 2026-12-18 – Changes 1 to 19 from review (branch `feature/pb-redesign`)
+
+- Header: combo collection products in the Combo Packs dropdown (desktop and mobile); logo always centred
+  (an old `theme.css` rule had turned the header into flex); menu moves to a second row or the menu button
+  when it does not fit; cart icon and all cart links open the drawer.
+- Cart: drawer opens at once with the item shown before the server answers; quick repeat adds are queued;
+  free-shipping bar at the top of the drawer, threshold in Theme settings.
+- New announcement bar (rotating messages, above the header). New `config/settings_schema.json` groups.
+- Removed 7 unused `ai_gen` blocks and the prompt comments in the 13 used ones.
+- `.shopifyignore`: preview, screenshot, design and document files.
+- Pickle tree: product hotspots with a hover card (tap on phones), positions set in the editor.
+- Sold-out cards work with back-in-stock apps; founders video from a Shopify video only.
+- Product page: buy box as blocks (Judge.me app block slot), sticky gallery, dynamic eyebrow/intro,
+  "Ways to enjoy [product]" from a metaobject list, "Better together" from `custom.combo_product`,
+  recommendations intent setting, reviews heading with the product name.
+- Glass-jar mentions replaced ("Packed with care", "Handcrafted in Rajasthan"); `jar` icons removed.
+
 ## 2026-12-18 – Redesign: homepage and product page (branch `feature/pb-redesign`)
 
 - Added 13 homepage sections and 7 product page sections, all prefixed `pb-`, built from the approved

@@ -53,17 +53,35 @@ Rules for `pb-*` sections:
 | Key | Type | Used for |
 | --- | --- | --- |
 | `short_name` | Single line text | "Ker Sangri" in headings like "Ways to enjoy Ker Sangri". Falls back to the title. |
-| `eyebrow` | Single line text | Small line above the product title. Falls back to the section setting. |
-| `intro` | Multi-line text | Short paragraph under the rating. Falls back to the start of the description. |
+| `eyebrow` | Single line text | Small line above the product title. Falls back to the product type. |
+| `intro` | Multi-line text | Short paragraph under the rating. Falls back to `short_description`, then the start of the description. |
 | `flavour_notes` | List of single line text | Chips like Tangy / Spicy. Or use tags `Flavour: Tangy`. |
 | `ingredients` | Multi-line or rich text | "Ingredients & allergens" accordion (hidden if empty). |
 | `storage` | Multi-line or rich text | "Storage & shelf life" accordion (falls back to the default text). |
-| `combo_product` | Product reference | Combo shown in "Better together". Falls back to the section setting. |
-| `short_description` | Single line text | One-line flavour text on product cards. |
+| `combo_product` | Product reference | Combo shown in "Better together". Falls back to the section setting; the section hides when neither is set. |
+| `short_description` | Single line text | One-line flavour text on product cards, and the combo's text in "Better together". |
+| `ways_to_enjoy` | List of metaobjects (`Way to enjoy`: title, text, icon, image) | The three items in "On your plate". Falls back to the section's own blocks. Icon values: `roti`, `dal-rice`, `lunchbox`. |
 | `combo_contents` | Single line text | "Mango Pickle + Lemon Pickle" line on combo cards. |
 | `card_size` | Single line text | Overrides the size label on cards. |
 
-Ratings come from `reviews.rating` / `reviews.rating_count` (filled by most review apps).
+Ratings come from `reviews.rating` / `reviews.rating_count` (filled by most review apps). Reviews themselves
+come from the Judge.me app: add its app blocks in the editor (main product section and `pb-product-reviews`).
+
+## Theme settings (Theme settings in the editor)
+
+- **Free shipping:** the threshold (in rupees), the cart drawer bar on/off and its two messages.
+  `[threshold]` in section texts is replaced with it. Keep it the same as the shipping rate in Shopify admin.
+- **Sold out products:** turn off the built-in "Notify me" form when a back-in-stock app is installed;
+  sold-out cards then show a disabled "Sold out" button inside a normal product form, which those apps replace.
+
+Do not add `config/settings_data.json` to the repo: pushing it would overwrite the store's saved settings.
+
+## Header and cart
+
+- The logo stays centred. When the menu does not fit beside it, it moves to its own row under the logo
+  (1000 px and up) or into the menu button (below that). Script and CSS at the end of `sections/header.liquid`.
+- The header setting "Collection whose products show in its dropdown" lists that collection's products under its menu link.
+- Every cart link and the cart icon open the cart drawer (`assets/theme.js`). `/cart` stays as a fallback.
 Gallery captions: write an image's alt text as `Caption :: description`.
 
 ## Breakpoints
@@ -76,4 +94,5 @@ two columns from 700 px. Check 390, 768, 1024 and 1440 px in the local preview a
 
 `dev/preview/` renders the `pb-*` sections with liquidjs and mock data, then takes screenshots.
 It is an approximation of Shopify for layout checks; the real check is `shopify theme dev`.
-See `dev/preview/README.md`.
+See `dev/preview/README.md`. Flags for `render.js`: `--chrome` (announcement bar, header and cart drawer
+with a fake cart API), `--short-menu` (five menu links), `--design` (as if in the theme editor).

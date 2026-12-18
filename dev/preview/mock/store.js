@@ -15,7 +15,7 @@ function product(p) {
   const media = images.map((im) => ({ id: im.id, media_type: 'image', alt: im.alt, preview_image: im }));
   const available = variants.some((v) => v.available);
   return {
-    id, title: p.title, handle: p.handle, url: '/products/' + p.handle,
+    id, title: p.title, handle: p.handle, url: '/products/' + p.handle, type: p.type || '',
     description: p.description || '', tags: p.tags || [], available,
     options: p.options || ['Size'],
     variants, has_only_default_variant: variants.length === 1 && variants[0].title === 'Default Title',
@@ -70,12 +70,17 @@ const kerSangri = product({
     intro: mf('Tender ker berries and sangri beans, blended with whole spices and slow-matured in small batches. A desert classic with a tangy, earthy bite.', 'multi_line_text_field'),
     ingredients: mf('Ker, sangri, mustard oil, salt, red chilli, fennel, turmeric, nigella seeds.\nAllergens: mustard.', 'multi_line_text_field'),
     combo_product: mf(bestseller, 'product_reference'),
+    ways_to_enjoy: mf([
+      { title: mf('With bajra roti'), text: mf('A spoon of Ker Sangri beside hot bajra roti and a dollop of ghee.'), icon: mf('roti') },
+      { title: mf('With dal-rice'), text: mf('Mix a little into dal-rice. The tang lifts the whole plate.'), icon: mf('dal-rice') },
+      { title: mf('In the tiffin'), text: mf('Pack it with paratha or poori for a taste of home at work.'), icon: mf('lunchbox') },
+    ], 'list.metaobject_reference'),
   },
 });
 
 /* A plain product with no metafields, one size and no sale price: shows the fallbacks. */
 const plainMango = product({
-  title: 'Mango Pickle', handle: 'mango-pickle-plain', images: ['h03.jpg', 'p10.jpg'],
+  title: 'Mango Pickle', handle: 'mango-pickle-plain', images: ['h03.jpg', 'p10.jpg'], type: 'Achaar',
   description: '<p>Raw mango pieces, sun-cured and mixed with our family masala in mustard oil.</p>',
   price: 19000,
 });
@@ -88,8 +93,26 @@ const collections = {
   combos: coll('combos', 'Combos', [classic, spicy, bestseller, four]),
 };
 
+/* Main menu with many links, so the header's fold-to-menu-button behaviour can be checked */
+const link = (title, url, extra = {}) => ({ title, url, type: 'http_link', object: null, links: [], ...extra });
+const mainMenu = {
+  links: [
+    link('Home', '/'),
+    link('Shop All', '/collections/all', { type: 'collection_link', object: collections.all }),
+    link('Combo Packs', '/collections/combos', { type: 'collection_link', object: collections.combos }),
+    link('Pickles', '/collections/all', { links: [link('Mango Pickle', '/products/mango-pickle'), link('Lemon Pickle', '/products/lemon-pickle')] }),
+    link('Our Story', '/pages/about-us'),
+    link('Bulk Orders', '/pages/bulk'),
+    link('Track Order', '/pages/track'),
+    link('Contact', '/pages/contact'),
+  ],
+};
+const shortMenu = { links: mainMenu.links.slice(0, 5) };
+
 module.exports = {
-  productsByHandle, collections,
+  productsByHandle, collections, mainMenu, shortMenu,
+  /* products for the tree banner spots, in block order (only used in the preview) */
+  spotProducts: [mango, redChilli, greenChilli, mixed, lemon, kerSangri, lasun],
   fill: {
     'pb-combo-slider': { collection: 'combos' },
     'pb-featured-products': { collection: 'all' },
@@ -101,6 +124,7 @@ module.exports = {
     cart: { total_price: 0, item_count: 0 },
     routes: { root_url: '/', cart_url: '/cart', all_products_collection_url: '/collections/all', product_recommendations_url: '/recommendations/products' },
     request: { design_mode: false, locale: { iso_code: 'en' } },
-    collections, settings: {},
+    collections,
+    settings: { pb_free_shipping: 449, pb_cart_ship_bar: true, pb_ship_more_text: 'Add [amount] more for free shipping', pb_ship_done_text: 'You have unlocked free shipping', pb_builtin_notify: true },
   },
 };

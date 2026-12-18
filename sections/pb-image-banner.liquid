@@ -1,20 +1,96 @@
-{%- comment -%} Purani Barni – full-width illustration banner (the pickle family tree) {%- endcomment -%}
-<section class="pb pb-tree">
-  {%- capture img -%}
-    {%- if section.settings.image != blank -%}
-      {%- if section.settings.mobile_image != blank -%}
+{%- comment -%}
+  Purani Barni – full-width illustration banner (the pickle family tree).
+  Add a "Product spot" block for each jar in the picture: pick the product and
+  set where the jar is (left / top, in % of the picture). The spot links to the
+  product page; on hover (or first tap on phones) a small card with the
+  product image, name, price and Add to cart opens beside the jar.
+  In the theme editor the spots show a dashed outline so they are easy to place.
+{%- endcomment -%}
+{%- liquid
+  assign s = section.settings
+  assign spots = section.blocks | where: 'type', 'spot'
+-%}
+<section class="pb pb-tree{% if request.design_mode %} is-design{% endif %}" data-pb-tree>
+  <div class="pb-tree__stage">
+    {%- if s.image != blank -%}
+      {%- if s.mobile_image != blank -%}
         <picture>
-          <source media="(max-width: 760px)" srcset="{{ section.settings.mobile_image | image_url: width: 1000 }}">
-          {{ section.settings.image | image_url: width: 2400 | image_tag: loading: 'lazy', sizes: '100vw', widths: '800, 1200, 1800, 2400', alt: section.settings.image.alt | default: section.settings.alt }}
+          <source media="(max-width: 760px)" srcset="{{ s.mobile_image | image_url: width: 1000 }}">
+          {{ s.image | image_url: width: 2400 | image_tag: loading: 'lazy', sizes: '100vw', widths: '800, 1200, 1800, 2400', alt: s.image.alt | default: s.alt }}
         </picture>
       {%- else -%}
-        {{ section.settings.image | image_url: width: 2400 | image_tag: loading: 'lazy', sizes: '100vw', widths: '800, 1200, 1800, 2400', alt: section.settings.image.alt | default: section.settings.alt }}
+        {{ s.image | image_url: width: 2400 | image_tag: loading: 'lazy', sizes: '100vw', widths: '800, 1200, 1800, 2400', alt: s.image.alt | default: s.alt }}
       {%- endif -%}
     {%- else -%}
       <div class="pb-ph" style="aspect-ratio:16/9">Banner image</div>
     {%- endif -%}
-  {%- endcapture -%}
-  {%- if section.settings.link != blank -%}<a href="{{ section.settings.link }}">{{ img }}</a>{%- else -%}{{ img }}{%- endif -%}
+
+    {%- if spots.size == 0 and s.link != blank -%}
+      <a class="pb-tree__link" href="{{ s.link }}" aria-label="{{ s.alt | escape }}"></a>
+    {%- endif -%}
+
+    {%- for block in spots -%}
+      {%- liquid
+        assign b = block.settings
+        assign p = b.product
+        assign mx = b.mobile_x | default: b.x
+        assign my = b.mobile_y | default: b.y
+        assign side = b.side
+        if side == 'auto'
+          if b.x > 60
+            assign side = 'left'
+          else
+            assign side = 'right'
+          endif
+        endif
+        assign mside = side
+        if mx > 60
+          assign mside = 'left'
+        elsif mx < 40
+          assign mside = 'right'
+        endif
+      -%}
+      <div
+        class="pb-spot"
+        style="--x:{{ b.x }}%;--y:{{ b.y }}%;--mx:{{ mx }}%;--my:{{ my }}%;--w:{{ b.size }}%"
+        data-side="{{ side }}"
+        data-mside="{{ mside }}"
+        data-pb-spot
+        {{ block.shopify_attributes }}
+      >
+        {%- if p != blank -%}
+          <a class="pb-spot__hit" href="{{ p.url }}" aria-label="{{ p.title | escape }}" data-spot-hit></a>
+          <div class="pb-spot__pop" role="dialog" aria-label="{{ p.title | escape }}">
+            <a class="pb-spot__img" href="{{ p.url }}" tabindex="-1">
+              {%- if p.featured_image -%}
+                {{ p.featured_image | image_url: width: 300 | image_tag: loading: 'lazy', alt: '', widths: '150, 300', sizes: '120px' }}
+              {%- else -%}
+                <span class="pb-ph">{{ 'product-1' | placeholder_svg_tag }}</span>
+              {%- endif -%}
+            </a>
+            <div class="pb-spot__body">
+              <a class="pb-spot__t" href="{{ p.url }}">{{ p.title }}</a>
+              {%- assign pv = p.selected_or_first_available_variant -%}
+              <div class="pb-price"><b>{{ pv.price | money_without_trailing_zeros }}</b>{% if pv.compare_at_price > pv.price %}<s>{{ pv.compare_at_price | money_without_trailing_zeros }}</s>{% endif %}</div>
+              {%- if p.available -%}
+                {%- assign spot_form = 'PbSpot-' | append: section.id | append: '-' | append: block.id -%}
+                {%- form 'product', p, id: spot_form, class: 'pb-spot__form', data-product-id: p.id -%}
+                  <input type="hidden" name="id" value="{{ pv.id }}">
+                  <input type="hidden" name="quantity" value="1">
+                  <button class="pb-btn pb-btn--sm" type="submit" name="add">Add to cart</button>
+                  {% render 'pb-cart-preview', product: p %}
+                {%- endform -%}
+              {%- else -%}
+                <a class="pb-btn pb-btn--sm pb-btn--ghost" href="{{ p.url }}">Sold out · view</a>
+              {%- endif -%}
+            </div>
+          </div>
+        {%- elsif request.design_mode -%}
+          <span class="pb-spot__hint">Pick a product</span>
+        {%- endif -%}
+      </div>
+    {%- endfor -%}
+  </div>
 </section>
 
 {% schema %}
@@ -24,9 +100,25 @@
   "class": "pb-section",
   "settings": [
     { "type": "image_picker", "id": "image", "label": "Image" },
-    { "type": "image_picker", "id": "mobile_image", "label": "Mobile image (optional)" },
+    { "type": "image_picker", "id": "mobile_image", "label": "Mobile image (optional)", "info": "If you use one, set each spot's mobile position too." },
     { "type": "text", "id": "alt", "label": "Image description", "default": "The Purani Barni pickle family tree" },
-    { "type": "url", "id": "link", "label": "Link (optional)" }
+    { "type": "url", "id": "link", "label": "Link for the whole image (optional)", "info": "Only used when there are no product spots." }
+  ],
+  "blocks": [
+    {
+      "type": "spot",
+      "name": "Product spot",
+      "settings": [
+        { "type": "product", "id": "product", "label": "Product" },
+        { "type": "range", "id": "x", "label": "Left (%)", "min": 0, "max": 100, "step": 1, "default": 50, "unit": "%" },
+        { "type": "range", "id": "y", "label": "Top (%)", "min": 0, "max": 100, "step": 1, "default": 50, "unit": "%" },
+        { "type": "range", "id": "size", "label": "Clickable area width (%)", "info": "About the width of the jar in the picture.", "min": 3, "max": 25, "step": 0.5, "default": 8, "unit": "%" },
+        { "type": "select", "id": "side", "label": "Pop-up opens on", "default": "auto", "options": [ { "value": "auto", "label": "Automatic" }, { "value": "right", "label": "Right" }, { "value": "left", "label": "Left" } ] },
+        { "type": "header", "content": "Mobile image position" },
+        { "type": "number", "id": "mobile_x", "label": "Left on mobile (%)", "info": "Leave empty to use the desktop position." },
+        { "type": "number", "id": "mobile_y", "label": "Top on mobile (%)" }
+      ]
+    }
   ],
   "presets": [{ "name": "PB Image banner" }]
 }

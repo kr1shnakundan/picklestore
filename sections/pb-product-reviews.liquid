@@ -1,11 +1,13 @@
 {%- comment -%}
   Purani Barni – reviews on the product page.
-  Add your review app's block here in the theme editor. Without an app block the
-  section shows the rating from the reviews.rating metafields, or an empty state.
+  The heading is this section's own (editable). The reviews themselves come from
+  Judge.me: in the theme editor, add the "Judge.me Reviews" app block to this
+  section. Without an app block the section shows the rating saved on the product
+  (reviews.rating metafields), or an empty state.
 {%- endcomment -%}
 {%- liquid
   assign s = section.settings
-  assign pname = product.metafields.custom.short_name.value | default: product.title
+  assign pname = product.title
   assign heading = s.heading | replace: '[product]', pname
   assign rating = product.metafields.reviews.rating.value
   assign rating_count = product.metafields.reviews.rating_count.value | default: 0
@@ -42,13 +44,15 @@
   "class": "pb-section",
   "settings": [
     { "type": "text", "id": "eyebrow", "label": "Eyebrow", "default": "Reviews" },
-    { "type": "text", "id": "heading", "label": "Heading", "info": "[product] becomes the product's short name.", "default": "What customers say about [product]" },
+    { "type": "text", "id": "heading", "label": "Heading", "info": "[product] becomes the product's title.", "default": "What customers say about [product]" },
+    { "type": "paragraph", "content": "Add the Judge.me Reviews app block below to show the reviews. If the Judge.me widget shows its own title as well, look for its title option in the Judge.me app settings." },
     { "type": "richtext", "id": "empty_text", "label": "Text when there are no reviews", "default": "<p><b>No reviews yet.</b> Tried this pickle? Tell other customers what you thought. Photo reviews are welcome.</p>" },
     { "type": "text", "id": "button_label", "label": "Button label", "default": "Write a review" },
     { "type": "url", "id": "button_url", "label": "Button link" },
     { "type": "select", "id": "background", "label": "Background", "default": "page", "options": [ { "value": "page", "label": "Page" }, { "value": "cream", "label": "Cream" } ] }
   ],
   "blocks": [ { "type": "@app" } ],
+  "max_blocks": 2,
   "presets": [ { "name": "PB Product reviews" } ]
 }
 {% endschema %}
