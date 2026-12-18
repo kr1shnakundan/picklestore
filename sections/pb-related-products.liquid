@@ -1,0 +1,47 @@
+{%- comment -%}
+  Purani Barni – "More from the barni". Uses Shopify's product recommendations,
+  loaded after the page with the section rendering API. If Shopify has no
+  recommendations yet, the fallback collection is shown instead.
+{%- endcomment -%}
+{%- liquid
+  assign s = section.settings
+  assign recs_url = routes.product_recommendations_url | append: '?section_id=' | append: section.id | append: '&product_id=' | append: product.id | append: '&limit=' | append: s.limit | append: '&intent=related'
+  assign shown = 0
+-%}
+{%- capture cards -%}
+  {%- if recommendations.performed and recommendations.products_count > 0 -%}
+    {%- for rec in recommendations.products limit: s.limit -%}
+      {% render 'pb-product-card', product: rec, show_size: true, section: section %}
+    {%- endfor -%}
+  {%- elsif s.collection != blank -%}
+    {%- for rec in s.collection.products -%}
+      {%- if rec.id == product.id -%}{%- continue -%}{%- endif -%}
+      {%- if shown >= s.limit -%}{%- break -%}{%- endif -%}
+      {%- assign shown = shown | plus: 1 -%}
+      {% render 'pb-product-card', product: rec, show_size: true, section: section %}
+    {%- endfor -%}
+  {%- endif -%}
+{%- endcapture -%}
+<section class="pb pb-sec pb-bg-{{ s.background }}"{% if cards == blank %} hidden{% endif %}>
+  <div class="pb-wrap">
+    {% render 'pb-section-head', eyebrow: s.eyebrow, heading: s.heading %}
+    <div class="pb-grid" style="--cols:{{ s.columns }}" data-pb-recs data-url="{{ recs_url }}">{{ cards }}</div>
+  </div>
+</section>
+
+{% schema %}
+{
+  "name": "PB Related products",
+  "tag": "div",
+  "class": "pb-section",
+  "settings": [
+    { "type": "text", "id": "eyebrow", "label": "Eyebrow", "default": "You may also like" },
+    { "type": "text", "id": "heading", "label": "Heading", "default": "More from the barni" },
+    { "type": "collection", "id": "collection", "label": "Fallback collection", "info": "Shown until Shopify has recommendations for this product." },
+    { "type": "range", "id": "limit", "label": "Products to show", "min": 2, "max": 8, "step": 1, "default": 4 },
+    { "type": "range", "id": "columns", "label": "Columns on desktop", "min": 2, "max": 4, "step": 1, "default": 4 },
+    { "type": "select", "id": "background", "label": "Background", "default": "cream", "options": [ { "value": "page", "label": "Page" }, { "value": "cream", "label": "Cream" } ] }
+  ],
+  "presets": [ { "name": "PB Related products" } ]
+}
+{% endschema %}

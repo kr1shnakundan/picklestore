@@ -1,0 +1,138 @@
+{%- comment -%} Purani Barni – numbered craft steps, image and text alternating {%- endcomment -%}
+{%- assign s = section.settings -%}
+<section class="pb pb-sec pb-bg-{{ s.background }} pb-craft">
+  <div class="pb-wrap">
+    {% render 'pb-section-head', eyebrow: s.eyebrow, heading: s.heading, text: s.text %}
+    {%- for block in section.blocks -%}
+      {%- assign b = block.settings -%}
+      <div class="pb-step" {{ block.shopify_attributes }}>
+        <div>
+          {%- if b.number != blank -%}<div class="pb-step__no">{{ b.number }}</div>{%- endif -%}
+          <h3>{{ b.title }}</h3>
+          <p>{{ b.text }}</p>
+        </div>
+        <div class="pb-step__img">
+          {%- if b.image != blank -%}
+            {{ b.image | image_url: width: 1200 | image_tag: loading: 'lazy', sizes: '(min-width: 760px) 50vw, 100vw', widths: '600, 900, 1200', alt: b.image.alt | default: b.title }}
+          {%- else -%}
+            <div class="pb-ph" style="height:100%">Step photo</div>
+          {%- endif -%}
+        </div>
+      </div>
+    {%- endfor -%}
+  </div>
+</section>
+
+{% schema %}
+{
+  "name": "PB Craft steps",
+  "tag": "div",
+  "class": "pb-section",
+  "settings": [
+    {
+      "type": "text",
+      "id": "eyebrow",
+      "label": "Eyebrow",
+      "default": "The craft"
+    },
+    {
+      "type": "text",
+      "id": "heading",
+      "label": "Heading",
+      "default": "Three days of sun. A century of know-how."
+    },
+    {
+      "type": "textarea",
+      "id": "text",
+      "label": "Text",
+      "default": "Every Purani Barni jar is shaped by centuries-old hands and the seasons of Rajasthan."
+    },
+    {
+      "type": "select",
+      "id": "background",
+      "label": "Background",
+      "default": "page",
+      "options": [
+        {
+          "value": "page",
+          "label": "Page"
+        },
+        {
+          "value": "cream",
+          "label": "Cream"
+        },
+        {
+          "value": "sand",
+          "label": "Sand"
+        },
+        {
+          "value": "band",
+          "label": "Band"
+        }
+      ]
+    }
+  ],
+  "blocks": [
+    {
+      "type": "step",
+      "name": "Step",
+      "settings": [
+        {
+          "type": "image_picker",
+          "id": "image",
+          "label": "Image"
+        },
+        {
+          "type": "text",
+          "id": "number",
+          "label": "Number",
+          "default": "01"
+        },
+        {
+          "type": "text",
+          "id": "title",
+          "label": "Title",
+          "default": "Hand-Picked at Sunrise"
+        },
+        {
+          "type": "textarea",
+          "id": "text",
+          "label": "Text",
+          "default": "Raw mangoes, hot chillies and lemons are picked at dawn from Rajasthan's orchards and desert lands, never machine harvested."
+        }
+      ]
+    }
+  ],
+  "presets": [
+    {
+      "name": "PB Craft steps",
+      "blocks": [
+        {
+          "type": "step",
+          "settings": {
+            "number": "01",
+            "title": "Hand-Picked at Sunrise",
+            "text": "Raw mangoes, hot chillies and lemons are picked at dawn from Rajasthan's orchards and desert lands, never machine harvested."
+          }
+        },
+        {
+          "type": "step",
+          "settings": {
+            "number": "02",
+            "title": "Sun-Cured for Days",
+            "text": "The cut produce is salt-rubbed and laid out on cotton cloths under the Rajasthan sun for three to seven days, drawing out water and concentrating flavor."
+          }
+        },
+        {
+          "type": "step",
+          "settings": {
+            "number": "03",
+            "title": "Sealed by Hand",
+            "text": "Our village women hand-blend the masala, pour mustard oil, and seal each jar — exactly as their grandmothers taught them."
+          }
+        }
+      ]
+    }
+  ]
+}
+{% endschema %}

@@ -1,0 +1,156 @@
+{%- comment -%} Purani Barni – 2×2 tiles of story text and photos {%- endcomment -%}
+<section class="pb pb-sec pb-bg-{{ section.settings.background }}">
+  <div class="pb-wrap">
+    <div class="pb-mosaic">
+      {%- for block in section.blocks -%}
+        {%- assign b = block.settings -%}
+        {%- case block.type -%}
+          {%- when 'text' -%}
+            <div class="pb-tile pb-tile--text{% if b.style == 'maroon' %} alt{% endif %}" {{ block.shopify_attributes }}>
+              {%- if b.eyebrow != blank -%}<p class="pb-eyebrow pb-eyebrow--left">{{ b.eyebrow }}</p>{%- endif -%}
+              {%- if b.heading != blank -%}<h2 class="pb-h2">{{ b.heading }}</h2>{%- endif -%}
+              {%- if b.text != blank -%}<p>{{ b.text }}</p>{%- endif -%}
+              {%- if b.button_label != blank -%}<a class="pb-btn" href="{{ b.button_url | default: '/pages/about-us' }}">{{ b.button_label }}</a>{%- endif -%}
+            </div>
+          {%- when 'image' -%}
+            <div class="pb-tile pb-tile--img" {{ block.shopify_attributes }}>
+              {%- if b.image != blank -%}
+                {{ b.image | image_url: width: 1200 | image_tag: loading: 'lazy', sizes: '(min-width: 760px) 50vw, 100vw', widths: '600, 900, 1200', alt: b.image.alt }}
+              {%- else -%}
+                <div class="pb-ph">Photo</div>
+              {%- endif -%}
+            </div>
+        {%- endcase -%}
+      {%- endfor -%}
+    </div>
+  </div>
+</section>
+
+{% schema %}
+{
+  "name": "PB Story tiles",
+  "tag": "div",
+  "class": "pb-section",
+  "settings": [
+    {
+      "type": "select",
+      "id": "background",
+      "label": "Background",
+      "default": "cream",
+      "options": [
+        {
+          "value": "page",
+          "label": "Page"
+        },
+        {
+          "value": "cream",
+          "label": "Cream"
+        },
+        {
+          "value": "sand",
+          "label": "Sand"
+        },
+        {
+          "value": "band",
+          "label": "Band"
+        }
+      ]
+    }
+  ],
+  "max_blocks": 6,
+  "blocks": [
+    {
+      "type": "text",
+      "name": "Text tile",
+      "settings": [
+        {
+          "type": "select",
+          "id": "style",
+          "label": "Colour",
+          "default": "light",
+          "options": [
+            {
+              "value": "light",
+              "label": "Light"
+            },
+            {
+              "value": "maroon",
+              "label": "Maroon"
+            }
+          ]
+        },
+        {
+          "type": "text",
+          "id": "eyebrow",
+          "label": "Eyebrow",
+          "default": "Our story"
+        },
+        {
+          "type": "text",
+          "id": "heading",
+          "label": "Heading",
+          "default": "The jar that made the pickle better."
+        },
+        {
+          "type": "textarea",
+          "id": "text",
+          "label": "Text"
+        },
+        {
+          "type": "text",
+          "id": "button_label",
+          "label": "Button label"
+        },
+        {
+          "type": "url",
+          "id": "button_url",
+          "label": "Button link"
+        }
+      ]
+    },
+    {
+      "type": "image",
+      "name": "Image tile",
+      "settings": [
+        {
+          "type": "image_picker",
+          "id": "image",
+          "label": "Image"
+        }
+      ]
+    }
+  ],
+  "presets": [
+    {
+      "name": "PB Story tiles",
+      "blocks": [
+        {
+          "type": "text",
+          "settings": {
+            "eyebrow": "Our story",
+            "heading": "The jar that made the pickle better.",
+            "button_label": "Read our story",
+            "text": "In an Indian home, the Purani Barni — the old ceramic jar — was sacred to the kitchen, sealed with cloth, aging with the seasons. It didn't just store pickle, it improved it.",
+            "button_url": "/pages/about-us"
+          }
+        },
+        {
+          "type": "image"
+        },
+        {
+          "type": "image"
+        },
+        {
+          "type": "text",
+          "settings": {
+            "style": "maroon",
+            "eyebrow": "The makers",
+            "heading": "The hands behind every jar",
+            "text": "Our village women hand-blend the masala, pour mustard oil and seal each jar — exactly as their grandmothers taught them."
+          }
+        }
+      ]
+    }
+  ]
+}
+{% endschema %}

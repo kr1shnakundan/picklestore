@@ -1,0 +1,10 @@
+{%- comment -%}
+  Purani Barni redesign: loads the shared styles, extra font weights and the
+  shared script for every pb-* section. Rendered once from layout/theme.liquid.
+{%- endcomment -%}
+<link
+  href="https://fonts.googleapis.com/css2?family=Kalam&family=Lora:wght@500&family=Playfair+Display:wght@500&display=swap"
+  rel="stylesheet"
+>
+{{ 'pb-sections.css' | asset_url | stylesheet_tag }}
+<script src="{{ 'pb-sections.js' | asset_url }}" defer></script>

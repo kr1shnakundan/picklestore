@@ -1,0 +1,33 @@
+{%- comment -%} Purani Barni – full-width illustration banner (the pickle family tree) {%- endcomment -%}
+<section class="pb pb-tree">
+  {%- capture img -%}
+    {%- if section.settings.image != blank -%}
+      {%- if section.settings.mobile_image != blank -%}
+        <picture>
+          <source media="(max-width: 760px)" srcset="{{ section.settings.mobile_image | image_url: width: 1000 }}">
+          {{ section.settings.image | image_url: width: 2400 | image_tag: loading: 'lazy', sizes: '100vw', widths: '800, 1200, 1800, 2400', alt: section.settings.image.alt | default: section.settings.alt }}
+        </picture>
+      {%- else -%}
+        {{ section.settings.image | image_url: width: 2400 | image_tag: loading: 'lazy', sizes: '100vw', widths: '800, 1200, 1800, 2400', alt: section.settings.image.alt | default: section.settings.alt }}
+      {%- endif -%}
+    {%- else -%}
+      <div class="pb-ph" style="aspect-ratio:16/9">Banner image</div>
+    {%- endif -%}
+  {%- endcapture -%}
+  {%- if section.settings.link != blank -%}<a href="{{ section.settings.link }}">{{ img }}</a>{%- else -%}{{ img }}{%- endif -%}
+</section>
+
+{% schema %}
+{
+  "name": "PB Image banner",
+  "tag": "div",
+  "class": "pb-section",
+  "settings": [
+    { "type": "image_picker", "id": "image", "label": "Image" },
+    { "type": "image_picker", "id": "mobile_image", "label": "Mobile image (optional)" },
+    { "type": "text", "id": "alt", "label": "Image description", "default": "The Purani Barni pickle family tree" },
+    { "type": "url", "id": "link", "label": "Link (optional)" }
+  ],
+  "presets": [{ "name": "PB Image banner" }]
+}
+{% endschema %}

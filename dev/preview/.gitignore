@@ -1,0 +1,5 @@
+# Local preview output and client images / fonts copied in for the preview
+out/
+images/
+fonts/
+node_modules/
