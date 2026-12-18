@@ -1,0 +1,64 @@
+{%- comment -%} Purani Barni – one quote at a time with arrows and dots {%- endcomment -%}
+{%- assign s = section.settings -%}
+<section class="pb pb-sec pb-bg-{{ s.background }} pb-rev">
+  <div class="pb-wrap">
+    {% render 'pb-section-head', eyebrow: s.eyebrow, heading: s.heading, text: s.text, style: 'margin-bottom:30px' %}
+    {%- if section.blocks.size > 0 -%}
+      <div class="pb-slider" data-pb-slider>
+        {%- for block in section.blocks -%}
+          {%- assign b = block.settings -%}
+          <figure class="pb-slide{% if forloop.first %} is-on{% endif %}{% if b.photo != blank %} pb-slide--photo{% endif %}" style="margin:0" {{ block.shopify_attributes }}>
+            <div class="pb-slide__grid">
+              {%- if b.photo != blank -%}
+                <div class="pb-slide__photo">{{ b.photo | image_url: width: 600 | image_tag: loading: 'lazy', alt: b.name }}</div>
+              {%- endif -%}
+              <div>
+                <div class="pb-stars" aria-label="{{ b.stars }} out of 5">{% for i in (1..5) %}{% if i <= b.stars %}★{% else %}☆{% endif %}{% endfor %}</div>
+                <blockquote class="pb-quote" style="margin-block:10px 20px">“{{ b.quote | strip_html }}”</blockquote>
+                <figcaption class="pb-who">{{ b.name }}{% if b.verified %}<span class="pb-verified">Verified buyer</span>{% endif %}
+                  {%- if b.meta != blank -%}<span class="pb-meta">{{ b.meta }}</span>{%- endif -%}
+                </figcaption>
+              </div>
+            </div>
+          </figure>
+        {%- endfor -%}
+        <div class="pb-ctrl">
+          <button type="button" data-prev aria-label="Previous review">←</button>
+          <div class="pb-dots">{%- for block in section.blocks -%}<i{% if forloop.first %} class="is-on"{% endif %}></i>{%- endfor -%}</div>
+          <button type="button" data-next aria-label="Next review">→</button>
+        </div>
+      </div>
+    {%- endif -%}
+  </div>
+</section>
+
+{% schema %}
+{
+  "name": "PB Testimonials",
+  "tag": "div",
+  "class": "pb-section",
+  "settings": [
+    { "type": "text", "id": "eyebrow", "label": "Eyebrow", "default": "Loved at home" },
+    { "type": "text", "id": "heading", "label": "Heading", "default": "What our customers are saying." },
+    { "type": "textarea", "id": "text", "label": "Text" },
+    { "type": "select", "id": "background", "label": "Background", "default": "page", "options": [ { "value": "page", "label": "Page" }, { "value": "cream", "label": "Cream" }, { "value": "sand", "label": "Sand" }, { "value": "band", "label": "Band" } ] }
+  ],
+  "blocks": [
+    {
+      "type": "review",
+      "name": "Review",
+      "settings": [
+        { "type": "range", "id": "stars", "label": "Stars", "min": 1, "max": 5, "step": 1, "default": 5 },
+        { "type": "textarea", "id": "quote", "label": "Review", "default": "Your customer’s own words go here — add real reviews from verified buyers." },
+        { "type": "text", "id": "name", "label": "Name", "default": "Customer name" },
+        { "type": "text", "id": "meta", "label": "Details", "default": "City · Bought: Mango Pickle" },
+        { "type": "checkbox", "id": "verified", "label": "Show verified buyer tag", "default": true },
+        { "type": "image_picker", "id": "photo", "label": "Photo (optional)" }
+      ]
+    }
+  ],
+  "presets": [
+    { "name": "PB Testimonials", "blocks": [ { "type": "review" }, { "type": "review" }, { "type": "review" } ] }
+  ]
+}
+{% endschema %}

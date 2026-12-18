@@ -1,0 +1,16 @@
+# Files Shopify CLI must not push to the store (shopify theme push / dev).
+# Notes, docs and dev tooling live in the repo only.
+
+AGENTS.md
+CHANGELOG_INTERNAL.md
+THEME-AUDIT.md
+README.md
+*.md
+dev/**
+node_modules/**
+package.json
+package-lock.json
+.github/**
+.vscode/**
+.idea/**
+.DS_Store

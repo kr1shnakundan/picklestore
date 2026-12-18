@@ -1,0 +1,73 @@
+# AGENTS.md – Purani Barni Shopify theme
+
+Notes for anyone (person or AI agent) changing this theme. Keep it short and current.
+
+## Workflow (important)
+
+1. Work on a branch, never on `main`. Open a pull request.
+2. Preview locally (see "Local preview" below) before pushing to GitHub.
+3. **Never push to Shopify and never edit the live theme from an agent.** Prashant pulls the branch,
+   checks it with `shopify theme dev`, and pushes to Shopify himself.
+4. Add a line to `CHANGELOG_INTERNAL.md` for every batch of changes.
+5. Files listed in `.shopifyignore` (docs, `dev/`) never go to Shopify.
+
+## Theme layout
+
+- Online Store 2.0 theme: JSON templates in `templates/`, sections in `sections/`, snippets in `snippets/`.
+- `layout/theme.liquid` loads `assets/theme.css`, `assets/theme.js`, the header/footer sections and the
+  cart drawer. `theme.js` catches any form posting to `/cart/add`, adds with AJAX, opens the cart drawer
+  and fires `pb:cart:updated` (detail = cart JSON).
+- Older sections (`hero`, `craft-steps`, `story-quote`, the `_blocks` AI sections, …) are still in the repo.
+  They are kept in the templates but disabled, so nothing is lost. Remove them once the new design is live.
+
+## The redesign: `pb-*` files
+
+Everything for the new homepage and product page is prefixed `pb-`:
+
+| File | What it is |
+| --- | --- |
+| `snippets/pb-head.liquid` | Fonts, `pb-sections.css` and `pb-sections.js`. Rendered once from `layout/theme.liquid`. |
+| `assets/pb-sections.css` | All styles. Scoped under the `.pb` class so old sections are untouched. |
+| `assets/pb-sections.js` | Sliders, gallery, reels, founders video, product form (variants, price, free-shipping meter, sticky bar, Buy it now), recommendations. Re-inits on `shopify:section:load`. |
+| `assets/pb-amp.woff2` | Lora ampersand ("PB Amp" font, `&` only). |
+| `snippets/pb-product-card.liquid` | Product card used by grids, the combo slider and related products. |
+| `snippets/pb-icon.liquid` | Line icons from the mockups (`{% render 'pb-icon', name: 'truck' %}`). |
+| `snippets/pb-section-head.liquid` | Centred eyebrow + heading + text. |
+| `sections/pb-*.liquid` | One section per mockup block. Every text and image is a setting or block. |
+
+Homepage order (`templates/index.json`): hero → trust strip → image banner (family tree) → product grid →
+combo slider → testimonials → ticker → name meaning → craft steps → founders → story tiles → reels → newsletter.
+
+Product page order (`templates/product.json`): `pb-main-product` → trust strip → ways to enjoy → combo upsell →
+reviews → related products → newsletter.
+
+Rules for `pb-*` sections:
+- Product page sections read everything from the product (title, variants, media, price, metafields). No
+  product-specific text is hardcoded. `[product]` in a heading is replaced with the product's short name.
+- Use plain `{% form 'product' %}` forms; `theme.js` handles the AJAX add.
+- Prices use `money_without_trailing_zeros`.
+- Keep new CSS inside `.pb …` selectors and new JS inside `pb-sections.js`.
+
+## Product metafields used (all optional, namespace `custom`)
+
+| Key | Type | Used for |
+| --- | --- | --- |
+| `short_name` | Single line text | "Ker Sangri" in headings like "Ways to enjoy Ker Sangri". Falls back to the title. |
+| `eyebrow` | Single line text | Small line above the product title. Falls back to the section setting. |
+| `intro` | Multi-line text | Short paragraph under the rating. Falls back to the start of the description. |
+| `flavour_notes` | List of single line text | Chips like Tangy / Spicy. Or use tags `Flavour: Tangy`. |
+| `ingredients` | Multi-line or rich text | "Ingredients & allergens" accordion (hidden if empty). |
+| `storage` | Multi-line or rich text | "Storage & shelf life" accordion (falls back to the default text). |
+| `combo_product` | Product reference | Combo shown in "Better together". Falls back to the section setting. |
+| `short_description` | Single line text | One-line flavour text on product cards. |
+| `combo_contents` | Single line text | "Mango Pickle + Lemon Pickle" line on combo cards. |
+| `card_size` | Single line text | Overrides the size label on cards. |
+
+Ratings come from `reviews.rating` / `reviews.rating_count` (filled by most review apps).
+Gallery captions: write an image's alt text as `Caption :: description`.
+
+## Local preview
+
+`dev/preview/` renders the `pb-*` sections with liquidjs and mock data, then takes screenshots.
+It is an approximation of Shopify for layout checks; the real check is `shopify theme dev`.
+See `dev/preview/README.md`.

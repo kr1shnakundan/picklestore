@@ -9,6 +9,356 @@
  */
 {
   "sections": {
+    "pb_hero": {
+      "type": "pb-hero",
+      "settings": {
+        "image_position": "70% 30%",
+        "eyebrow": "Traditional handmade pickles",
+        "heading": "A Taste of Homemade Tradition, in Every Jar.",
+        "text": "Small-batch pickles inspired by traditional family recipes and made with carefully selected ingredients.",
+        "button_label": "Shop Bestsellers",
+        "image": "shopify://shop_images/hero-sethani_1.png"
+      }
+    },
+    "pb_trust": {
+      "type": "pb-trust-strip",
+      "blocks": {
+        "item_u8jzPd": {
+          "type": "item",
+          "settings": {
+            "icon": "truck",
+            "title": "Free Shipping"
+          }
+        },
+        "item_e0IgxL": {
+          "type": "item",
+          "settings": {
+            "icon": "handcrafted",
+            "title": "Handcrafted"
+          }
+        },
+        "item_d6Gncf": {
+          "type": "item",
+          "settings": {
+            "icon": "premium",
+            "title": "Premium Quality"
+          }
+        },
+        "item_BAepfJ": {
+          "type": "item",
+          "settings": {
+            "icon": "lock",
+            "title": "Secure Payment"
+          }
+        }
+      },
+      "block_order": [
+        "item_u8jzPd",
+        "item_e0IgxL",
+        "item_d6Gncf",
+        "item_BAepfJ"
+      ],
+      "settings": {}
+    },
+    "pb_tree": {
+      "type": "pb-image-banner",
+      "settings": {
+        "alt": "The Purani Barni pickle family tree",
+        "image": "shopify://shop_images/Purani_Barni_Pickle_Family_Tree_2.png"
+      }
+    },
+    "pb_bestsellers": {
+      "type": "pb-featured-products",
+      "settings": {
+        "eyebrow": "Shop pickles",
+        "heading": "Start with our favourites.",
+        "text": "Each jar is made in small batches, so you can taste the difference.",
+        "limit": 4,
+        "columns": 4,
+        "show_size": true,
+        "ship_note": "Free shipping on orders above ₹449",
+        "button_label": "View all pickles",
+        "background": "page",
+        "anchor": "bestsellers"
+      }
+    },
+    "pb_combos": {
+      "type": "pb-combo-slider",
+      "settings": {
+        "eyebrow": "Combos & trial packs",
+        "heading": "Discover your favourite flavours.",
+        "text": "New here? Try a curated combo and taste more than one jar.",
+        "limit": 6,
+        "button_label": "Explore combos",
+        "background": "cream"
+      }
+    },
+    "pb_testimonials": {
+      "type": "pb-testimonials",
+      "blocks": {
+        "review_Bd0Kh8": {
+          "type": "review",
+          "settings": {
+            "stars": 5,
+            "quote": "Your customer’s own words go here — add real reviews from verified buyers.",
+            "name": "Customer name",
+            "meta": "City · Bought: Mango Pickle",
+            "verified": true
+          }
+        },
+        "review_oOOL8d": {
+          "type": "review",
+          "settings": {
+            "stars": 5,
+            "quote": "Your customer’s own words go here — add real reviews from verified buyers.",
+            "name": "Customer name",
+            "meta": "City · Bought: Mango Pickle",
+            "verified": true
+          }
+        },
+        "review_KLzdoc": {
+          "type": "review",
+          "settings": {
+            "stars": 5,
+            "quote": "Your customer’s own words go here — add real reviews from verified buyers.",
+            "name": "Customer name",
+            "meta": "City · Bought: Mango Pickle",
+            "verified": true
+          }
+        }
+      },
+      "block_order": [
+        "review_Bd0Kh8",
+        "review_oOOL8d",
+        "review_KLzdoc"
+      ],
+      "settings": {
+        "eyebrow": "Loved at home",
+        "heading": "What our customers are saying.",
+        "background": "page"
+      }
+    },
+    "pb_ticker": {
+      "type": "pb-ticker",
+      "blocks": {
+        "item_J2isAj": {
+          "type": "item",
+          "settings": {
+            "text": "Handmade in Rajasthan"
+          }
+        },
+        "item_IhKtJ0": {
+          "type": "item",
+          "settings": {
+            "text": "Sun-cured for days"
+          }
+        },
+        "item_RlgLKO": {
+          "type": "item",
+          "settings": {
+            "text": "Small-batch jars"
+          }
+        },
+        "item_mxgJTe": {
+          "type": "item",
+          "settings": {
+            "text": "Ghar jaisa nahi, ghar se hi"
+          }
+        }
+      },
+      "block_order": [
+        "item_J2isAj",
+        "item_IhKtJ0",
+        "item_RlgLKO",
+        "item_mxgJTe"
+      ],
+      "settings": {
+        "speed": 35
+      }
+    },
+    "pb_name": {
+      "type": "pb-name-meaning",
+      "blocks": {
+        "note_KdNnFR": {
+          "type": "note",
+          "settings": {
+            "text": "Sealed with cloth, just like the old barni.",
+            "x": 60,
+            "y": 27
+          }
+        },
+        "note_IBXuDL": {
+          "type": "note",
+          "settings": {
+            "text": "Dadi sa's recipe, with pure mustard oil & carefully chosen spices.",
+            "x": 83,
+            "y": 53
+          }
+        }
+      },
+      "block_order": [
+        "note_KdNnFR",
+        "note_IBXuDL"
+      ],
+      "settings": {
+        "search_text": "purani barni",
+        "title": "Purani Barni",
+        "pronunciation": "pu·raa·nee bar·nee  ·  noun",
+        "body": "<p><strong>The old ceramic jar.</strong> In every Indian kitchen there was one, sealed with cloth and left to age with the seasons.</p><p>It did not just store the pickle. It made it better.</p><p>Purani Barni is our promise to keep that taste alive. <strong>Ghar jaisa nahi, ghar se hi.</strong></p>"
+      }
+    },
+    "pb_craft": {
+      "type": "pb-craft-steps",
+      "blocks": {
+        "step_7DxtpY": {
+          "type": "step",
+          "settings": {
+            "number": "01",
+            "title": "Hand-Picked at Sunrise",
+            "text": "Raw mangoes, hot chillies and lemons are picked at dawn from Rajasthan's orchards and desert lands, never machine harvested.",
+            "image": "shopify://shop_images/download_1.jpg"
+          }
+        },
+        "step_lSXpfK": {
+          "type": "step",
+          "settings": {
+            "number": "02",
+            "title": "Sun-Cured for Days",
+            "text": "The cut produce is salt-rubbed and laid out on cotton cloths under the Rajasthan sun for three to seven days, drawing out water and concentrating flavor.",
+            "image": "shopify://shop_images/download_5.jpg"
+          }
+        },
+        "step_tHF4vU": {
+          "type": "step",
+          "settings": {
+            "number": "03",
+            "title": "Sealed by Hand",
+            "text": "Our village women hand-blend the masala, pour mustard oil, and seal each jar — exactly as their grandmothers taught them.",
+            "image": "shopify://shop_images/ChatGPT_Image_Jul_31_2026_05_59_58_PM.png"
+          }
+        }
+      },
+      "block_order": [
+        "step_7DxtpY",
+        "step_lSXpfK",
+        "step_tHF4vU"
+      ],
+      "settings": {
+        "eyebrow": "The craft",
+        "heading": "Three days of sun. A century of know-how.",
+        "text": "Every Purani Barni jar is shaped by centuries-old hands and the seasons of Rajasthan.",
+        "background": "page"
+      }
+    },
+    "pb_founders": {
+      "type": "pb-founders",
+      "settings": {
+        "embed_url": "https://drive.google.com/file/d/1St7YirlaIAlRZVb8TeZUZqcFg4h-rWiF/preview",
+        "play_title": "Meet Sheetal & Disha",
+        "play_small": "Watch our story",
+        "eyebrow": "Meet the founders",
+        "quote": "Instead of building something new, we chose to preserve something timeless, and intentionally old.",
+        "who": "Founders, Purani Barni",
+        "signature": "Sheetal & Disha",
+        "text": "In a world that is always rushing, food is the one thing that brings us back to ourselves. We want every meal to taste a little more like home.",
+        "button_label": "Read our story",
+        "background": "cream"
+      }
+    },
+    "pb_story": {
+      "type": "pb-story-mosaic",
+      "blocks": {
+        "text_CsMehG": {
+          "type": "text",
+          "settings": {
+            "style": "light",
+            "eyebrow": "Our story",
+            "heading": "The jar that made the pickle better.",
+            "button_label": "Read our story",
+            "text": "In an Indian home, the Purani Barni — the old ceramic jar — was sacred to the kitchen, sealed with cloth, aging with the seasons. It didn't just store pickle, it improved it.",
+            "button_url": "/pages/about-us"
+          }
+        },
+        "image_AkWvj7": {
+          "type": "image",
+          "settings": {
+            "image": "shopify://shop_images/download_5.jpg"
+          }
+        },
+        "image_FAc9Qe": {
+          "type": "image",
+          "settings": {
+            "image": "shopify://shop_images/ChatGPT_Image_Jul_31_2026_05_59_58_PM.png"
+          }
+        },
+        "text_WJKY40": {
+          "type": "text",
+          "settings": {
+            "style": "maroon",
+            "eyebrow": "The makers",
+            "heading": "The hands behind every jar",
+            "text": "Our village women hand-blend the masala, pour mustard oil and seal each jar — exactly as their grandmothers taught them."
+          }
+        }
+      },
+      "block_order": [
+        "text_CsMehG",
+        "image_AkWvj7",
+        "image_FAc9Qe",
+        "text_WJKY40"
+      ],
+      "settings": {
+        "background": "cream"
+      }
+    },
+    "pb_reels": {
+      "type": "pb-reels",
+      "blocks": {
+        "reel_uvSwMF": {
+          "type": "reel",
+          "settings": {}
+        },
+        "reel_LZDe1f": {
+          "type": "reel",
+          "settings": {}
+        },
+        "reel_8rESQe": {
+          "type": "reel",
+          "settings": {}
+        },
+        "reel_dUStPK": {
+          "type": "reel",
+          "settings": {}
+        },
+        "reel_R0CsTy": {
+          "type": "reel",
+          "settings": {}
+        }
+      },
+      "block_order": [
+        "reel_uvSwMF",
+        "reel_LZDe1f",
+        "reel_8rESQe",
+        "reel_dUStPK",
+        "reel_R0CsTy"
+      ],
+      "settings": {
+        "eyebrow": "On every plate",
+        "heading": "Straight from our kitchen",
+        "text": "Tap a reel to play or pause it.",
+        "background": "page"
+      }
+    },
+    "pb_newsletter": {
+      "type": "pb-newsletter",
+      "settings": {
+        "heading": "Get first access to new batches",
+        "text": "Restock alerts and new flavours, straight to your inbox.",
+        "placeholder": "Enter your email",
+        "button_label": "Subscribe",
+        "success": "Thank you. You are on the list."
+      }
+    },
     "178841813543082b36": {
       "type": "_blocks",
       "blocks": {
@@ -44,7 +394,8 @@
         "content_position": "left",
         "overlay_color": "#f5ecdd",
         "overlay_opacity": 95
-      }
+      },
+      "disabled": true
     },
     "1789454446270978fe": {
       "type": "_blocks",
@@ -81,7 +432,8 @@
       "block_order": [
         "ai_gen_block_544f955_E6gfxR"
       ],
-      "settings": {}
+      "settings": {},
+      "disabled": true
     },
     "1784113515d21195ce": {
       "type": "_blocks",
@@ -300,7 +652,8 @@
       "block_order": [
         "ai_gen_block_da0c252_dhbizG"
       ],
-      "settings": {}
+      "settings": {},
+      "disabled": true
     },
     "video_gallery": {
       "type": "video-gallery",
@@ -361,7 +714,8 @@
       "block_order": [
         "reelup_shoppable_videos_reels_reelup_playlist_BErtB4"
       ],
-      "settings": {}
+      "settings": {},
+      "disabled": true
     },
     "collection_intro": {
       "type": "collection-intro",
@@ -416,7 +770,8 @@
         "heading": "<p>Three days of sun. <em>A century of know-how.</em></p>",
         "subheading": "Every Purani Barni jar is shaped by centuries-old hands and the seasons of Rajasthan.",
         "bg_color": ""
-      }
+      },
+      "disabled": true
     },
     "promo_banner": {
       "type": "promo-banner",
@@ -470,7 +825,8 @@
         "quote": "Ghar jaisa nahi, Ghar se hi.",
         "quote_cite": "",
         "bg_color": ""
-      }
+      },
+      "disabled": true
     },
     "story_stats": {
       "type": "story-stats",
@@ -479,7 +835,8 @@
         "text": "<p>No preservatives, no shortcuts. We make our pickles exactly like your grandmother did — sun-cured spices, aged with the same patience and love that's been passed down for generations.</p>",
         "quote": "Salt, sun, spice and patience.",
         "bg_color": ""
-      }
+      },
+      "disabled": true
     },
     "1784097318d6edff6a": {
       "type": "apps",
@@ -494,7 +851,8 @@
       "block_order": [
         "reelup_shoppable_videos_reels_reelup_stories_wUHDm9"
       ],
-      "settings": {}
+      "settings": {},
+      "disabled": true
     },
     "17841988468b2c35d5": {
       "type": "_blocks",
@@ -612,7 +970,8 @@
     },
     "17845469616d6597bf": {
       "type": "_blocks",
-      "settings": {}
+      "settings": {},
+      "disabled": true
     },
     "blocks_XziyEh": {
       "type": "_blocks",
@@ -702,15 +1061,18 @@
     },
     "17851395526a55ea98": {
       "type": "_blocks",
-      "settings": {}
+      "settings": {},
+      "disabled": true
     },
     "17853975934ba60e47": {
       "type": "_blocks",
-      "settings": {}
+      "settings": {},
+      "disabled": true
     },
     "178539877882844049": {
       "type": "_blocks",
-      "settings": {}
+      "settings": {},
+      "disabled": true
     },
     "17861881043665c95e": {
       "type": "_blocks",
@@ -740,6 +1102,19 @@
     }
   },
   "order": [
+    "pb_hero",
+    "pb_trust",
+    "pb_tree",
+    "pb_bestsellers",
+    "pb_combos",
+    "pb_testimonials",
+    "pb_ticker",
+    "pb_name",
+    "pb_craft",
+    "pb_founders",
+    "pb_story",
+    "pb_reels",
+    "pb_newsletter",
     "178841813543082b36",
     "hero",
     "1789454446270978fe",

@@ -1,0 +1,38 @@
+{%- comment -%} Purani Barni – scrolling maroon band of brand promises {%- endcomment -%}
+{%- if section.blocks.size > 0 -%}
+<section class="pb pb-ticker" aria-label="Brand promises">
+  <div class="pb-ticker__track" style="--spd:{{ section.settings.speed }}s">
+    {%- comment -%} The list is repeated so the loop has no gap; copies 3 and 4 are hidden from screen readers. {%- endcomment -%}
+    {%- for i in (1..4) -%}
+      {%- for block in section.blocks -%}
+        <span class="pb-ticker__it"{% if i > 2 %} aria-hidden="true"{% endif %}{% if i == 1 %} {{ block.shopify_attributes }}{% endif %}>{{ block.settings.text }}</span>
+      {%- endfor -%}
+    {%- endfor -%}
+  </div>
+</section>
+{%- endif -%}
+
+{% schema %}
+{
+  "name": "PB Ticker",
+  "tag": "div",
+  "class": "pb-section",
+  "settings": [
+    { "type": "range", "id": "speed", "label": "Loop time (seconds)", "min": 10, "max": 80, "step": 5, "default": 35 }
+  ],
+  "blocks": [
+    { "type": "item", "name": "Phrase", "settings": [ { "type": "text", "id": "text", "label": "Text", "default": "Handmade in Rajasthan" } ] }
+  ],
+  "presets": [
+    {
+      "name": "PB Ticker",
+      "blocks": [
+        { "type": "item", "settings": { "text": "Handmade in Rajasthan" } },
+        { "type": "item", "settings": { "text": "Sun-cured for days" } },
+        { "type": "item", "settings": { "text": "Small-batch jars" } },
+        { "type": "item", "settings": { "text": "Ghar jaisa nahi, ghar se hi" } }
+      ]
+    }
+  ]
+}
+{% endschema %}

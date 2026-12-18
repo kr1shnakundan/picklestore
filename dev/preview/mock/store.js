@@ -1,0 +1,106 @@
+/*
+ * Mock store data for the local preview. Prices are in paise, as in Shopify.
+ * Image files are looked up in dev/preview/images/ (not committed); a missing
+ * file shows as a labelled grey box.
+ */
+let nextId = 9000;
+const img = (src, alt = '', w = 1200, h = 1500) => ({ src, alt, width: w, height: h, aspect_ratio: w / h, id: ++nextId });
+
+function product(p) {
+  const id = ++nextId;
+  const variants = (p.variants || [{ title: 'Default Title', price: p.price, compare_at_price: p.compare_at_price || null }]).map((v) => ({
+    id: ++nextId, available: v.available !== false, featured_media: null, unit_price_measurement: null, ...v,
+  }));
+  const images = (p.images || []).map((s, i) => img(s, (p.alts || [])[i] || p.title));
+  const media = images.map((im) => ({ id: im.id, media_type: 'image', alt: im.alt, preview_image: im }));
+  const available = variants.some((v) => v.available);
+  return {
+    id, title: p.title, handle: p.handle, url: '/products/' + p.handle,
+    description: p.description || '', tags: p.tags || [], available,
+    options: p.options || ['Size'],
+    variants, has_only_default_variant: variants.length === 1 && variants[0].title === 'Default Title',
+    selected_or_first_available_variant: variants.find((v) => v.available) || variants[0],
+    images, media, featured_image: images[0] || null,
+    featured_media: media[0] || null,
+    collections: [{ title: 'All Pickles', url: '/collections/all' }],
+    metafields: { custom: p.custom || {}, reviews: p.reviews || {} },
+  };
+}
+const mf = (value, type = 'single_line_text_field') => ({ value, type });
+
+const mango = product({ title: 'Mango Pickle', handle: 'mango-pickle', images: ['h03.jpg'], variants: [{ title: '200 g', price: 19000 }],
+  custom: { short_description: mf('Tangy, spicy and sun-cured raw mango.') } });
+const greenChilli = product({ title: 'Green Chilli Pickle', handle: 'green-chilli-pickle', images: ['h04.jpg'], variants: [{ title: '200 g', price: 19000 }],
+  custom: { short_description: mf('Fresh green chillies with a sharp mustard kick.') } });
+const lemon = product({ title: 'Lemon Pickle', handle: 'lemon-pickle', images: ['h05.jpg'], variants: [{ title: '200 g', price: 19000, available: false }],
+  custom: { short_description: mf('Sweet, sour and slow-aged in the sun.') } });
+const redChilli = product({ title: 'Red Chilli Pickle', handle: 'red-chilli-pickle', images: ['h06.jpg'], variants: [{ title: '200 g', price: 22500 }],
+  custom: { short_description: mf('Bold red masala heat with a mustard-oil finish.') } });
+
+const classic = product({ title: 'Classic Combo', handle: 'classic-combo', images: ['h07.jpg'], price: 39900, compare_at_price: 45000,
+  custom: { short_description: mf('The easiest way to try Purani Barni.'), combo_contents: mf('Mango Pickle + Lemon Pickle') } });
+const spicy = product({ title: 'The Spicy Combo', handle: 'the-spicy-combo', images: ['h08.jpg'], price: 42900, compare_at_price: 48000,
+  custom: { short_description: mf('For those who like it hot.'), combo_contents: mf('Green Chilli + Red Chilli Pickle') } });
+const bestseller = product({ title: 'The Bestseller Combo', handle: 'the-bestseller-combo', images: ['p09.jpg'], price: 59900, compare_at_price: 67500,
+  custom: { combo_contents: mf('Three of our most-loved jars in one box: Lahsun Chutney, Lal Mirch and Ker Sangri.') } });
+const four = product({ title: 'Pack of Four', handle: 'pack-of-four', images: ['h10.jpg'], price: 69900, compare_at_price: 80000,
+  custom: { combo_contents: mf('Any four 200 g jars') } });
+
+const lasun = product({ title: 'Lasun Chatni', handle: 'lasun-chatni', images: ['p12.jpg'], variants: [{ title: '200 g', price: 22500 }],
+  custom: { short_description: mf('Garlicky, fiery and full of flavour.') } });
+const mixed = product({ title: 'Mixed Pickle', handle: 'mixed-pickle', images: ['p13.jpg'], variants: [{ title: '200 g', price: 19000 }],
+  custom: { short_description: mf('A little of everything, in one jar.') } });
+const mango2 = { ...mango, featured_image: { ...mango.featured_image, src: 'p10.jpg' } };
+const red2 = { ...redChilli, featured_image: { ...redChilli.featured_image, src: 'p11.jpg' } };
+
+/* The product the mockup was drawn for: every optional metafield filled in. */
+const kerSangri = product({
+  title: 'Ker Sangri Pickle', handle: 'ker-sangri-pickle',
+  images: ['p05.jpg', 'p06.jpg', 'p07.jpg', 'p08.jpg'],
+  alts: ['Ker Sangri Pickle jar with a bowl of pickle', 'Texture :: Close-up of ker sangri pickle texture', 'Serving idea :: Ker Sangri pickle served with a lunchbox meal', 'Ingredients :: Purani Barni jars with fresh ingredients'],
+  variants: [
+    { title: '200 g', price: 22500, compare_at_price: 29900 },
+    { title: '500 g', price: 49900, compare_at_price: 64900 },
+  ],
+  description: '<p>A traditional Rajasthani kair sangri achaar. Ker (wild desert berries) and sangri (dried beans of the khejri tree) are soaked, softened and blended with whole spices and oil, then left to mature in small batches.</p><p>The result is tangy and earthy, with a gentle chilli warmth that builds slowly.</p>',
+  tags: ['Flavour: Tangy', 'Flavour: Spicy', 'Flavour: Earthy'],
+  custom: {
+    short_name: mf('Ker Sangri'),
+    eyebrow: mf('Traditional Rajasthani recipe'),
+    intro: mf('Tender ker berries and sangri beans, blended with whole spices and slow-matured in small batches. A desert classic with a tangy, earthy bite.', 'multi_line_text_field'),
+    ingredients: mf('Ker, sangri, mustard oil, salt, red chilli, fennel, turmeric, nigella seeds.\nAllergens: mustard.', 'multi_line_text_field'),
+    combo_product: mf(bestseller, 'product_reference'),
+  },
+});
+
+/* A plain product with no metafields, one size and no sale price: shows the fallbacks. */
+const plainMango = product({
+  title: 'Mango Pickle', handle: 'mango-pickle-plain', images: ['h03.jpg', 'p10.jpg'],
+  description: '<p>Raw mango pieces, sun-cured and mixed with our family masala in mustard oil.</p>',
+  price: 19000,
+});
+
+const all = [mango, greenChilli, lemon, redChilli, classic, spicy, bestseller, four, lasun, mixed, kerSangri];
+const productsByHandle = Object.fromEntries([...all, plainMango].map((p) => [p.handle, p]));
+const coll = (handle, title, products) => ({ handle, title, url: '/collections/' + handle, products, products_count: products.length });
+const collections = {
+  all: coll('all', 'All Pickles', [mango, greenChilli, lemon, redChilli, lasun, mixed, kerSangri]),
+  combos: coll('combos', 'Combos', [classic, spicy, bestseller, four]),
+};
+
+module.exports = {
+  productsByHandle, collections,
+  fill: {
+    'pb-combo-slider': { collection: 'combos' },
+    'pb-featured-products': { collection: 'all' },
+    'pb-name-meaning': { image: 'shopify://shop_images/h11.jpg' },
+  },
+  related: (p) => [mango2, red2, lasun, mixed].filter((x) => x.handle !== p.handle),
+  globals: {
+    shop: { name: 'Purani Barni', money_format: '₹{{amount_no_decimals}}' },
+    cart: { total_price: 0, item_count: 0 },
+    routes: { root_url: '/', cart_url: '/cart', all_products_collection_url: '/collections/all', product_recommendations_url: '/recommendations/products' },
+    request: { design_mode: false, locale: { iso_code: 'en' } },
+    collections, settings: {},
+  },
+};

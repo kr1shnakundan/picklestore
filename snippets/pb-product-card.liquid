@@ -1,0 +1,70 @@
+{%- comment -%}
+  Purani Barni product card (homepage grids, combo slider, "More from the barni").
+  Params:
+    product   – product object (required)
+    combo     – true for the larger combo card with a "contents" line
+    show_size – show the first variant name (e.g. "200 g") above the title
+    loading   – 'lazy' (default) or 'eager'
+  Optional product metafields:
+    custom.short_description (single line) – one-line flavour text under the title
+    custom.combo_contents    (single line) – e.g. "Mango Pickle + Sweet Lime Pickle"
+    custom.card_size         (single line) – overrides the size label
+{%- endcomment -%}
+{%- liquid
+  assign loading = loading | default: 'lazy'
+  assign variant = product.selected_or_first_available_variant
+  assign size_label = product.metafields.custom.card_size.value
+  if size_label == blank and variant.title != 'Default Title'
+    assign size_label = product.variants.first.title
+  endif
+  assign flavour = product.metafields.custom.short_description.value
+  assign contents = product.metafields.custom.combo_contents.value
+  assign uid = section.id | append: '-' | append: product.id
+  assign add_form_id = 'PbAdd-' | append: uid
+  assign notify_form_id = 'PbNotify-' | append: uid
+-%}
+<article class="pb-card{% if combo %} pb-card--combo{% endif %}">
+  <a class="pb-card__media" href="{{ product.url }}" aria-label="{{ product.title | escape }}">
+    {%- if product.featured_image -%}
+      {{ product.featured_image | image_url: width: 900 | image_tag: loading: loading, sizes: '(min-width: 980px) 25vw, 50vw', widths: '360, 540, 720, 900', alt: product.featured_image.alt | default: product.title }}
+    {%- else -%}
+      <span class="pb-ph">{{ 'product-1' | placeholder_svg_tag }}</span>
+    {%- endif -%}
+    {%- unless product.available -%}
+      <span class="pb-badge pb-badge--soft">Sold out</span>
+    {%- endunless -%}
+  </a>
+  <div class="pb-card__body">
+    {%- if show_size and size_label != blank and combo != true -%}
+      <span class="pb-card__size">{{ size_label }}</span>
+    {%- endif -%}
+    <h3 class="pb-card__t"><a href="{{ product.url }}">{{ product.title }}</a></h3>
+    {%- if flavour != blank -%}<p class="pb-card__flavour">{{ flavour }}</p>{%- endif -%}
+    {%- if combo and contents != blank -%}<p class="pb-card__contents">{{ contents }}</p>{%- endif -%}
+    <div class="pb-price">
+      <b>{{ variant.price | money_without_trailing_zeros }}</b>
+      {%- if variant.compare_at_price > variant.price -%}
+        <s>{{ variant.compare_at_price | money_without_trailing_zeros }}</s>
+      {%- endif -%}
+    </div>
+    <div class="pb-card__cta">
+      {%- if product.available -%}
+        {%- form 'product', product, id: add_form_id -%}
+          <input type="hidden" name="id" value="{{ variant.id }}">
+          <input type="hidden" name="quantity" value="1">
+          <button class="pb-btn pb-btn--sm" type="submit" name="add">Add to cart</button>
+        {%- endform -%}
+      {%- else -%}
+        <details class="pb-notify">
+          <summary class="pb-btn pb-btn--sm pb-btn--ghost">Notify me</summary>
+          {%- form 'contact', id: notify_form_id -%}
+            <input type="hidden" name="contact[body]" value="Back-in-stock request: {{ product.title | escape }}">
+            <input type="email" name="contact[email]" placeholder="Your email" required aria-label="Email">
+            <button class="pb-btn pb-btn--sm" type="submit">Tell me when it is back</button>
+            <small>We will email you once. No spam.</small>
+          {%- endform -%}
+        </details>
+      {%- endif -%}
+    </div>
+  </div>
+</article>

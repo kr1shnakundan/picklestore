@@ -1,0 +1,13 @@
+{
+  "name": "pb-preview",
+  "private": true,
+  "description": "Local preview of the pb-* sections. Dev only, not part of the theme.",
+  "scripts": {
+    "home": "node render.js home",
+    "product": "node render.js product ker-sangri-pickle"
+  },
+  "devDependencies": {
+    "liquidjs": "^10.31.0",
+    "playwright": "^1.49.0"
+  }
+}

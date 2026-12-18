@@ -1,0 +1,11 @@
+{%- comment -%}
+  Centred section heading used by most pb-* sections.
+  Params: eyebrow, heading, text (plain or richtext), style (optional inline style)
+{%- endcomment -%}
+{%- if eyebrow != blank or heading != blank or text != blank -%}
+  <div class="pb-head"{% if style != blank %} style="{{ style }}"{% endif %}>
+    {%- if eyebrow != blank -%}<p class="pb-eyebrow">{{ eyebrow }}</p>{%- endif -%}
+    {%- if heading != blank -%}<h2 class="pb-h2">{{ heading }}</h2>{%- endif -%}
+    {%- if text != blank -%}<p>{{ text | strip_html }}</p>{%- endif -%}
+  </div>
+{%- endif -%}
