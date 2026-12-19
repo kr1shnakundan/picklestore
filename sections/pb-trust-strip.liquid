@@ -1,6 +1,6 @@
 {%- comment -%} Purani Barni – row of round dotted icons with a short label {%- endcomment -%}
 {%- if section.blocks.size > 0 -%}
-<section class="pb pb-trust">
+<section class="pb pb-trust{% unless section.settings.dividers %} pb-trust--plain{% endunless %}">
   <div class="pb-wrap pb-trust__row" style="--n:{{ section.blocks.size }}">
     {%- for block in section.blocks -%}
       <div class="pb-trust__it" {{ block.shopify_attributes }}>
@@ -24,6 +24,9 @@
   "name": "PB Trust icons",
   "tag": "div",
   "class": "pb-section",
+  "settings": [
+    { "type": "checkbox", "id": "dividers", "label": "Thin lines between icons", "default": true }
+  ],
   "max_blocks": 5,
   "blocks": [
     {

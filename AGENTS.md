@@ -82,6 +82,26 @@ Do not add `config/settings_data.json` to the repo: pushing it would overwrite t
   (1000 px and up) or into the menu button (below that). Script and CSS at the end of `sections/header.liquid`.
 - The header setting "Collection whose products show in its dropdown" lists that collection's products under its menu link.
 - Every cart link and the cart icon open the cart drawer (`assets/theme.js`). `/cart` stays as a fallback.
+- Cart speed: `cart/add.js` asks for `sections/pb-cart-json.liquid` so the whole cart comes back in the
+  same response (one request per add). Cart changes show at once and go to Shopify one after another;
+  quick +/− taps on a line are combined into one `cart/change.js` (by line item key). Add-to-cart taps
+  made before `theme.js` has loaded are held by the small script in `snippets/pb-head.liquid`.
+- Cart drawer images use the CDN `width=` parameter; never show `item.image` at full size.
+
+## Homepage sections changed from the v6 mockup
+
+- `pb-testimonials`: card deck (stack, then an endless row); phones swipe and loop. Card looks repeat in fives.
+- `pb-founders`: Step blocks under the video (animated). Icons in `snippets/pb-step-icon.liquid`.
+- `pb-story-rows` (new, replaces `pb-story-mosaic` on the homepage): photo with an overlapping card per Row block.
+- `pb-reels`: endless ring; copies fill the ring when there are few reels. Instagram link per section
+  or from Theme settings › Social media.
+- `pb-newsletter`: centred form. Sign-ups become customers with email marketing consent and the
+  `newsletter` tag; Shopify sends nothing unless double opt-in or Shopify Email/another app is set up.
+- `footer`: v6 layout; social icons from Theme settings › Social media (`snippets/pb-social-icons.liquid`).
+- `pb-trust-strip`: "Thin lines between icons" setting (off on the homepage, on for the product page).
+- `pb-name-meaning`: diagonal band background setting.
+- Notify me (sold-out cards): pop-up with Shopify's contact form, sent in the background.
+- Rules from the client: no arch shapes anywhere; no flower/lotus ornament lines on review cards.
 Gallery captions: write an image's alt text as `Caption :: description`.
 
 ## Breakpoints

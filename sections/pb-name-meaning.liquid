@@ -3,7 +3,7 @@
   handwritten notes with arrows pointing at spots on the photo.
 {%- endcomment -%}
 {%- assign s = section.settings -%}
-<section class="pb pb-sec mn" aria-label="{{ s.title | escape }}">
+<section class="pb pb-sec mn{% if s.bg_style != 'plain' %} mn--bands{% endif %}" aria-label="{{ s.title | escape }}"{% if s.bg_color != blank %} style="--mn-bg:{{ s.bg_color }}"{% endif %}>
   <div class="pb-wrap mn__grid">
     <div class="mn-card">
       {%- if s.search_text != blank -%}
@@ -36,6 +36,8 @@
   "tag": "div",
   "class": "pb-section",
   "settings": [
+    { "type": "select", "id": "bg_style", "label": "Background", "default": "bands", "options": [ { "value": "bands", "label": "Soft diagonal bands" }, { "value": "plain", "label": "Plain sand" } ] },
+    { "type": "color", "id": "bg_color", "label": "Background colour (bands)", "default": "#f3e8d6" },
     { "type": "text", "id": "search_text", "label": "Search bar text", "default": "purani barni" },
     { "type": "text", "id": "title", "label": "Word", "default": "Purani Barni" },
     { "type": "text", "id": "pronunciation", "label": "Pronunciation line", "default": "pu·raa·nee bar·nee  ·  noun" },

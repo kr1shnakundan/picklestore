@@ -220,7 +220,14 @@ document.addEventListener('DOMContentLoaded', function () {
     else msg.innerHTML = '<b>' + escapeHtml(shipBox.getAttribute('data-done')) + '</b>';
   }
 
+  /* Cart images come back full size; ask the CDN for a small copy */
+  function sizedImage(url, width) {
+    if (!url || url.indexOf('width=') !== -1 || url.indexOf('data:') === 0) return url;
+    return url + (url.indexOf('?') === -1 ? '?' : '&') + 'width=' + width;
+  }
+
   function renderCart(cart) {
+    shownCart = cart;
     if (!cart._pending) confirmedCart = cart;
 
     /*
@@ -264,8 +271,10 @@ document.addEventListener('DOMContentLoaded', function () {
         'data-line',
         index + 1
       );
+      if (item.key) row.setAttribute('data-key', item.key);
+      if (item._pending && String(item.key || '').indexOf('pending-') === 0) row.classList.add('is-pending');
 
-      var image = item.image || '';
+      var image = sizedImage(item.image || '', 240);
       var variant = item.variant_title || '';
       var title =
         item.product_title ||
@@ -283,7 +292,7 @@ document.addEventListener('DOMContentLoaded', function () {
             image
               ? '<img src="' +
                 escapeHtml(image) +
-                '" alt="' +
+                '" width="120" height="120" decoding="async" alt="' +
                 escapeHtml(title) +
                 '">'
               : ''
@@ -376,7 +385,10 @@ document.addEventListener('DOMContentLoaded', function () {
 
   // Cart mutations return the cart section in the same response.
   var confirmedCart = null;
+  var shownCart = null;
   var busy = false;
+  var inflight = 0;
+  var cartQueue = Promise.resolve();
   var revision = 0;
   var pageContent = document.getElementById('PBCartPageContent');
   var status = document.createElement('p');
@@ -396,7 +408,9 @@ document.addEventListener('DOMContentLoaded', function () {
     busy = value;
     if (drawer) drawer.setAttribute('aria-busy', String(value));
     if (pageContent) pageContent.setAttribute('aria-busy', String(value));
-    document.querySelectorAll('[data-cart-action], .pb-cart-qty, .pb-remove-btn, .pb-checkout-btn').forEach(function (button) {
+    /* Quantity and remove buttons stay usable while a change is saving
+       (changes are queued); only checkout waits for the saved cart. */
+    document.querySelectorAll('.pb-checkout-btn').forEach(function (button) {
       button.disabled = value;
     });
   }
@@ -408,6 +422,13 @@ document.addEventListener('DOMContentLoaded', function () {
     var cart = JSON.parse(state.getAttribute('data-pb-cart-state'));
     if (!Array.isArray(cart.items)) return null;
     return {cart: cart, content: doc.getElementById('PBCartPageContent')};
+  }
+  function cartFromJsonSection(html) {
+    if (!html) return null;
+    var m = html.match(/<script[^>]*data-pb-cart-json[^>]*>([\s\S]*?)<\/script>/);
+    if (!m) return null;
+    var cart = JSON.parse(m[1]);
+    return Array.isArray(cart.items) ? cart : null;
   }
   function renderPageFallback(cart) {
     if (!pageContent) return;
@@ -457,15 +478,21 @@ document.addEventListener('DOMContentLoaded', function () {
     // The cart page section is only rendered when that page is open; elsewhere
     // the light cart.js read is much faster.
     var wantSection = !!pageContent;
+    /* cart/add.js only answers with the added line. Asking for the small
+       pb-cart-json section returns the whole cart in the same response,
+       so no second request (cart.js) is needed. */
+    var secs = [];
+    if (path === 'cart/add.js') secs.push('pb-cart-json');
+    if (wantSection && path !== 'cart/change.js') secs.push('main-cart');
     if (payload instanceof FormData) {
-      if (wantSection) {
-        payload.set('sections', 'main-cart');
-        payload.set('sections_url', shopRoot() + 'cart');
+      if (secs.length) {
+        payload.set('sections', secs.join(','));
+        if (wantSection) payload.set('sections_url', shopRoot() + 'cart');
       }
     } else {
-      if (wantSection && path !== 'cart/change.js') {
-        payload.sections = ['main-cart'];
-        payload.sections_url = shopRoot() + 'cart';
+      if (secs.length) {
+        payload.sections = secs;
+        if (wantSection) payload.sections_url = shopRoot() + 'cart';
       }
       headers['Content-Type'] = 'application/json';
       payload = JSON.stringify(payload);
@@ -484,7 +511,9 @@ document.addEventListener('DOMContentLoaded', function () {
     var next = JSON.parse(JSON.stringify(cart));
     next._pending = true;
     if (path === 'cart/change.js') {
-      var index = Number(payload.line) - 1;
+      var index = payload.id != null
+        ? next.items.findIndex(function (item) { return item.key === payload.id; })
+        : Number(payload.line) - 1;
       if (!next.items[index]) return null;
       if (!payload.quantity) next.items.splice(index, 1);
       else {
@@ -541,57 +570,69 @@ document.addEventListener('DOMContentLoaded', function () {
     return [{id: data.get('id'), quantity: Number(data.get('quantity')), product_title: title.textContent.trim(),
       image: image ? image.src : '', url: link.href, hasProperties: Array.from(data.keys()).some(function (key) { return key.indexOf('properties[') === 0 || key === 'selling_plan'; })}];
   }
+  /* Every cart change shows on screen at once. Requests then go to Shopify
+     one after another (a queue), and the saved cart is shown when the last
+     one is back, so quick clicks are never blocked or lost. */
   function commitCart(path, payload, openAfter, message, previews) {
-    if (busy) return Promise.reject(new Error('Please wait for the current cart update.'));
     revision++;
-    var previous = confirmedCart;
-    var previousPage = pageContent ? pageContent.innerHTML : null;
-    setBusy(true);
-    var pending = pendingCart(previous, path, payload, previews);
+    var pending = pendingCart(shownCart || confirmedCart, path, payload, previews);
     if (pending) applyCart(pending);
     if (openAfter) openCartDrawer();
     announce(pending ? 'Saving cart…' : message);
-    var changed = false;
-    return requestCart(path, payload).then(function (data) {
-      changed = true;
-      var section = null;
-      try { section = cartStateFromSection(data.sections && data.sections['main-cart']); } catch (error) {}
-      if (section) { applyCart(section.cart, section.content); return section.cart; }
-      if (typeof data.item_count === 'number') { applyCart(data); return data; }
-      return getCart().then(function (cart) { applyCart(cart); return cart; });
-    }).then(function (cart) {
-      announce('');
+    inflight++;
+    setBusy(true);
+    var sectionContent = null;
+    var run = function () {
+      var previousPage = pageContent ? pageContent.innerHTML : null;
+      var changed = false;
+      return requestCart(path, payload).then(function (data) {
+        changed = true;
+        var section = null;
+        try { section = cartStateFromSection(data.sections && data.sections['main-cart']); } catch (error) {}
+        if (section) { sectionContent = section.content; return section.cart; }
+        var fromJson = null;
+        try { fromJson = cartFromJsonSection(data.sections && data.sections['pb-cart-json']); } catch (error) {}
+        if (fromJson) return fromJson;
+        if (typeof data.item_count === 'number') return data;
+        return getCart();
+      }).catch(function (error) {
+        if (pageContent && previousPage !== null && !changed) pageContent.innerHTML = previousPage;
+        error.changed = changed;
+        throw error;
+      });
+    };
+    var job = cartQueue.then(run, run);
+    cartQueue = job.catch(function () {});
+    return job.then(function (cart) {
+      inflight--;
+      confirmedCart = cart;
+      // Later changes are still on screen; only show the saved cart once all are back.
+      if (!inflight) { applyCart(cart, sectionContent); announce(''); setBusy(false); }
       document.dispatchEvent(new CustomEvent('pb:cart:updated', {detail: cart}));
       return cart;
-    }).catch(function (error) {
-      // Restore rejected optimistic changes; never retry a mutation automatically.
-      if (previous) renderCart(previous);
-      if (pageContent && previousPage !== null) pageContent.innerHTML = previousPage;
-      if (error.rejected) { announce(error.message); throw error; }
-      // A lost response may still have changed Shopify's cart. Reconcile by reading it.
+    }, function (error) {
+      inflight--;
+      // Never retry a change by itself. Read the saved cart and show it.
       return getCart().then(function (cart) {
-        applyCart(cart);
-        announce(changed ? '' : 'Connection interrupted. The cart now shows the saved items.');
-        if (!changed) throw error;
+        confirmedCart = cart;
+        if (!inflight) { applyCart(cart); setBusy(false); }
+        if (error.rejected) { announce(error.message); throw error; }
+        announce(error.changed ? '' : 'Connection interrupted. The cart now shows the saved items.');
+        if (!error.changed) throw error;
         return cart;
       }, function () {
+        if (!inflight) { if (confirmedCart) applyCart(confirmedCart); setBusy(false); }
         announce('Could not confirm the update. Refresh the cart before trying again.');
         throw error;
       });
-    }).finally(function () { setBusy(false); });
+    });
   }
-  var addQueue = Promise.resolve();
   function addForm(form) {
     var data = new FormData(form);
     if (!data.get('id')) return Promise.reject(new Error('Please select a product option.'));
     data.set('quantity', String(Math.max(1, Math.floor(Number(data.get('quantity')) || 1))));
     var previews = formPreview(form, data);
-    // Open the drawer straight away; quick repeat clicks wait their turn.
-    if (busy) openCartDrawer();
-    var run = function () { return commitCart('cart/add.js', data, true, 'Adding to cart…', previews); };
-    var job = addQueue.then(run, run);
-    addQueue = job.catch(function () {});
-    return job;
+    return commitCart('cart/add.js', data, true, 'Adding to cart…', previews);
   }
   window.PBCart = {
     refresh: refreshCart,
@@ -641,20 +682,40 @@ document.addEventListener('DOMContentLoaded', function () {
     });
   }, true);
 
+  /* + / − / Remove: the drawer changes straight away. Quick taps on the
+     same line are combined into one request a moment after the last tap. */
+  var qtyWanted = {};
+  var qtyTimer = {};
   document.addEventListener('click', function (event) {
     var button = event.target.closest('[data-cart-action], .pb-cart-qty, .pb-remove-btn');
     if (!button) return;
     var row = button.closest('.pb-global-cart-item, .pb-cart-row');
     if (!row) return;
     event.preventDefault();
-    if (busy) return;
-    var value = row.querySelector('.pb-global-cart-quantity span, .pb-cart-qty-value');
-    var quantity = Number(value ? value.textContent : 1);
+    var key = row.getAttribute('data-key') || row.getAttribute('data-cart-key');
     var action = button.getAttribute('data-cart-action');
     var remove = action === 'remove' || button.classList.contains('pb-remove-btn');
     var delta = action ? (action === 'increase' ? 1 : -1) : Number(button.getAttribute('data-delta'));
-    var line = Number(row.getAttribute('data-line') || row.getAttribute('data-cart-line'));
-    commitCart('cart/change.js', {line: line, quantity: remove ? 0 : Math.max(0, quantity + delta)}, false, remove ? 'Removing item…' : 'Updating cart…').catch(function () {});
+    if (!key || key.indexOf('pending-') === 0) {
+      // Line not saved yet (just added): fall back to its line number once saved.
+      if (key && key.indexOf('pending-') === 0) return;
+      var line = Number(row.getAttribute('data-line') || row.getAttribute('data-cart-line'));
+      var shownQty = Number((row.querySelector('.pb-global-cart-quantity span, .pb-cart-qty-value') || {}).textContent || 1);
+      commitCart('cart/change.js', {line: line, quantity: remove ? 0 : Math.max(0, shownQty + delta)}, false, remove ? 'Removing item…' : 'Updating cart…').catch(function () {});
+      return;
+    }
+    var items = (shownCart && shownCart.items) || [];
+    var item = items.find(function (entry) { return entry.key === key; });
+    var current = item ? item.quantity : Number((row.querySelector('.pb-global-cart-quantity span, .pb-cart-qty-value') || {}).textContent || 1);
+    var wanted = remove ? 0 : Math.max(0, current + delta);
+    qtyWanted[key] = wanted;
+    var preview = pendingCart(shownCart || confirmedCart, 'cart/change.js', {id: key, quantity: wanted});
+    if (preview) applyCart(preview);
+    clearTimeout(qtyTimer[key]);
+    qtyTimer[key] = setTimeout(function () {
+      delete qtyTimer[key];
+      commitCart('cart/change.js', {id: key, quantity: qtyWanted[key]}, false, wanted ? 'Updating cart…' : 'Removing item…').catch(function () {});
+    }, wanted === 0 ? 0 : 300);
   });
   document.addEventListener('click', function (event) {
     if (busy && event.target.closest('a[href$="/checkout"]')) { event.preventDefault(); announce('Please wait for the cart update.'); }
@@ -674,6 +735,15 @@ document.addEventListener('DOMContentLoaded', function () {
       history.replaceState(restoredState, '', location.href);
     }
     if (!busy) refreshCart(false).catch(function () {});
+  });
+  /* Add-to-cart taps made before this script was ready were held by the
+     small script in snippets/pb-head.liquid. Send them now. */
+  window.PBCartReady = true;
+  (window.__pbEarlyAdds || []).splice(0).forEach(function (form) {
+    var b = form.querySelector('.is-early');
+    if (b) b.classList.remove('is-early');
+    if (form.requestSubmit) form.requestSubmit();
+    else form.dispatchEvent(new Event('submit', {bubbles: true, cancelable: true}));
   });
   var initial = document.querySelector('[data-pb-cart-state]');
   if (initial) {

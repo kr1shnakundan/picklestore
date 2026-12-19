@@ -58,7 +58,9 @@
         "item_d6Gncf",
         "item_BAepfJ"
       ],
-      "settings": {}
+      "settings": {
+        "dividers": false
+      }
     },
     "pb_tree": {
       "type": "pb-image-banner",
@@ -176,7 +178,8 @@
             "stars": 5,
             "quote": "Your customer’s own words go here — add real reviews from verified buyers.",
             "name": "Customer name",
-            "meta": "City · Bought: Mango Pickle",
+            "city": "City",
+            "bought": "Mango Pickle",
             "verified": true
           }
         },
@@ -186,7 +189,8 @@
             "stars": 5,
             "quote": "Your customer’s own words go here — add real reviews from verified buyers.",
             "name": "Customer name",
-            "meta": "City · Bought: Mango Pickle",
+            "city": "City",
+            "bought": "Sweet Lime Pickle",
             "verified": true
           }
         },
@@ -196,7 +200,30 @@
             "stars": 5,
             "quote": "Your customer’s own words go here — add real reviews from verified buyers.",
             "name": "Customer name",
-            "meta": "City · Bought: Mango Pickle",
+            "city": "City",
+            "bought": "Red Chilli Pickle",
+            "verified": true
+          }
+        },
+        "review_v6_3": {
+          "type": "review",
+          "settings": {
+            "stars": 5,
+            "quote": "Your customer’s own words go here — add real reviews from verified buyers.",
+            "name": "Customer name",
+            "city": "City",
+            "bought": "Green Chilli Pickle",
+            "verified": true
+          }
+        },
+        "review_v6_4": {
+          "type": "review",
+          "settings": {
+            "stars": 5,
+            "quote": "Your customer’s own words go here — add real reviews from verified buyers.",
+            "name": "Customer name",
+            "city": "City",
+            "bought": "Classic Combo",
             "verified": true
           }
         }
@@ -204,12 +231,15 @@
       "block_order": [
         "review_Bd0Kh8",
         "review_oOOL8d",
-        "review_KLzdoc"
+        "review_KLzdoc",
+        "review_v6_3",
+        "review_v6_4"
       ],
       "settings": {
         "eyebrow": "Loved at home",
         "heading": "What our customers are saying.",
-        "background": "page"
+        "background": "page",
+        "speed": 3
       }
     },
     "pb_ticker": {
@@ -278,7 +308,9 @@
         "search_text": "purani barni",
         "title": "Purani Barni",
         "pronunciation": "pu·raa·nee bar·nee  ·  noun",
-        "body": "<p><strong>The old ceramic jar.</strong> In every Indian kitchen there was one, sealed with cloth and left to age with the seasons.</p><p>It did not just store the pickle. It made it better.</p><p>Purani Barni is our promise to keep that taste alive. <strong>Ghar jaisa nahi, ghar se hi.</strong></p>"
+        "body": "<p><strong>The old ceramic jar.</strong> In every Indian kitchen there was one, sealed with cloth and left to age with the seasons.</p><p>It did not just store the pickle. It made it better.</p><p>Purani Barni is our promise to keep that taste alive. <strong>Ghar jaisa nahi, ghar se hi.</strong></p>",
+        "bg_style": "bands",
+        "bg_color": "#f3e8d6"
       }
     },
     "pb_craft": {
@@ -335,50 +367,58 @@
         "signature": "Sheetal & Disha",
         "text": "In a world that is always rushing, food is the one thing that brings us back to ourselves. We want every meal to taste a little more like home.",
         "button_label": "Read our story",
-        "background": "cream"
-      }
-    },
-    "pb_story": {
-      "type": "pb-story-mosaic",
+        "background": "cream",
+        "step_speed": 3
+      },
       "blocks": {
-        "text_CsMehG": {
-          "type": "text",
+        "step_pick": {
+          "type": "step",
           "settings": {
-            "style": "light",
-            "eyebrow": "Our story",
-            "heading": "The jar that made the pickle better.",
-            "button_label": "Read our story",
-            "text": "In an Indian home, the Purani Barni — the old ceramic jar — was sacred to the kitchen, sealed with cloth, aging with the seasons. It didn't just store pickle, it improved it.",
-            "button_url": "/pages/about-us"
+            "icon": "leaf",
+            "label": "Pick",
+            "caption": "Raw mangoes and chillies, picked fresh in season."
           }
         },
-        "image_AkWvj7": {
-          "type": "image",
+        "step_cure": {
+          "type": "step",
           "settings": {
-            "image": "shopify://shop_images/download_5.jpg"
+            "icon": "sun",
+            "label": "Sun-cure",
+            "caption": "Cut, spiced and slowly cured in the Rajasthan sun."
           }
         },
-        "image_FAc9Qe": {
-          "type": "image",
+        "step_seal": {
+          "type": "step",
           "settings": {
-            "image": "shopify://shop_images/ChatGPT_Image_Jul_31_2026_05_59_58_PM.png"
-          }
-        },
-        "text_WJKY40": {
-          "type": "text",
-          "settings": {
-            "style": "maroon",
-            "eyebrow": "The makers",
-            "heading": "The hands behind every jar",
-            "text": "Our village women hand-blend the masala, pour mustard oil and seal each jar — exactly as their grandmothers taught them."
+            "icon": "barni",
+            "label": "Seal",
+            "caption": "Sealed with cloth in the barni, the way Dadi sa did."
           }
         }
       },
       "block_order": [
-        "text_CsMehG",
-        "image_AkWvj7",
-        "image_FAc9Qe",
-        "text_WJKY40"
+        "step_pick",
+        "step_cure",
+        "step_seal"
+      ]
+    },
+    "pb_story": {
+      "type": "pb-story-rows",
+      "blocks": {
+        "row_story": {
+          "type": "row",
+          "settings": {
+            "image": "shopify://shop_images/download_5.jpg",
+            "eyebrow": "Our story",
+            "heading": "The jar that made the pickle better.",
+            "text": "In an Indian home, the Purani Barni — the old ceramic jar — was sacred to the kitchen, sealed with cloth, aging with the seasons. It didn't just store pickle, it improved it.",
+            "button_label": "Read our story",
+            "button_url": "/pages/about-us"
+          }
+        }
+      },
+      "block_order": [
+        "row_story"
       ],
       "settings": {
         "background": "cream"
@@ -419,7 +459,10 @@
         "eyebrow": "On every plate",
         "heading": "Straight from our kitchen",
         "text": "Tap a reel to play or pause it.",
-        "background": "page"
+        "background": "page",
+        "instagram_handle": "@puranibarni",
+        "follow_label": "Follow on Instagram",
+        "speed": 6
       }
     },
     "pb_newsletter": {
@@ -429,7 +472,8 @@
         "text": "Restock alerts and new flavours, straight to your inbox.",
         "placeholder": "Enter your email",
         "button_label": "Subscribe",
-        "success": "Thank you. You are on the list."
+        "success": "Thank you. You are on the list.",
+        "rings": true
       }
     },
     "178841813543082b36": {

@@ -34,6 +34,8 @@ const engine = new Liquid({
   partials: path.join(THEME, 'snippets'),
   extname: '.liquid',
   strictFilters: true,
+  // Shopify's globals (settings, shop, routes…) are visible inside {% render %} too
+  globals: mock.globals,
   fs: {
     readFileSync: (f) => prep(fs.readFileSync(f, 'utf8')),
     readFile: async (f) => prep(fs.readFileSync(f, 'utf8')),
@@ -217,10 +219,17 @@ async function renderChrome(extra) {
   const a = await engine.renderFile('announcement-bar', Object.assign({}, g, { section: ann }));
   const h = await engine.renderFile('header', Object.assign({}, g, { section: hdr }));
   const d = await engine.renderFile('pb-cart-drawer', g);
+  const ft = { id: 'footer', settings: { tagline: 'Ghar jaisa nahi, ghar se hi.', about: 'Handmade, sun-cured pickles, made in small batches.', copyright: 'Purani Barni Pickle & Co. All rights reserved.', bottom_menu: mock.footerLegal },
+    blocks: [
+      { id: 'f1', type: 'column', settings: { title: 'Shop', menu: mock.footerShop }, shopify_attributes: '' },
+      { id: 'f2', type: 'column', settings: { title: 'Help', menu: mock.footerHelp }, shopify_attributes: '' },
+      { id: 'f3', type: 'column', settings: { title: 'Policies', menu: mock.footerPolicies }, shopify_attributes: '' },
+    ] };
+  const f = await engine.renderFile('footer', Object.assign({}, g, { section: ft }));
   const layout = fs.readFileSync(path.join(THEME, 'layout/theme.liquid'), 'utf8');
   const css = (layout.match(/<style>[\s\S]*?--site-header-height[\s\S]*?<\/style>/) || [''])[0];
   const js = (layout.match(/<script>\s*\(function \(\) \{\s*'use strict';[\s\S]*?setupFixedHeader[\s\S]*?<\/script>/) || [''])[0];
-  return { top: `<div class="site-header-fixed-wrapper" id="SiteHeaderFixed"><div class="shopify-section">${a}</div><div class="shopify-section">${h}</div></div>`, bottom: d + js, head: css };
+  return { top: `<div class="site-header-fixed-wrapper" id="SiteHeaderFixed"><div class="shopify-section">${a}</div><div class="shopify-section">${h}</div></div>`, bottom: f + d + js, head: css };
 }
 const CART_STUB = `<script>
 /* Preview only: a fake cart API so the drawer can be tried without a store */
@@ -230,7 +239,7 @@ const CART_STUB = `<script>
   var real=window.fetch;
   window.fetch=function(url,opt){
     url=String(url);
-    if(/cart\\.js/.test(url)) return new Promise(function(r){setTimeout(function(){r(json(cart))},120)});
+    if(/cart\\.js/.test(url)) { window.__pbCalls=(window.__pbCalls||[]).concat(['cart.js']); return new Promise(function(r){setTimeout(function(){r(json(cart))},120)}); }
     if(/cart\\/add\\.js/.test(url)){
       var body=opt&&opt.body, id, q=1;
       if(body instanceof FormData){id=body.get('id');q=Number(body.get('quantity'))||1;}
@@ -240,9 +249,19 @@ const CART_STUB = `<script>
       else cart.items.unshift({key:'k'+id,id:Number(id),variant_id:Number(id),quantity:q,product_title:info.title||'Item',variant_title:info.vt||'',image:info.image||'',url:info.url||'#',final_price:info.price||0,final_line_price:(info.price||0)*q,properties:{}});
       cart.item_count=cart.items.reduce(function(s,i){return s+i.quantity},0);
       cart.total_price=cart.items.reduce(function(s,i){return s+i.final_line_price},0);
-      return new Promise(function(r){setTimeout(function(){r(json({items:[]}))},400)});
+      var wantJson=body instanceof FormData && /pb-cart-json/.test(body.get('sections')||'');
+      var out={items:[]}; if(wantJson) out.sections={'pb-cart-json':'<div><script type="application/json" data-pb-cart-json>'+JSON.stringify(cart)+'<\\/script></div>'};
+      window.__pbCalls=(window.__pbCalls||[]).concat(['add'+(wantJson?'+cart':'')]);
+      return new Promise(function(r){setTimeout(function(){r(json(out))},400)});
     }
-    if(/cart\\/change\\.js/.test(url)) return json(cart);
+    if(/cart\\/change\\.js/.test(url)){
+      var b=JSON.parse(opt.body), idx=b.id!=null?cart.items.findIndex(function(i){return i.key===b.id}):Number(b.line)-1;
+      window.__pbCalls=(window.__pbCalls||[]).concat(['change']);
+      if(idx>-1){ if(!b.quantity) cart.items.splice(idx,1); else {cart.items[idx].quantity=b.quantity;cart.items[idx].final_line_price=cart.items[idx].final_price*b.quantity;} }
+      cart.item_count=cart.items.reduce(function(s,i){return s+i.quantity},0);
+      cart.total_price=cart.items.reduce(function(s,i){return s+i.final_line_price},0);
+      return new Promise(function(r){setTimeout(function(){r(json(cart))},400)});
+    }
     return real?real.apply(this,arguments):Promise.reject(new Error('offline'));
   };
   document.addEventListener('submit',function(e){

@@ -108,9 +108,14 @@ const mainMenu = {
   ],
 };
 const shortMenu = { links: mainMenu.links.slice(0, 5) };
+const L = (t, u) => ({ title: t, url: u, links: [] });
+const footerShop = { links: [L('All Pickles', '/collections/all'), L('Combos', '/collections/combos'), L('Bestsellers', '/collections/bestsellers')] };
+const footerHelp = { links: [L('Contact Us', '/pages/contact'), L('About Us', '/pages/about-us'), L('Shipping Policy', '/policies/shipping-policy')] };
+const footerPolicies = { links: [L('Terms of Service', '/policies/terms-of-service'), L('Refund Policy', '/policies/refund-policy'), L('Privacy Policy', '/policies/privacy-policy')] };
+const footerLegal = { links: [L('Shipping', '/policies/shipping-policy'), L('Refunds', '/policies/refund-policy'), L('Privacy', '/policies/privacy-policy')] };
 
 module.exports = {
-  productsByHandle, collections, mainMenu, shortMenu,
+  productsByHandle, collections, mainMenu, shortMenu, footerShop, footerHelp, footerPolicies, footerLegal,
   /* products for the tree banner spots, in block order (only used in the preview) */
   spotProducts: [mango, redChilli, greenChilli, mixed, lemon, kerSangri, lasun],
   fill: {
@@ -125,6 +130,6 @@ module.exports = {
     routes: { root_url: '/', cart_url: '/cart', all_products_collection_url: '/collections/all', product_recommendations_url: '/recommendations/products' },
     request: { design_mode: false, locale: { iso_code: 'en' } },
     collections,
-    settings: { pb_free_shipping: 449, pb_cart_ship_bar: true, pb_ship_more_text: 'Add [amount] more for free shipping', pb_ship_done_text: 'You have unlocked free shipping', pb_builtin_notify: true },
+    settings: { pb_free_shipping: 449, pb_cart_ship_bar: true, pb_ship_more_text: 'Add [amount] more for free shipping', pb_ship_done_text: 'You have unlocked free shipping', pb_builtin_notify: true, social_instagram_link: 'https://instagram.com/puranibarni', social_facebook_link: 'https://facebook.com/', social_youtube_link: 'https://youtube.com/', social_tiktok_link: '' },
   },
 };

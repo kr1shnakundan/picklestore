@@ -40,9 +40,15 @@
 
   <style>
     .pb-ann{position:relative;display:flex;align-items:center;justify-content:center;gap:8px;min-height:34px;padding:7px 14px;text-align:center}
-    .pb-ann__track{position:relative;flex:1;min-width:0;display:grid}
-    .pb-ann__msg{grid-area:1/1;margin:0;opacity:0;transform:translateY(6px);transition:opacity .35s ease,transform .35s ease;pointer-events:none}
+    .pb-ann__track{position:relative;flex:1;min-width:0;display:grid;overflow:hidden}
+    /* Messages always travel the same way: the old one rises out, the next
+       rises in from below, and after the last message the first comes again. */
+    .pb-ann__msg{grid-area:1/1;margin:0;opacity:0;transform:translateY(100%);transition:opacity .45s ease,transform .45s ease;pointer-events:none}
     .pb-ann__msg.is-on{opacity:1;transform:none;pointer-events:auto}
+    .pb-ann__msg.is-out{opacity:0;transform:translateY(-100%)}
+    .pb-ann__msg.is-back{transform:translateY(-100%)}
+    .pb-ann__msg.is-back.is-out{transform:translateY(100%)}
+    .pb-ann__msg.is-on.is-back{transform:none}
     .pb-ann__msg a{color:inherit;text-decoration:underline;text-underline-offset:3px}
     .pb-ann__arrow{background:none;border:0;color:inherit;font-size:20px;line-height:1;width:32px;height:28px;cursor:pointer;opacity:.75;flex-shrink:0}
     .pb-ann__arrow:hover{opacity:1}
@@ -58,11 +64,23 @@
           var msgs = [].slice.call(bar.querySelectorAll('.pb-ann__msg'));
           var i = 0, timer, speed = Number(bar.getAttribute('data-speed')) || 5000;
           function go(n) {
+            var back = n < i && !(i === msgs.length - 1 && n === msgs.length);
+            var was = msgs[i];
             i = (n + msgs.length) % msgs.length;
-            msgs.forEach(function (m, k) {
-              m.classList.toggle('is-on', k === i);
-              m.setAttribute('aria-hidden', String(k !== i));
-            });
+            if (was === msgs[i]) return;
+            var next = msgs[i];
+            // place the next message on the side it comes from, without animating
+            next.style.transition = 'none';
+            next.classList.remove('is-out');
+            next.classList.toggle('is-back', back);
+            void next.offsetWidth;
+            next.style.transition = '';
+            was.classList.toggle('is-back', back);
+            was.classList.remove('is-on');
+            was.classList.add('is-out');
+            setTimeout(function () { was.classList.remove('is-out', 'is-back'); }, 460);
+            next.classList.add('is-on');
+            msgs.forEach(function (m, k) { m.setAttribute('aria-hidden', String(k !== i)); });
           }
           function arm() {
             clearInterval(timer);

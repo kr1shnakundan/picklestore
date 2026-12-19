@@ -62,15 +62,22 @@
           <button class="pb-btn pb-btn--sm" type="submit" name="add" disabled aria-disabled="true">Sold out</button>
         {%- endform -%}
       {%- else -%}
-        <details class="pb-notify">
-          <summary class="pb-btn pb-btn--sm pb-btn--ghost">Notify me</summary>
-          {%- form 'contact', id: notify_form_id -%}
-            <input type="hidden" name="contact[body]" value="Back-in-stock request: {{ product.title | escape }}">
-            <input type="email" name="contact[email]" placeholder="Your email" required aria-label="Email">
-            <button class="pb-btn pb-btn--sm" type="submit">Tell me when it is back</button>
-            <small>We will email you once. No spam.</small>
-          {%- endform -%}
-        </details>
+        <button type="button" class="pb-btn pb-btn--sm pb-btn--ghost" data-pb-notify aria-haspopup="dialog">Notify me</button>
+        <dialog class="pb-modal" aria-label="Back-in-stock alert for {{ product.title | escape }}">
+          <div class="pb-modal__in">
+            <button type="button" class="pb-modal__x" data-pb-close aria-label="Close">×</button>
+            <h3>{{ product.title }}</h3>
+            <p>This one is sold out right now. Leave your email and we will tell you when it is back.</p>
+            {%- form 'contact', id: notify_form_id, data-pb-notify-form: '' -%}
+              <input type="hidden" name="contact[body]" value="Back-in-stock request: {{ product.title | escape }}{% if variant.title != 'Default Title' %} ({{ variant.title | escape }}){% endif %}">
+              <input type="email" name="contact[email]" placeholder="Your email" required aria-label="Email" autocomplete="email">
+              <button class="pb-btn pb-btn--sm" type="submit">Tell me when it is back</button>
+              <small>We will email you once. No spam.</small>
+              <p class="pb-modal__err" role="alert" hidden></p>
+            {%- endform -%}
+            <p class="pb-modal__done" role="status">Thank you. We will email you when it is back.</p>
+          </div>
+        </dialog>
       {%- endif -%}
     </div>
   </div>

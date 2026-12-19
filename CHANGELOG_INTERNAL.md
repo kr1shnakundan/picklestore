@@ -2,6 +2,17 @@
 
 Not pushed to Shopify (listed in `.shopifyignore`). Newest first.
 
+## 2026-12-19 – Homepage from the v6 mockup, faster cart (branch `feature/pb-redesign`)
+
+- Trust icons without dividers (homepage only); Notify me as a pop-up form on sold-out cards.
+- Testimonials rebuilt as the v6 card deck without the ornament lines; endless on desktop and phone.
+- Purani Barni name section: soft diagonal band background (setting).
+- Founders: wider text column and three animated steps under the video (Step blocks).
+- New `pb-story-rows` section in place of the story tiles; reels, newsletter and footer rebuilt.
+- Endless motion for reels, announcement bar and testimonials.
+- Cart: one request per add, instant +/−/remove with combined requests, small drawer images, early taps held.
+- Theme settings: new Social media group.
+
 ## 2026-12-18 – Changes 1 to 19 from review (branch `feature/pb-redesign`)
 
 - Header: combo collection products in the Combo Packs dropdown (desktop and mobile); logo always centred

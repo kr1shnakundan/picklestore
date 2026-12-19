@@ -1,32 +1,43 @@
-<footer class="site-footer" style="{% if section.settings.bg_color != blank %}background-color:{{ section.settings.bg_color }};{% endif %}">
-  <div class="page-width">
-    <div class="site-footer__top">
-      <h3>{{ shop.name }}</h3>
-      <p>{{ section.settings.tagline }}</p>
-    </div>
-    <div class="site-footer__grid">
-      {% for block in section.blocks %}
-        <div>
-          <h4>{{ block.settings.title }}</h4>
-          {% if block.settings.menu != blank %}
-            <ul>
-              {% for link in block.settings.menu.links %}
+{%- comment -%}
+  Purani Barni footer (v6): brand column, up to three link columns (Column
+  blocks), social icons and a bottom bar. Social icons show only for the
+  links filled in Theme settings › Social media.
+{%- endcomment -%}
+{%- assign s = section.settings -%}
+<footer class="pb pb-foot"{% if s.bg_color != blank %} style="background-color:{{ s.bg_color }}"{% endif %}>
+  <div class="pb-wrap">
+    <div class="pb-foot__grid" style="--cols:{{ section.blocks.size | at_least: 1 }}">
+      <div class="pb-foot__brandcol">
+        <p class="pb-foot__brand">{{ s.brand_name | default: shop.name }}</p>
+        {%- if s.tagline != blank -%}<p class="pb-foot__tag">{{ s.tagline }}</p>{%- endif -%}
+        {%- if s.about != blank -%}<p class="pb-foot__about">{{ s.about }}</p>{%- endif -%}
+      </div>
+      {%- for block in section.blocks -%}
+        {%- assign b = block.settings -%}
+        <div {{ block.shopify_attributes }}>
+          {%- if b.title != blank -%}<h4>{{ b.title }}</h4>{%- endif -%}
+          <ul>
+            {%- if b.menu != blank -%}
+              {%- for link in b.menu.links -%}
                 <li><a href="{{ link.url }}">{{ link.title }}</a></li>
-              {% endfor %}
-            </ul>
-          {% else %}
-            <ul>
-              {% assign lines = block.settings.text | newline_to_br | split: '<br />' %}
-              {% for line in lines %}
-                <li>{{ line }}</li>
-              {% endfor %}
-            </ul>
-          {% endif %}
+              {%- endfor -%}
+            {%- else -%}
+              {%- assign lines = b.text | newline_to_br | split: '<br />' -%}
+              {%- for line in lines -%}{%- assign l = line | strip -%}{%- if l != blank -%}<li>{{ l }}</li>{%- endif -%}{%- endfor -%}
+            {%- endif -%}
+          </ul>
+          {%- if forloop.last -%}{% render 'pb-social-icons' %}{%- endif -%}
         </div>
-      {% endfor %}
+      {%- endfor -%}
+      {%- if section.blocks.size == 0 -%}<div>{% render 'pb-social-icons' %}</div>{%- endif -%}
     </div>
-    <div class="site-footer__bottom">
-      &copy; {{ 'now' | date: '%Y' }} {{ shop.name }}. All rights reserved.
+    <div class="pb-foot__bar">
+      <span>&copy; {{ 'now' | date: '%Y' }} {{ s.copyright | default: shop.name }}</span>
+      {%- if s.bottom_menu != blank -%}
+        <span class="pb-foot__legal">
+          {%- for link in s.bottom_menu.links -%}<a href="{{ link.url }}">{{ link.title }}</a>{%- unless forloop.last -%}<span aria-hidden="true"> · </span>{%- endunless -%}{%- endfor -%}
+        </span>
+      {%- endif -%}
     </div>
   </div>
 </footer>
@@ -35,17 +46,22 @@
 {
   "name": "Footer",
   "settings": [
+    { "type": "text", "id": "brand_name", "label": "Brand name", "info": "Empty uses the store name." },
     { "type": "text", "id": "tagline", "label": "Tagline", "default": "Ghar jaisa nahi, ghar se hi." },
-    { "type": "color", "id": "bg_color", "label": "Background color" }
+    { "type": "textarea", "id": "about", "label": "Short line about the brand", "default": "Handmade, sun-cured pickles, made in small batches." },
+    { "type": "text", "id": "copyright", "label": "Copyright text", "default": "Purani Barni Pickle & Co. All rights reserved.", "info": "The © and the year are added for you." },
+    { "type": "link_list", "id": "bottom_menu", "label": "Small links in the bottom bar", "info": "For example Shipping, Refunds and Privacy." },
+    { "type": "color", "id": "bg_color", "label": "Background color", "info": "Empty uses the brand maroon." },
+    { "type": "paragraph", "content": "Social icons come from Theme settings › Social media and show under the last column." }
   ],
   "blocks": [
     {
       "type": "column",
       "name": "Column",
       "settings": [
-        { "type": "text", "id": "title", "label": "Title", "default": "Purani Barni Pickle & Co" },
-        { "type": "link_list", "id": "menu", "label": "Menu (optional)" },
-        { "type": "textarea", "id": "text", "label": "Text lines (used if no menu)", "default": "Jaipur, Rajasthan" }
+        { "type": "text", "id": "title", "label": "Title", "default": "Shop" },
+        { "type": "link_list", "id": "menu", "label": "Menu" },
+        { "type": "textarea", "id": "text", "label": "Text lines (used if no menu)" }
       ]
     }
   ],
@@ -54,10 +70,9 @@
     {
       "name": "Footer",
       "blocks": [
-        { "type": "column", "settings": { "title": "Purani Barni", "text": "Handcrafted pickles from Rajasthan" } },
-        { "type": "column", "settings": { "title": "Explore", "text": "Our Story\nThe Craft\nCollection" } },
-        { "type": "column", "settings": { "title": "Contact", "text": "hello@puranibarni.com\n+91 00000 00000" } },
-        { "type": "column", "settings": { "title": "Follow", "text": "Instagram\nFacebook" } }
+        { "type": "column", "settings": { "title": "Shop" } },
+        { "type": "column", "settings": { "title": "Help" } },
+        { "type": "column", "settings": { "title": "Policies" } }
       ]
     }
   ]

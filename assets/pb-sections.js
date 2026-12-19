@@ -127,60 +127,79 @@
     if (document.fonts) document.fonts.ready.then(draw);
   }
 
-  /* Reels: centred carousel, autoplay muted, tap to pause, mute toggle */
-  function initReels(st) {
-    if (!once(st, 'pbInit')) return;
-    var cards = [].slice.call(st.querySelectorAll('[data-rl-card]'));
-    var n = cards.length, cur = 0, muted = true, userPaused = false, timer;
-    var sec = st.closest('section');
-    var dots = sec.querySelector('[data-rl-dots]');
+  /* Reels: the centre reel is large and plays; the others shrink and fade
+     with their distance. The ring goes round without end: when there are
+     few reels, copies fill the ring so a reel never flies across the screen. */
+  function initReels(wrap) {
+    if (!once(wrap, 'pbInit')) return;
+    var stage = wrap.querySelector('[data-rl-stage]');
+    var real = [].slice.call(stage.querySelectorAll('[data-rl-card]'));
+    var n = real.length;
     if (!n) return;
-    cards.forEach(function () { dots.appendChild(document.createElement('i')); });
-    var dl = [].slice.call(dots.children);
-    function off(i) { var d = (i - cur + n) % n; if (d > n / 2) d -= n; return d; }
+    var rm = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    var hold = (parseFloat(wrap.getAttribute('data-speed')) || 6) * 1000;
+    var copies = n > 1 ? Math.max(0, Math.ceil(9 / n) - 1) : 0;
+    for (var c = 0; c < copies; c++) {
+      real.forEach(function (card) {
+        var d = card.cloneNode(true);
+        d.setAttribute('aria-hidden', 'true');
+        d.setAttribute('data-rl-copy', '');
+        [].slice.call(d.attributes).forEach(function (at) { if (at.name.indexOf('data-shopify') === 0) d.removeAttribute(at.name); });
+        d.querySelectorAll('a,button').forEach(function (el) { el.tabIndex = -1; });
+        stage.appendChild(d);
+      });
+    }
+    var cards = [].slice.call(stage.querySelectorAll('[data-rl-card]'));
+    var m = cards.length, cur = 0, muted = true, held = false, hover = false, until = 0, inView = false, last = [];
+    function vid(card) { return card.querySelector('video'); }
+    function off(i) { var d = (i - cur + m) % m; if (d > m / 2) d -= m; return d; }
     function layout() {
-      var w = cards[0].offsetWidth;
-      cards.forEach(function (c, i) {
+      var w = cards[0].offsetWidth, gap = parseFloat(getComputedStyle(wrap).getPropertyValue('--g')) || 20;
+      var small = innerWidth < 641;
+      cards.forEach(function (card, i) {
         var d = off(i), a = Math.abs(d);
-        c.style.setProperty('--x', (d * w * 0.92) + 'px');
-        c.style.setProperty('--s', d === 0 ? 1.08 : a === 1 ? 0.86 : 0.74);
-        c.style.setProperty('--o', a > 2 ? 0 : a === 2 ? 0.55 : 1);
-        c.style.setProperty('--z', 10 - a);
-        c.classList.toggle('is-on', d === 0);
-        var v = c.querySelector('video');
+        var k = Math.max(0, 1 - a);
+        // a reel that changes sides moves without animation (it is hidden then)
+        if (last[i] != null && Math.abs(last[i] - d) > 1) { card.style.transition = 'none'; void card.offsetWidth; }
+        card.style.setProperty('--x', (d * (w + gap)) + 'px');
+        card.style.setProperty('--s', d === 0 ? (small ? 1.04 : 1.08) : 0.86);
+        card.style.setProperty('--o', a >= 3 ? 0 : d === 0 ? 1 : a === 1 ? 0.55 : 0.4);
+        card.style.setProperty('--z', 10 - a);
+        if (card.style.transition === 'none') requestAnimationFrame(function () { card.style.transition = ''; });
+        last[i] = d;
+        var on = d === 0;
+        card.classList.toggle('is-on', on);
+        var v = vid(card);
         if (!v) return;
-        if (d === 0) {
+        if (on) {
           v.muted = muted;
-          if (!userPaused) { var p = v.play(); if (p) p.catch(function () {}); }
-        } else {
+          if (!held && inView && !rm) { var p = v.play(); if (p && p.catch) p.catch(function () {}); }
+        } else if (!v.paused || v.currentTime) {
           v.pause(); v.muted = true;
           try { v.currentTime = 0; } catch (e) {}
         }
-        c.classList.toggle('is-paused', d === 0 && v.paused);
+        card.classList.toggle('is-paused', !on || v.paused);
       });
-      dl.forEach(function (d, i) { d.classList.toggle('is-on', i === cur); });
     }
-    function arm() {
-      clearInterval(timer);
-      if (!userPaused && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
-        timer = setInterval(function () { cur = (cur + 1) % n; layout(); }, 6000);
+    function go(i) { cur = (i % m + m) % m; held = false; layout(); }
+    cards.forEach(function (card, i) {
+      var v = vid(card);
+      if (v) {
+        v.addEventListener('play', function () { card.classList.toggle('is-paused', false); });
+        v.addEventListener('pause', function () { card.classList.toggle('is-paused', true); });
       }
-    }
-    function go(i) { cur = (i + n) % n; userPaused = false; layout(); arm(); }
-    cards.forEach(function (c, i) {
-      c.addEventListener('click', function (e) {
-        if (e.target.closest('[data-rl-mute]')) return;
+      card.addEventListener('click', function (e) {
+        if (e.target.closest('[data-rl-mute], .rl-tag')) return;
+        if (moved) return;
         if (i !== cur) { go(i); return; }
-        var v = c.querySelector('video');
         if (!v) return;
-        if (v.paused) { userPaused = false; v.play(); arm(); } else { userPaused = true; v.pause(); clearInterval(timer); }
-        c.classList.toggle('is-paused', v.paused);
+        if (v.paused) { held = false; inView = true; var p = v.play(); if (p && p.catch) p.catch(function () {}); }
+        else { held = true; v.pause(); }
       });
-      var mb = c.querySelector('[data-rl-mute]');
+      var mb = card.querySelector('[data-rl-mute]');
       if (mb) mb.addEventListener('click', function () {
         muted = !muted;
-        var v = c.querySelector('video');
-        if (v) v.muted = muted;
+        if (v) { v.muted = muted; if (!muted && v.paused) { held = false; var p = v.play(); if (p && p.catch) p.catch(function () {}); } }
         cards.forEach(function (k) {
           var b = k.querySelector('[data-rl-mute]');
           if (!b) return;
@@ -189,13 +208,32 @@
         });
       });
     });
-    sec.querySelector('[data-rl-prev]').addEventListener('click', function () { go(cur - 1); });
-    sec.querySelector('[data-rl-next]').addEventListener('click', function () { go(cur + 1); });
-    st.addEventListener('mouseenter', function () { clearInterval(timer); });
-    st.addEventListener('mouseleave', arm);
+    wrap.querySelector('[data-rl-prev]').addEventListener('click', function () { until = Date.now() + 8000; go(cur - 1); });
+    wrap.querySelector('[data-rl-next]').addEventListener('click', function () { until = Date.now() + 8000; go(cur + 1); });
+    // swipe
+    var sx = null, sy = 0, moved = false;
+    stage.addEventListener('pointerdown', function (e) { sx = e.clientX; sy = e.clientY; moved = false; until = Date.now() + 8000; });
+    stage.addEventListener('pointerup', function (e) {
+      if (sx == null) return;
+      var dx = e.clientX - sx, dy = e.clientY - sy;
+      sx = null;
+      if (Math.abs(dx) > 40 && Math.abs(dx) > Math.abs(dy)) { moved = true; go(cur + (dx < 0 ? 1 : -1)); setTimeout(function () { moved = false; }, 50); }
+    });
+    stage.addEventListener('touchmove', function () {}, {passive: true});
+    wrap.addEventListener('mouseenter', function () { hover = true; });
+    wrap.addEventListener('mouseleave', function () { hover = false; });
+    wrap.addEventListener('focusin', function () { hover = true; });
+    wrap.addEventListener('focusout', function () { hover = false; });
+    if ('IntersectionObserver' in window) {
+      new IntersectionObserver(function (es) { inView = es[0].isIntersecting; layout(); }, {threshold: .4}).observe(stage);
+    } else { inView = true; }
     window.addEventListener('resize', layout);
     layout();
-    arm();
+    if (!rm && n > 1) setInterval(function () {
+      var v = vid(cards[cur]);
+      if (!inView || hover || held || Date.now() < until || document.hidden || (v && !v.muted)) return;
+      go(cur + 1);
+    }, hold);
   }
 
   /* Product page: gallery, variant pick, price, quantity, free-shipping meter, buy now, sticky bar */
@@ -397,6 +435,179 @@
     document.addEventListener('shopify:block:deselect', function () { closeAll(); });
   }
 
+  /* Reviews (pb-testimonials): scattered stack -> row -> endless glide on
+     desktop; on phones a swipe row that moves on by itself and loops. */
+  function initReviews(root) {
+    if (root._pbInit) return; root._pbInit = true;
+    var view = root.querySelector('.pb-rvs'), deck = root.querySelector('[data-rvs-deck]');
+    var real = [].slice.call(deck.children), n = real.length;
+    if (!n) return;
+    var hold = (parseFloat(root.getAttribute('data-speed')) || 3) * 1000;
+    // Copies (hidden from screen readers) let the row loop without a gap.
+    var sets = n < 3 ? 2 : 1;
+    if (n * (sets + 1) < 6) sets = Math.ceil(6 / n) - 1;
+    for (var s = 1; s <= sets; s++) {
+      real.forEach(function (c, k) {
+        var d = c.cloneNode(true);
+        d.setAttribute('data-clone', String(s));
+        d.setAttribute('aria-hidden', 'true');
+        [].slice.call(d.attributes).forEach(function (a) { if (a.name.indexOf('data-shopify') === 0) d.removeAttribute(a.name); });
+        d.style.setProperty('--i', n * s + k);
+        deck.appendChild(d);
+      });
+    }
+    var cards = [].slice.call(deck.children);
+    var phone = matchMedia('(max-width: 760px)'), still = matchMedia('(prefers-reduced-motion: reduce)');
+    var xs = [], step = 0, raf = 0, paused = false, running = false, seen = false, visible = false, startT;
+    function measure() {
+      var r0 = cards[0].getBoundingClientRect(), r1 = cards[1].getBoundingClientRect(), d = deck.getBoundingClientRect();
+      step = r1.left - r0.left;
+      xs = cards.map(function (c) { return c.getBoundingClientRect().left - d.left; });
+    }
+    function paint(off) { cards.forEach(function (c, k) { c.style.transform = 'translate(' + (xs[k] - (off || 0)) + 'px,-50%)'; }); }
+    var GLIDE = 750, phase = 'hold', t0 = 0;
+    function ease(p) { return p < .5 ? 2 * p * p : 1 - Math.pow(-2 * p + 2, 2) / 2; }
+    function tick(t) {
+      raf = requestAnimationFrame(tick);
+      if (!t0) t0 = t;
+      if ((paused || !visible || document.hidden) && phase === 'hold') { t0 = t; return; }
+      if (phase === 'hold') { if (t - t0 >= hold) { phase = 'glide'; t0 = t; } return; }
+      var p = Math.min(1, (t - t0) / GLIDE);
+      paint(step * ease(p));
+      if (p >= 1) {
+        var cw = cards[0].offsetWidth, k;
+        for (k = 0; k < xs.length; k++) xs[k] -= step;
+        // the card that left on the left joins again at the right end
+        for (k = 0; k < xs.length; k++) { if (xs[k] < -cw - 4) xs[k] = Math.max.apply(null, xs) + step; }
+        paint(0); phase = 'hold'; t0 = t;
+      }
+    }
+    function run() {
+      if (running || phone.matches || still.matches || n < 2) return;
+      running = true; measure();
+      cards.forEach(function (c) { c.style.transition = 'translate .3s ease,box-shadow .3s ease'; });
+      paint(0); raf = requestAnimationFrame(tick);
+    }
+    function stop() {
+      running = false; cancelAnimationFrame(raf); clearTimeout(startT);
+      cards.forEach(function (c) { c.style.transform = ''; c.style.transition = ''; });
+    }
+    function spread() {
+      if (seen) return; seen = true; root.classList.add('is-row');
+      startT = setTimeout(run, 800 + cards.length * 45 + 200);
+    }
+    if ('IntersectionObserver' in window) {
+      new IntersectionObserver(function (es) {
+        es.forEach(function (e) { visible = e.isIntersecting; if (e.isIntersecting && e.intersectionRatio >= .4) spread(); });
+      }, {threshold: [0, .4]}).observe(view);
+    } else { visible = true; spread(); }
+    if (window.Shopify && Shopify.designMode) spread();
+    view.addEventListener('mouseenter', function () { paused = true; });
+    view.addEventListener('mouseleave', function () { paused = false; });
+    view.addEventListener('focusin', function () { paused = true; });
+    view.addEventListener('focusout', function () { paused = false; });
+    var touchT;
+    view.addEventListener('touchstart', function () { paused = true; clearTimeout(touchT); }, {passive: true});
+    view.addEventListener('touchend', function () { touchT = setTimeout(function () { paused = false; }, 2500); }, {passive: true});
+    window.addEventListener('resize', function () {
+      if (!running) return;
+      var g = cards[1].getBoundingClientRect().left - cards[0].getBoundingClientRect().left;
+      var order = xs.map(function (x, k) { return k; }).sort(function (a, b) { return xs[a] - xs[b]; }), x = xs[order[0]];
+      step = cards[0].offsetWidth + (parseFloat(getComputedStyle(root).getPropertyValue('--gap')) || 24);
+      order.forEach(function (k, j) { xs[k] = x + j * step; }); paint(0);
+    });
+    function onMode() { if (phone.matches || still.matches) stop(); else if (seen) run(); }
+    if (phone.addEventListener) phone.addEventListener('change', onMode);
+    if (still.addEventListener) still.addEventListener('change', onMode);
+    /* Phones: move one card at a time; after the last real card the copies
+       follow, and the row quietly jumps back to the same spot in the first
+       set, so it never runs out. */
+    function setWidth() { var a = cards[0], b = cards[n]; return b ? b.offsetLeft - a.offsetLeft : 0; }
+    function wrap() { var w = setWidth(); if (w && view.scrollLeft >= w - 2) view.scrollLeft -= w; }
+    var wrapT;
+    view.addEventListener('scroll', function () { if (!phone.matches) return; clearTimeout(wrapT); wrapT = setTimeout(wrap, 140); }, {passive: true});
+    setInterval(function () {
+      if (!phone.matches || still.matches || paused || !visible || document.hidden || n < 2) return;
+      var g = cards[1].offsetLeft - cards[0].offsetLeft;
+      view.scrollBy({left: g, behavior: 'smooth'});
+    }, hold + 400);
+  }
+
+  /* Founders: steps under the video light up one after another */
+  function initSteps(box) {
+    if (!once(box, 'pbInit')) return;
+    var steps = [].slice.call(box.querySelectorAll('[data-fd-step]'));
+    var line = box.querySelector('[data-fd-line]'), cap = box.querySelector('[data-fd-cap]');
+    var n = steps.length, cur = 0, hover = false, inView = false;
+    var hold = (parseFloat(box.getAttribute('data-speed')) || 3) * 1000;
+    var rm = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    function show(i) {
+      cur = (i + n) % n;
+      steps.forEach(function (st, k) { st.classList.toggle('is-on', k === cur); st.classList.toggle('is-done', k < cur); });
+      if (line) line.style.width = n > 1 ? (cur / (n - 1) * 100) + '%' : '0';
+      if (cap) {
+        cap.classList.add('is-out');
+        setTimeout(function () { cap.textContent = steps[cur].getAttribute('data-caption') || ''; cap.classList.remove('is-out'); }, rm ? 0 : 180);
+      }
+    }
+    steps.forEach(function (st, k) {
+      st.addEventListener('click', function () { show(k); });
+      st.addEventListener('mouseenter', function () { hover = true; show(k); });
+      st.addEventListener('mouseleave', function () { hover = false; });
+    });
+    if ('IntersectionObserver' in window) {
+      new IntersectionObserver(function (es) { inView = es[0].isIntersecting; }, {threshold: .3}).observe(box);
+    } else inView = true;
+    document.addEventListener('shopify:block:select', function (e) {
+      var k = steps.indexOf(e.target);
+      if (k > -1) { hover = true; show(k); }
+    });
+    document.addEventListener('shopify:block:deselect', function () { hover = false; });
+    show(0);
+    if (!rm && n > 1) setInterval(function () { if (inView && !hover && !document.hidden) show(cur + 1); }, hold);
+  }
+
+  /* Notify me (sold-out cards): opens a small window with an email form.
+     The form is Shopify's contact form, sent in the background so the
+     shopper stays on the page. If Shopify asks for a human check, the form
+     is sent the normal way instead. */
+  function initNotify() {
+    if (document.documentElement._pbNotify) return;
+    document.documentElement._pbNotify = true;
+    document.addEventListener('click', function (e) {
+      var btn = e.target.closest('[data-pb-notify]');
+      if (btn) {
+        var dlg = btn.parentNode.querySelector('.pb-modal');
+        if (!dlg) return;
+        dlg.classList.remove('is-done');
+        if (dlg.showModal) dlg.showModal(); else dlg.setAttribute('open', '');
+        var i = dlg.querySelector('input[type=email]');
+        if (i) i.focus();
+        return;
+      }
+      var x = e.target.closest('[data-pb-close]');
+      if (x) { var d = x.closest('dialog'); if (d.close) d.close(); else d.removeAttribute('open'); return; }
+      if (e.target.matches && e.target.matches('dialog.pb-modal')) { if (e.target.close) e.target.close(); }
+    });
+    document.addEventListener('submit', function (e) {
+      var form = e.target.closest('[data-pb-notify-form]');
+      if (!form || form._sending || !window.fetch) return;
+      e.preventDefault();
+      var dlg = form.closest('dialog'), err = form.querySelector('.pb-modal__err'), btn = form.querySelector('[type=submit]');
+      form._sending = true; if (btn) btn.disabled = true; if (err) err.hidden = true;
+      fetch(form.action, {method: 'POST', body: new FormData(form), headers: {Accept: 'text/html'}})
+        .then(function (r) {
+          if (/challenge/.test(r.url)) { form._sending = true; HTMLFormElement.prototype.submit.call(form); return; }
+          if (!r.ok) throw new Error('bad');
+          // Shopify answers a good message by sending the page back with contact_posted=true
+          if (/contact_posted=true/.test(r.url)) { dlg.classList.add('is-done'); form.reset(); return; }
+          throw new Error('not sent');
+        })
+        .catch(function () { if (err) { err.textContent = 'That did not go through. Check the email and try again.'; err.hidden = false; } })
+        .finally(function () { form._sending = false; if (btn) btn.disabled = false; });
+    });
+  }
+
   function boot() {
     document.querySelectorAll('[data-pb-slider]').forEach(initSlider);
     document.querySelectorAll('[data-pb-cs]').forEach(initCombo);
@@ -407,6 +618,9 @@
     document.querySelectorAll('[data-pdp]').forEach(initProduct);
     document.querySelectorAll('[data-pb-recs]').forEach(initRecs);
     document.querySelectorAll('[data-pb-tree]').forEach(initTree);
+    document.querySelectorAll('[data-pb-rvs]').forEach(initReviews);
+    document.querySelectorAll('[data-fd-steps]').forEach(initSteps);
+    initNotify();
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot); else boot();
   document.addEventListener('shopify:section:load', boot);

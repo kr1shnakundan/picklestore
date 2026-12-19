@@ -1,33 +1,63 @@
-{%- comment -%} Purani Barni – one quote at a time with arrows and dots {%- endcomment -%}
+{%- comment -%}
+  Purani Barni – customer reviews as Rajasthani-style cards.
+  Desktop: the cards start as a scattered stack, spread into a row when the
+  section comes into view, then glide left one card at a time without end
+  (pauses on hover). Phones: a swipe row that also moves on by itself and
+  loops back to the first card without a jump.
+  Script: initReviews in assets/pb-sections.js. Styles: "v6" in pb-sections.css.
+{%- endcomment -%}
 {%- assign s = section.settings -%}
-<section class="pb pb-sec pb-bg-{{ s.background }} pb-rev">
+<section class="pb pb-sec pb-bg-{{ s.background }} pb-rev pb-rev--cards" aria-label="{{ s.heading | default: 'Customer reviews' | escape }}">
   <div class="pb-wrap">
-    {% render 'pb-section-head', eyebrow: s.eyebrow, heading: s.heading, text: s.text, style: 'margin-bottom:30px' %}
+    {% render 'pb-section-head', eyebrow: s.eyebrow, heading: s.heading, text: s.text %}
     {%- if section.blocks.size > 0 -%}
-      <div class="pb-slider" data-pb-slider>
-        {%- for block in section.blocks -%}
-          {%- assign b = block.settings -%}
-          <figure class="pb-slide{% if forloop.first %} is-on{% endif %}{% if b.photo != blank %} pb-slide--photo{% endif %}" style="margin:0" {{ block.shopify_attributes }}>
-            <div class="pb-slide__grid">
-              {%- if b.photo != blank -%}
-                <div class="pb-slide__photo">{{ b.photo | image_url: width: 600 | image_tag: loading: 'lazy', alt: b.name }}</div>
-              {%- endif -%}
-              <div>
-                <div class="pb-stars" aria-label="{{ b.stars }} out of 5">{% for i in (1..5) %}{% if i <= b.stars %}★{% else %}☆{% endif %}{% endfor %}</div>
-                <blockquote class="pb-quote" style="margin-block:10px 20px">“{{ b.quote | strip_html }}”</blockquote>
-                <figcaption class="pb-who">{{ b.name }}{% if b.verified %}<span class="pb-verified">Verified buyer</span>{% endif %}
-                  {%- if b.meta != blank -%}<span class="pb-meta">{{ b.meta }}</span>{%- endif -%}
-                </figcaption>
-              </div>
-            </div>
-          </figure>
-        {%- endfor -%}
-        <div class="pb-ctrl">
-          <button type="button" data-prev aria-label="Previous review">←</button>
-          <div class="pb-dots">{%- for block in section.blocks -%}<i{% if forloop.first %} class="is-on"{% endif %}></i>{%- endfor -%}</div>
-          <button type="button" data-next aria-label="Next review">→</button>
+      <div class="pb-rvs-wrap" data-pb-rvs data-speed="{{ s.speed }}">
+        <div class="pb-rvs" tabindex="0" aria-label="Customer reviews">
+          <ul class="pb-rvs__deck" style="--n:{{ section.blocks.size }}" data-rvs-deck>
+            {%- for block in section.blocks -%}
+              {%- liquid
+                assign b = block.settings
+                assign line1 = ''
+                if b.verified
+                  assign line1 = 'Verified buyer'
+                endif
+                if b.city != blank
+                  if line1 != blank
+                    assign line1 = line1 | append: ' · '
+                  endif
+                  assign line1 = line1 | append: b.city
+                endif
+                assign initial = b.name | strip | slice: 0 | upcase
+              -%}
+              <li class="pb-rvs__card" style="--i:{{ forloop.index0 }}" {{ block.shopify_attributes }}>
+                <figure>
+                  <div class="pb-rvs__stars" role="img" aria-label="{{ b.stars }} out of 5">
+                    {%- for i in (1..5) -%}{%- if i <= b.stars -%}★{%- else -%}<span class="pb-rvs__off">★</span>{%- endif -%}{%- endfor -%}
+                  </div>
+                  {%- if b.quote != blank -%}<blockquote class="pb-rvs__q">“{{ b.quote }}”</blockquote>{%- endif -%}
+                  <figcaption class="pb-rvs__who">
+                    <span class="pb-rvs__av" aria-hidden="true">
+                      {%- if b.photo != blank -%}
+                        {{ b.photo | image_url: width: 120 | image_tag: loading: 'lazy', alt: '', width: 40, height: 40 }}
+                      {%- else -%}
+                        {{ initial | default: '★' }}
+                      {%- endif -%}
+                    </span>
+                    <span>
+                      <span class="pb-rvs__nm">{{ b.name }}{%- if b.verified -%}<span class="pb-rvs__ok" title="Verified buyer">✓</span>{%- endif -%}</span>
+                      {%- if line1 != blank -%}<span class="pb-rvs__mt">{{ line1 }}</span>{%- endif -%}
+                      {%- if b.bought != blank -%}<span class="pb-rvs__mt">Bought: {{ b.bought }}</span>{%- endif -%}
+                      {%- if b.city == blank and b.bought == blank and b.meta != blank -%}<span class="pb-rvs__mt">{{ b.meta }}</span>{%- endif -%}
+                    </span>
+                  </figcaption>
+                </figure>
+              </li>
+            {%- endfor -%}
+          </ul>
         </div>
       </div>
+    {%- elsif request.design_mode -%}
+      <p class="pb-design-note">Add a review block to show customer reviews here.</p>
     {%- endif -%}
   </div>
 </section>
@@ -41,8 +71,11 @@
     { "type": "text", "id": "eyebrow", "label": "Eyebrow", "default": "Loved at home" },
     { "type": "text", "id": "heading", "label": "Heading", "default": "What our customers are saying." },
     { "type": "textarea", "id": "text", "label": "Text" },
-    { "type": "select", "id": "background", "label": "Background", "default": "page", "options": [ { "value": "page", "label": "Page" }, { "value": "cream", "label": "Cream" }, { "value": "sand", "label": "Sand" }, { "value": "band", "label": "Band" } ] }
+    { "type": "range", "id": "speed", "label": "Seconds each card stays before the row moves", "min": 2, "max": 8, "step": 0.5, "default": 3 },
+    { "type": "select", "id": "background", "label": "Background", "default": "page", "options": [ { "value": "page", "label": "Page" }, { "value": "cream", "label": "Cream" }, { "value": "sand", "label": "Sand" }, { "value": "band", "label": "Band" } ] },
+    { "type": "paragraph", "content": "Card colours repeat in a set of five: cream, red, light cream, sand and maroon. Five or more reviews look best." }
   ],
+  "max_blocks": 12,
   "blocks": [
     {
       "type": "review",
@@ -51,14 +84,16 @@
         { "type": "range", "id": "stars", "label": "Stars", "min": 1, "max": 5, "step": 1, "default": 5 },
         { "type": "textarea", "id": "quote", "label": "Review", "default": "Your customer’s own words go here — add real reviews from verified buyers." },
         { "type": "text", "id": "name", "label": "Name", "default": "Customer name" },
-        { "type": "text", "id": "meta", "label": "Details", "default": "City · Bought: Mango Pickle" },
-        { "type": "checkbox", "id": "verified", "label": "Show verified buyer tag", "default": true },
-        { "type": "image_picker", "id": "photo", "label": "Photo (optional)" }
+        { "type": "text", "id": "city", "label": "City", "default": "City" },
+        { "type": "text", "id": "bought", "label": "Product bought", "default": "Mango Pickle", "info": "Shows as \"Bought: …\"" },
+        { "type": "checkbox", "id": "verified", "label": "Verified buyer", "default": true },
+        { "type": "image_picker", "id": "photo", "label": "Photo (optional)", "info": "Without a photo the first letter of the name is shown." },
+        { "type": "text", "id": "meta", "label": "Older details line", "info": "Only used when City and Product bought are both empty." }
       ]
     }
   ],
   "presets": [
-    { "name": "PB Testimonials", "blocks": [ { "type": "review" }, { "type": "review" }, { "type": "review" } ] }
+    { "name": "PB Testimonials", "blocks": [ { "type": "review" }, { "type": "review" }, { "type": "review" }, { "type": "review" }, { "type": "review" } ] }
   ]
 }
 {% endschema %}

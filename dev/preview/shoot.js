@@ -18,10 +18,11 @@ try { ({ chromium } = require('playwright')); } catch (e) { ({ chromium } = requ
   if (process.env.PB_CHROME_ARGS) opts.args = JSON.parse(process.env.PB_CHROME_ARGS);
   const browser = await chromium.launch(opts);
   const page = await browser.newPage({ viewport: { width, height: 900 }, deviceScaleFactor: 1 });
+  page.setDefaultTimeout(90000);
   await page.goto('file://' + file);
   await page.evaluate(() => document.querySelectorAll('img[loading=lazy]').forEach((i) => i.setAttribute('loading', 'eager')));
   // PB_HIDE_FIXED=1 hides the fixed sticky bar so full-page shots are not covered by it
-  if (process.env.PB_HIDE_FIXED) await page.addStyleTag({ content: '.pdp-sticky{display:none!important}' });
+  if (process.env.PB_HIDE_FIXED) await page.addStyleTag({ content: '.pdp-sticky{display:none!important}#SiteHeaderFixed{position:absolute!important}' });
   await page.waitForTimeout(900);
   await page.evaluate(() => document.fonts.ready);
   const dir = path.join(__dirname, 'out/shots');
@@ -33,7 +34,14 @@ try { ({ chromium } = require('playwright')); } catch (e) { ({ chromium } = requ
     const type = await s.getAttribute('data-pv');
     const box = await s.boundingBox();
     if (!box || box.height < 2) continue;
-    await s.screenshot({ path: path.join(dir, `${name}-${String(++i).padStart(2, '0')}-${type}.png`) });
+    // shoot the viewport around the section rather than an element shot:
+    // sections with moving parts (reviews, reels) never count as "stable"
+    const h = Math.ceil(box.height);
+    await page.setViewportSize({ width, height: Math.max(600, Math.min(h, 4000)) });
+    await s.evaluate((el) => el.scrollIntoView({ block: 'start' }));
+    await page.waitForTimeout(300);
+    const b = await s.boundingBox();
+    await page.screenshot({ path: path.join(dir, `${name}-${String(++i).padStart(2, '0')}-${type}.png`), clip: { x: 0, y: Math.max(0, b.y), width, height: Math.min(b.height, 4000) } });
   }
   console.log('shots in', dir);
   await browser.close();

@@ -1,5 +1,7 @@
 {%- comment -%}
   Purani Barni – founders: tall video card (play on click) beside a quote and signature.
+  Under the video, up to five steps (blocks) light up one after another, with a
+  line that fills between them and a caption for the step that is on.
   The video is uploaded in the theme editor (Shopify-hosted), so it plays right
   here on the page with no outside player or pop-out link.
 {%- endcomment -%}
@@ -12,6 +14,7 @@
 -%}
 <section class="pb pb-sec pb-bg-{{ s.background }} fd" aria-label="{{ s.eyebrow | escape }}">
   <div class="pb-wrap fd__grid">
+    <div class="fd-media">
     <div class="fd-reel" data-fd-reel>
       {%- if s.video != blank -%}
         <template>{{ s.video | video_tag: controls: true, playsinline: true, preload: 'metadata', controlslist: 'nodownload noplaybackrate noremoteplayback', disablepictureinpicture: true, image_size: '720x', style: 'position:absolute;inset:0;width:100%;height:100%;object-fit:cover' }}</template>
@@ -22,6 +25,21 @@
         {%- if s.play_small != blank -%}<small>{{ s.play_small }}</small>{%- endif -%}
         {%- if s.video == blank and request.design_mode -%}<small>Add a video in the section settings</small>{%- endif -%}
       </button>
+    </div>
+    {%- if section.blocks.size > 0 -%}
+      <div class="fd-steps" data-fd-steps data-speed="{{ s.step_speed }}" style="--n:{{ section.blocks.size }}">
+        <ol class="fd-steps__row">
+          <span class="fd-steps__line" aria-hidden="true"><i data-fd-line></i></span>
+          {%- for block in section.blocks -%}
+            <li class="fd-step{% if forloop.first %} is-on{% endif %}" data-fd-step data-caption="{{ block.settings.caption | escape }}" {{ block.shopify_attributes }}>
+              <span class="fd-step__ic">{% render 'pb-step-icon', name: block.settings.icon %}</span>
+              <span class="fd-step__t">{{ block.settings.label }}</span>
+            </li>
+          {%- endfor -%}
+        </ol>
+        <p class="fd-steps__cap" aria-live="polite" data-fd-cap>{{ section.blocks.first.settings.caption }}</p>
+      </div>
+    {%- endif -%}
     </div>
     <div class="fd-copy">
       {%- if s.eyebrow != blank -%}<p class="pb-eyebrow pb-eyebrow--left">{{ s.eyebrow }}</p>{%- endif -%}
@@ -53,8 +71,36 @@
     { "type": "textarea", "id": "text", "label": "Text", "default": "In a world that is always rushing, food is the one thing that brings us back to ourselves. We want every meal to taste a little more like home." },
     { "type": "text", "id": "button_label", "label": "Button label", "default": "Read our story" },
     { "type": "url", "id": "button_url", "label": "Button link" },
-    { "type": "select", "id": "background", "label": "Background", "default": "cream", "options": [ { "value": "page", "label": "Page" }, { "value": "cream", "label": "Cream" }, { "value": "sand", "label": "Sand" }, { "value": "band", "label": "Band" } ] }
+    { "type": "select", "id": "background", "label": "Background", "default": "cream", "options": [ { "value": "page", "label": "Page" }, { "value": "cream", "label": "Cream" }, { "value": "sand", "label": "Sand" }, { "value": "band", "label": "Band" } ] },
+    { "type": "header", "content": "Steps under the video" },
+    { "type": "paragraph", "content": "Add Step blocks (up to five). Remove them all to hide the row." },
+    { "type": "range", "id": "step_speed", "label": "Seconds on each step", "min": 1.5, "max": 6, "step": 0.5, "default": 3 }
   ],
-  "presets": [{ "name": "PB Founders" }]
+  "max_blocks": 5,
+  "blocks": [
+    {
+      "type": "step",
+      "name": "Step",
+      "settings": [
+        { "type": "select", "id": "icon", "label": "Icon", "default": "leaf", "options": [
+          { "value": "leaf", "label": "Fresh produce" },
+          { "value": "knife", "label": "Cut" },
+          { "value": "spices", "label": "Spices" },
+          { "value": "oil", "label": "Mustard oil" },
+          { "value": "sun", "label": "Sun" },
+          { "value": "barni", "label": "Barni (ceramic jar)" },
+          { "value": "hand", "label": "Hands" },
+          { "value": "heart", "label": "Heart" }
+        ] },
+        { "type": "text", "id": "label", "label": "Label", "default": "Pick" },
+        { "type": "text", "id": "caption", "label": "Caption", "default": "Raw mangoes and chillies, picked fresh in season." }
+      ]
+    }
+  ],
+  "presets": [{ "name": "PB Founders", "blocks": [
+    { "type": "step", "settings": { "icon": "leaf", "label": "Pick", "caption": "Raw mangoes and chillies, picked fresh in season." } },
+    { "type": "step", "settings": { "icon": "sun", "label": "Sun-cure", "caption": "Cut, spiced and slowly cured in the Rajasthan sun." } },
+    { "type": "step", "settings": { "icon": "barni", "label": "Seal", "caption": "Sealed with cloth in the barni, the way Dadi sa did." } }
+  ] }]
 }
 {% endschema %}
