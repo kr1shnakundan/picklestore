@@ -2,6 +2,10 @@
 
 Not pushed to Shopify (listed in `.shopifyignore`). Newest first.
 
+## 2026-12-19 – Homepage template clean-up (branch `feature/pb-redesign`)
+
+- Removed the 22 disabled old sections from `templates/index.json`. Their section and block files are unchanged.
+
 ## 2026-12-19 – Homepage from the v6 mockup, faster cart (branch `feature/pb-redesign`)
 
 - Trust icons without dividers (homepage only); Notify me as a pop-up form on sold-out cards.

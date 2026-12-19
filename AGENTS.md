@@ -18,7 +18,8 @@ Notes for anyone (person or AI agent) changing this theme. Keep it short and cur
   cart drawer. `theme.js` catches any form posting to `/cart/add`, adds with AJAX, opens the cart drawer
   and fires `pb:cart:updated` (detail = cart JSON).
 - Older sections (`hero`, `craft-steps`, `story-quote`, the `_blocks` AI sections, …) are still in the repo.
-  They are kept in the templates but disabled, so nothing is lost. Remove them once the new design is live.
+  They have been removed from `templates/index.json`; in other templates they are kept but disabled.
+  Delete the files once the new design is live.
 
 ## The redesign: `pb-*` files
 
