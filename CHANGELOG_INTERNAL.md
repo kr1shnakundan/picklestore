@@ -2,6 +2,10 @@
 
 Not pushed to Shopify (listed in `.shopifyignore`). Newest first.
 
+## 2026-12-20 – Ingredients as bullets
+
+- `custom.ingredients` can be a list of single line text; the Ingredients accordion shows it as bullets, two per row on tablet and desktop, one per row on phones. Old multi-line or rich text values still show.
+
 ## 2026-12-20 – Product page: dietary badges and allergen information
 
 - New "Dietary badges" block under the price, from Shopify's category metafield Dietary preferences.

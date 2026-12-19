@@ -57,7 +57,7 @@ Rules for `pb-*` sections:
 | `eyebrow` | Single line text | Small line above the product title. Falls back to the product type. |
 | `intro` | Multi-line text | Short paragraph under the rating. Falls back to `short_description`, then the start of the description. |
 | `flavour_notes` | List of single line text | Chips like Tangy / Spicy. Or use tags `Flavour: Tangy`. |
-| `ingredients` | Multi-line or rich text | "Ingredients" accordion (hidden if empty). |
+| `ingredients` | List of single line text (multi-line or rich text still work) | "Ingredients" accordion as bullets, two per row from 600 px (hidden if empty). |
 | `combo_product` | Product reference | Combo shown in "Better together". Falls back to the section setting; the section hides when neither is set. |
 | `short_description` | Single line text | One-line flavour text on product cards, and the combo's text in "Better together". |
 | `ways_to_enjoy` | List of metaobjects (`Way to enjoy`: title, text, icon, image) | The three items in "On your plate". Falls back to the section's own blocks. Icon values: `roti`, `dal-rice`, `lunchbox`. |

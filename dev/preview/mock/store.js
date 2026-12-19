@@ -72,7 +72,7 @@ const kerSangri = product({
     short_name: mf('Ker Sangri'),
     eyebrow: mf('Traditional Rajasthani recipe'),
     intro: mf('Tender ker berries and sangri beans, blended with whole spices and slow-matured in small batches. A desert classic with a tangy, earthy bite.', 'multi_line_text_field'),
-    ingredients: mf('Ker, sangri, mustard oil, salt, red chilli, fennel, turmeric, nigella seeds.', 'multi_line_text_field'),
+    ingredients: mf(['Ker (desert berries)', 'Sangri (khejri beans)', 'Cold-pressed mustard oil', 'Rock salt', 'Red chilli', 'Fennel seeds', 'Turmeric', 'Nigella seeds'], 'list.single_line_text_field'),
     combo_product: mf(bestseller, 'product_reference'),
     ways_to_enjoy: mf([
       { title: mf('With bajra roti'), text: mf('A spoon of Ker Sangri beside hot bajra roti and a dollop of ghee.'), icon: mf('roti') },

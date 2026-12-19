@@ -239,6 +239,20 @@
                           if mf != blank
                             if mf.type == 'rich_text_field'
                               assign body = mf | metafield_tag
+                            elsif mf.type contains 'list.single_line_text_field' or mf.type contains 'list.multi_line_text_field'
+                              capture body
+                                echo '<ul class="pdp-acc__list">'
+                                for li in mf.value
+                                  if li != blank
+                                    assign li_text = li | escape
+                                    echo '<li>' | append: li_text | append: '</li>'
+                                  endif
+                                endfor
+                                echo '</ul>'
+                              endcapture
+                              if body == '<ul class="pdp-acc__list"></ul>'
+                                assign body = ''
+                              endif
                             elsif mf.type contains 'metaobject_reference'
                               capture body
                                 render 'pb-mo-labels', field: mf
@@ -415,7 +429,7 @@
       "settings": [
         { "type": "text", "id": "title", "label": "Title", "default": "Description" },
         { "type": "select", "id": "source", "label": "Content from", "default": "content", "options": [ { "value": "description", "label": "Product description" }, { "value": "metafield", "label": "Product metafield (falls back to the text below)" }, { "value": "content", "label": "The text below" } ] },
-        { "type": "text", "id": "metafield", "label": "Metafield (namespace.key)", "info": "For example custom.ingredients (multi-line or rich text) or shopify.allergen-information (a category metafield; its labels show as a list)." },
+        { "type": "text", "id": "metafield", "label": "Metafield (namespace.key)", "info": "For example custom.ingredients (list of single line text shows as bullets, two per row on desktop; multi-line or rich text also work) or shopify.allergen-information (a category metafield; its labels show as a list)." },
         { "type": "richtext", "id": "content", "label": "Text", "info": "[threshold] becomes the free shipping amount." },
         { "type": "checkbox", "id": "open", "label": "Open by default", "default": false }
       ]
