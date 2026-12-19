@@ -9,758 +9,456 @@
  */
 {
   "sections": {
-    "178841813543082b36": {
-      "type": "_blocks",
-      "blocks": {
-        "ai_gen_block_e3bd71c_AcPiMK": {
-          "type": "ai_gen_block_e3bd71c",
-          "settings": {
-            "desktop_width_percent": 100,
-            "placeholder": "Search products",
-            "button_label": "Search",
-            "background": "#f5ecdd",
-            "border": "#5c1620",
-            "button": "#5c1620",
-            "text": "#3a2a20"
-          },
-          "blocks": {}
-        }
-      },
-      "block_order": [
-        "ai_gen_block_e3bd71c_AcPiMK"
-      ],
-      "disabled": true,
-      "settings": {}
-    },
-    "hero": {
-      "type": "hero",
+    "pb_hero": {
+      "type": "pb-hero",
       "settings": {
-        "image": "shopify://shop_images/hero-sethani_1.png",
+        "image_position": "70% 30%",
         "eyebrow": "Traditional handmade pickles",
-        "heading": "Reviving the lost legacy of real Indian pickles.",
-        "text": "<p>Sun-cured pickles made by hand in small batches, using the recipes families in India have kept for generations. No shortcuts, just care.</p>",
-        "button_label": "Shop the collection",
-        "button_url": "shopify://collections/all",
-        "content_position": "left",
-        "overlay_color": "#f5ecdd",
-        "overlay_opacity": 95
+        "heading": "A Taste of Homemade Tradition, in Every Jar.",
+        "text": "Small-batch pickles inspired by traditional family recipes and made with carefully selected ingredients.",
+        "button_label": "Shop Bestsellers",
+        "image": "shopify://shop_images/hero-sethani_1.png"
       }
     },
-    "1789454446270978fe": {
-      "type": "_blocks",
+    "pb_trust": {
+      "type": "pb-trust-strip",
       "blocks": {
-        "ai_gen_block_544f955_E6gfxR": {
-          "type": "ai_gen_block_544f955",
+        "item_u8jzPd": {
+          "type": "item",
           "settings": {
-            "background_color": "#f7f1e8",
-            "accent_color": "#7a2e3a",
-            "description_color": "#7a7268",
-            "top_padding": 20,
-            "bottom_padding": 20,
-            "desktop_width_percent": 100,
-            "feature_1_icon": "check",
-            "feature_1_heading": "Free Shipping",
-            "feature_1_description": "",
-            "feature_1_link": "",
-            "feature_2_icon": "leaf",
-            "feature_2_heading": "Handcrafted",
-            "feature_2_description": "Traditional recipes",
-            "feature_2_link": "",
-            "feature_3_icon": "heart",
-            "feature_3_heading": "Premium quality",
-            "feature_3_description": "Finest ingredients",
-            "feature_3_link": "",
-            "feature_4_icon": "sparkle",
-            "feature_4_heading": "Secure payment",
-            "feature_4_description": "100% safe checkout",
-            "feature_4_link": ""
-          },
-          "blocks": {}
-        }
-      },
-      "block_order": [
-        "ai_gen_block_544f955_E6gfxR"
-      ],
-      "settings": {}
-    },
-    "1784113515d21195ce": {
-      "type": "_blocks",
-      "blocks": {
-        "ai_gen_block_8bdd5d3_pKi6A4": {
-          "type": "ai_gen_block_8bdd5d3",
-          "settings": {
-            "heading": "Discover Your Perfect Pickle",
-            "subheading": "Click on family members to explore our authentic flavors",
-            "cta_text": "Shop Collection",
-            "cta_link": "",
-            "heading_size": 36,
-            "subheading_size": 16,
-            "scene_image": "shopify://shop_images/download.png",
-            "image_radius": 12,
-            "max_width": 1200,
-            "hotspot_size": 50,
-            "hotspot_bg_color": "#ffffff",
-            "hotspot_border_color": "#7a1f2b",
-            "hotspot_icon_color": "#7a1f2b",
-            "hotspot_active_bg": "#7a1f2b",
-            "hotspot_active_border": "#5c1620",
-            "bubble_bg_color": "#f5ecdd",
-            "bubble_text_color": "#3a2a20",
-            "bubble_font_size": 14,
-            "bubble_radius": 20,
-            "card_btn_label": "Shop Now",
-            "card_bg_color": "#ffffff",
-            "card_text_color": "#3a2a20",
-            "card_price_color": "#7a1f2b",
-            "card_button_bg": "#7a1f2b",
-            "card_btn_text": "#ffffff",
-            "card_button_hover": "#5c1620",
-            "card_radius": 16,
-            "card_image_radius": 12,
-            "card_button_radius": 8,
-            "background_color": "#ffffff",
-            "heading_color": "#3a2a20",
-            "subheading_color": "#3a2a20",
-            "button_bg_color": "#7a1f2b",
-            "button_text_color": "#ffffff",
-            "button_hover_bg": "#5c1620",
-            "button_size": 16,
-            "button_radius": 8,
-            "hotspot_1_enabled": true,
-            "hotspot_1_x": 20,
-            "hotspot_1_y": 30,
-            "hotspot_1_bubble_text": "Sweet",
-            "hotspot_1_product": "",
-            "hotspot_2_enabled": true,
-            "hotspot_2_x": 40,
-            "hotspot_2_y": 25,
-            "hotspot_2_bubble_text": "Spicy",
-            "hotspot_2_product": "",
-            "hotspot_3_enabled": true,
-            "hotspot_3_x": 60,
-            "hotspot_3_y": 35,
-            "hotspot_3_bubble_text": "Tangy",
-            "hotspot_3_product": "",
-            "hotspot_4_enabled": true,
-            "hotspot_4_x": 80,
-            "hotspot_4_y": 30,
-            "hotspot_4_bubble_text": "Mango",
-            "hotspot_4_product": "",
-            "hotspot_5_enabled": false,
-            "hotspot_5_x": 25,
-            "hotspot_5_y": 60,
-            "hotspot_5_bubble_text": "",
-            "hotspot_5_product": "",
-            "hotspot_6_enabled": false,
-            "hotspot_6_x": 45,
-            "hotspot_6_y": 65,
-            "hotspot_6_bubble_text": "",
-            "hotspot_6_product": "",
-            "hotspot_7_enabled": false,
-            "hotspot_7_x": 65,
-            "hotspot_7_y": 70,
-            "hotspot_7_bubble_text": "",
-            "hotspot_7_product": "",
-            "hotspot_8_enabled": false,
-            "hotspot_8_x": 85,
-            "hotspot_8_y": 65,
-            "hotspot_8_bubble_text": "",
-            "hotspot_8_product": "",
-            "hotspot_9_enabled": false,
-            "hotspot_9_x": 30,
-            "hotspot_9_y": 80,
-            "hotspot_9_bubble_text": "",
-            "hotspot_9_product": "",
-            "hotspot_10_enabled": false,
-            "hotspot_10_x": 50,
-            "hotspot_10_y": 85,
-            "hotspot_10_bubble_text": "",
-            "hotspot_10_product": "",
-            "hotspot_11_enabled": false,
-            "hotspot_11_x": 70,
-            "hotspot_11_y": 90,
-            "hotspot_11_bubble_text": "",
-            "hotspot_11_product": "",
-            "hotspot_12_enabled": false,
-            "hotspot_12_x": 90,
-            "hotspot_12_y": 85,
-            "hotspot_12_bubble_text": "",
-            "hotspot_12_product": ""
-          },
-          "blocks": {}
-        }
-      },
-      "block_order": [
-        "ai_gen_block_8bdd5d3_pKi6A4"
-      ],
-      "disabled": true,
-      "settings": {}
-    },
-    "17848095905ed71907": {
-      "type": "_blocks",
-      "blocks": {
-        "ai_gen_block_de36480_89DcjN": {
-          "type": "ai_gen_block_de36480",
-          "settings": {
-            "background_image": "shopify://shop_images/download.png",
-            "max_width": 1000,
-            "background_color": "#f5ecdd",
-            "border_color": "#5c1a1a",
-            "border_width": 3,
-            "border_radius": 12,
-            "marker_bg_color": "#ffffff",
-            "marker_size": 34,
-            "marker_size_mobile": 28,
-            "section_padding_top": 40,
-            "section_padding_bottom": 40,
-            "hotspot_1_enabled": false,
-            "hotspot_1_top": 16,
-            "hotspot_1_left": 50,
-            "hotspot_1_product": "",
-            "hotspot_1_label": "",
-            "hotspot_1_color": "#5c1a1a",
-            "hotspot_2_enabled": false,
-            "hotspot_2_top": 21,
-            "hotspot_2_left": 65,
-            "hotspot_2_product": "",
-            "hotspot_2_label": "",
-            "hotspot_2_color": "#5c1a1a",
-            "hotspot_3_enabled": false,
-            "hotspot_3_top": 42,
-            "hotspot_3_left": 70,
-            "hotspot_3_product": "",
-            "hotspot_3_label": "",
-            "hotspot_3_color": "#5c1a1a",
-            "hotspot_4_enabled": false,
-            "hotspot_4_top": 70,
-            "hotspot_4_left": 62,
-            "hotspot_4_product": "",
-            "hotspot_4_label": "",
-            "hotspot_4_color": "#5c1a1a",
-            "hotspot_5_enabled": false,
-            "hotspot_5_top": 75,
-            "hotspot_5_left": 47,
-            "hotspot_5_product": "",
-            "hotspot_5_label": "",
-            "hotspot_5_color": "#5c1a1a",
-            "hotspot_6_enabled": false,
-            "hotspot_6_top": 60,
-            "hotspot_6_left": 35,
-            "hotspot_6_product": "",
-            "hotspot_6_label": "",
-            "hotspot_6_color": "#5c1a1a",
-            "hotspot_7_enabled": false,
-            "hotspot_7_top": 30,
-            "hotspot_7_left": 36,
-            "hotspot_7_product": "",
-            "hotspot_7_label": "",
-            "hotspot_7_color": "#5c1a1a",
-            "hotspot_8_enabled": false,
-            "hotspot_8_top": 45,
-            "hotspot_8_left": 50,
-            "hotspot_8_product": "",
-            "hotspot_8_label": "",
-            "hotspot_8_color": "#5c1a1a"
-          },
-          "blocks": {}
-        }
-      },
-      "block_order": [
-        "ai_gen_block_de36480_89DcjN"
-      ],
-      "disabled": true,
-      "settings": {}
-    },
-    "heirloom_tree": {
-      "type": "heirloom-tree",
-      "disabled": true,
-      "settings": {
-        "tree_image": "shopify://shop_images/download.png",
-        "show_grid": false,
-        "bg_color": "#5c1620",
-        "frame_color": "#b8862f"
-      }
-    },
-    "17851373344e6bf9d3": {
-      "type": "_blocks",
-      "blocks": {
-        "ai_gen_block_da0c252_dhbizG": {
-          "type": "ai_gen_block_da0c252",
-          "settings": {
-            "image": "shopify://shop_images/Purani_Barni_Pickle_Family_Tree_2.png",
-            "height_mode": "auto",
-            "desktop_height": 500,
-            "mobile_height": 400,
-            "image_fit": "cover",
-            "image_position": "center"
-          },
-          "blocks": {}
-        }
-      },
-      "block_order": [
-        "ai_gen_block_da0c252_dhbizG"
-      ],
-      "settings": {}
-    },
-    "video_gallery": {
-      "type": "video-gallery",
-      "blocks": {
-        "video_EmUFCL": {
-          "type": "video",
-          "settings": {
-            "label": "How it's made",
-            "video_url": ""
+            "icon": "truck",
+            "title": "Free Shipping"
           }
         },
-        "video_yt9yA7": {
-          "type": "video",
+        "item_e0IgxL": {
+          "type": "item",
           "settings": {
-            "label": "How it's made",
-            "video_url": ""
+            "icon": "handcrafted",
+            "title": "Handcrafted"
           }
         },
-        "video_AmKMzx": {
-          "type": "video",
+        "item_d6Gncf": {
+          "type": "item",
           "settings": {
-            "label": "How it's made",
-            "video_url": ""
+            "icon": "premium",
+            "title": "Premium Quality"
           }
         },
-        "video_pKxDnq": {
-          "type": "video",
+        "item_BAepfJ": {
+          "type": "item",
           "settings": {
-            "label": "How it's made",
-            "video_url": ""
+            "icon": "lock",
+            "title": "Secure Payment"
           }
         }
       },
       "block_order": [
-        "video_EmUFCL",
-        "video_yt9yA7",
-        "video_AmKMzx",
-        "video_pKxDnq"
+        "item_u8jzPd",
+        "item_e0IgxL",
+        "item_d6Gncf",
+        "item_BAepfJ"
       ],
-      "disabled": true,
       "settings": {
-        "eyebrow": "From our kitchen",
-        "heading": "Stories in motion.",
-        "subheading": "A glimpse into the craft, the care, and the legacy behind every jar.",
-        "bg_color": ""
+        "dividers": false
       }
     },
-    "178409733383550ec5": {
-      "type": "apps",
+    "pb_tree": {
+      "type": "pb-image-banner",
+      "settings": {
+        "alt": "The Purani Barni pickle family tree",
+        "image": "shopify://shop_images/Purani_Barni_Pickle_Family_Tree_2.png"
+      },
       "blocks": {
-        "reelup_shoppable_videos_reels_reelup_playlist_BErtB4": {
-          "type": "shopify://apps/reelup-shoppable-videos-reels/blocks/reelup_playlist/a8ec9e4d-d192-44f7-9c23-595f9ee7dd5b",
+        "spot_mango": {
+          "type": "spot",
           "settings": {
-            "playlist_id": ""
+            "x": 46,
+            "y": 17,
+            "size": 9,
+            "side": "auto"
+          }
+        },
+        "spot_red_chilli": {
+          "type": "spot",
+          "settings": {
+            "x": 65,
+            "y": 27,
+            "size": 9,
+            "side": "auto"
+          }
+        },
+        "spot_green_chilli": {
+          "type": "spot",
+          "settings": {
+            "x": 26,
+            "y": 38,
+            "size": 9,
+            "side": "auto"
+          }
+        },
+        "spot_mixed": {
+          "type": "spot",
+          "settings": {
+            "x": 72,
+            "y": 53,
+            "size": 9,
+            "side": "auto"
+          }
+        },
+        "spot_lemon": {
+          "type": "spot",
+          "settings": {
+            "x": 26,
+            "y": 66,
+            "size": 9,
+            "side": "auto"
+          }
+        },
+        "spot_ker_sangri": {
+          "type": "spot",
+          "settings": {
+            "x": 63,
+            "y": 78,
+            "size": 9,
+            "side": "auto"
+          }
+        },
+        "spot_lasun": {
+          "type": "spot",
+          "settings": {
+            "x": 42,
+            "y": 89,
+            "size": 9,
+            "side": "auto"
           }
         }
       },
       "block_order": [
-        "reelup_shoppable_videos_reels_reelup_playlist_BErtB4"
-      ],
-      "settings": {}
+        "spot_mango",
+        "spot_red_chilli",
+        "spot_green_chilli",
+        "spot_mixed",
+        "spot_lemon",
+        "spot_ker_sangri",
+        "spot_lasun"
+      ]
     },
-    "collection_intro": {
-      "type": "collection-intro",
-      "disabled": true,
+    "pb_bestsellers": {
+      "type": "pb-featured-products",
       "settings": {
-        "eyebrow": "The collection",
-        "heading": "<p>Heirloom recipes, <em>bottled by hand.</em></p>",
-        "text": "Each jar is sealed by hand and shipped to arrive doorstep with the legacy of generations.",
-        "button_label": "",
-        "button_url": "",
-        "bg_color": ""
+        "eyebrow": "Shop pickles",
+        "heading": "Start with our favourites.",
+        "text": "Each jar is made in small batches, so you can taste the difference.",
+        "limit": 4,
+        "columns": 4,
+        "show_size": true,
+        "ship_note": "Free shipping on orders above [threshold]",
+        "button_label": "View all pickles",
+        "background": "page",
+        "anchor": "bestsellers"
       }
     },
-    "craft_steps": {
-      "type": "craft-steps",
+    "pb_combos": {
+      "type": "pb-combo-slider",
+      "settings": {
+        "eyebrow": "Combos & trial packs",
+        "heading": "Discover your favourite flavours.",
+        "text": "New here? Try a curated combo and taste more than one jar.",
+        "limit": 6,
+        "button_label": "Explore combos",
+        "background": "cream"
+      }
+    },
+    "pb_testimonials": {
+      "type": "pb-testimonials",
       "blocks": {
-        "step_YJYrfU": {
+        "review_Bd0Kh8": {
+          "type": "review",
+          "settings": {
+            "stars": 5,
+            "quote": "Your customer’s own words go here — add real reviews from verified buyers.",
+            "name": "Customer name",
+            "city": "City",
+            "bought": "Mango Pickle",
+            "verified": true
+          }
+        },
+        "review_oOOL8d": {
+          "type": "review",
+          "settings": {
+            "stars": 5,
+            "quote": "Your customer’s own words go here — add real reviews from verified buyers.",
+            "name": "Customer name",
+            "city": "City",
+            "bought": "Sweet Lime Pickle",
+            "verified": true
+          }
+        },
+        "review_KLzdoc": {
+          "type": "review",
+          "settings": {
+            "stars": 5,
+            "quote": "Your customer’s own words go here — add real reviews from verified buyers.",
+            "name": "Customer name",
+            "city": "City",
+            "bought": "Red Chilli Pickle",
+            "verified": true
+          }
+        },
+        "review_v6_3": {
+          "type": "review",
+          "settings": {
+            "stars": 5,
+            "quote": "Your customer’s own words go here — add real reviews from verified buyers.",
+            "name": "Customer name",
+            "city": "City",
+            "bought": "Green Chilli Pickle",
+            "verified": true
+          }
+        },
+        "review_v6_4": {
+          "type": "review",
+          "settings": {
+            "stars": 5,
+            "quote": "Your customer’s own words go here — add real reviews from verified buyers.",
+            "name": "Customer name",
+            "city": "City",
+            "bought": "Classic Combo",
+            "verified": true
+          }
+        }
+      },
+      "block_order": [
+        "review_Bd0Kh8",
+        "review_oOOL8d",
+        "review_KLzdoc",
+        "review_v6_3",
+        "review_v6_4"
+      ],
+      "settings": {
+        "eyebrow": "Loved at home",
+        "heading": "What our customers are saying.",
+        "background": "page",
+        "speed": 4.5
+      }
+    },
+    "pb_ticker": {
+      "type": "pb-ticker",
+      "blocks": {
+        "item_J2isAj": {
+          "type": "item",
+          "settings": {
+            "text": "Handmade in Rajasthan"
+          }
+        },
+        "item_IhKtJ0": {
+          "type": "item",
+          "settings": {
+            "text": "Sun-cured for days"
+          }
+        },
+        "item_RlgLKO": {
+          "type": "item",
+          "settings": {
+            "text": "Small-batch jars"
+          }
+        },
+        "item_mxgJTe": {
+          "type": "item",
+          "settings": {
+            "text": "Ghar jaisa nahi, ghar se hi"
+          }
+        }
+      },
+      "block_order": [
+        "item_J2isAj",
+        "item_IhKtJ0",
+        "item_RlgLKO",
+        "item_mxgJTe"
+      ],
+      "settings": {
+        "speed": 35
+      }
+    },
+    "pb_name": {
+      "type": "pb-name-meaning",
+      "blocks": {
+        "note_KdNnFR": {
+          "type": "note",
+          "settings": {
+            "text": "Sealed with cloth, just like the old barni.",
+            "x": 60,
+            "y": 27
+          }
+        },
+        "note_IBXuDL": {
+          "type": "note",
+          "settings": {
+            "text": "Dadi sa's recipe, with pure mustard oil & carefully chosen spices.",
+            "x": 83,
+            "y": 53
+          }
+        }
+      },
+      "block_order": [
+        "note_KdNnFR",
+        "note_IBXuDL"
+      ],
+      "settings": {
+        "search_text": "purani barni",
+        "title": "Purani Barni",
+        "pronunciation": "pu·raa·nee bar·nee  ·  noun",
+        "body": "<p><strong>The old ceramic jar.</strong> In every Indian kitchen there was one, sealed with cloth and left to age with the seasons.</p><p>It did not just store the pickle. It made it better.</p><p>Purani Barni is our promise to keep that taste alive. <strong>Ghar jaisa nahi, ghar se hi.</strong></p>",
+        "bg_style": "bands",
+        "bg_color": "#f3e8d6"
+      }
+    },
+    "pb_craft": {
+      "type": "pb-craft-steps",
+      "blocks": {
+        "step_7DxtpY": {
           "type": "step",
           "settings": {
-            "image": "shopify://shop_images/download_1.jpg",
             "number": "01",
             "title": "Hand-Picked at Sunrise",
-            "text": "Raw mangoes, hot chillies and lemons are picked at dawn from Rajasthan's orchards and desert lands, never machine harvested."
+            "text": "Raw mangoes, hot chillies and lemons are picked at dawn from Rajasthan's orchards and desert lands, never machine harvested.",
+            "image": "shopify://shop_images/download_1.jpg"
           }
         },
-        "step_7wgXBj": {
+        "step_lSXpfK": {
           "type": "step",
           "settings": {
-            "image": "shopify://shop_images/download_5.jpg",
             "number": "02",
             "title": "Sun-Cured for Days",
-            "text": "The cut produce is salt-rubbed and laid out on cotton cloths under the Rajasthani sun for three to seven days, drawing out water and concentrating flavor."
+            "text": "The cut produce is salt-rubbed and laid out on cotton cloths under the Rajasthan sun for three to seven days, drawing out water and concentrating flavor.",
+            "image": "shopify://shop_images/download_5.jpg"
           }
         },
-        "step_6cjbkL": {
+        "step_tHF4vU": {
           "type": "step",
           "settings": {
-            "image": "shopify://shop_images/ChatGPT_Image_Jul_31_2026_05_59_58_PM.png",
             "number": "03",
             "title": "Sealed by Hand",
-            "text": "Our village women hand-blend the masala, pour mustard oil, and seal each jar — exactly as their grandmothers taught them."
+            "text": "Our village women hand-blend the masala, pour mustard oil, and seal each jar — exactly as their grandmothers taught them.",
+            "image": "shopify://shop_images/ChatGPT_Image_Jul_31_2026_05_59_58_PM.png"
           }
         }
       },
       "block_order": [
-        "step_YJYrfU",
-        "step_7wgXBj",
-        "step_6cjbkL"
+        "step_7DxtpY",
+        "step_lSXpfK",
+        "step_tHF4vU"
       ],
       "settings": {
         "eyebrow": "The craft",
-        "heading": "<p>Three days of sun. <em>A century of know-how.</em></p>",
-        "subheading": "Every Purani Barni jar is shaped by centuries-old hands and the seasons of Rajasthan.",
-        "bg_color": ""
+        "heading": "Three days of sun. A century of know-how.",
+        "text": "Every Purani Barni jar is shaped by centuries-old hands and the seasons of Rajasthan.",
+        "background": "page"
       }
     },
-    "promo_banner": {
-      "type": "promo-banner",
-      "blocks": {
-        "item_8g4Axz": {
-          "type": "item",
-          "settings": {
-            "title": "Hand-made",
-            "text": "Crafted in small batches"
-          }
-        },
-        "item_VBiVGz": {
-          "type": "item",
-          "settings": {
-            "title": "Hand-made",
-            "text": "Crafted in small batches"
-          }
-        },
-        "item_x9LBC8": {
-          "type": "item",
-          "settings": {
-            "title": "Hand-made",
-            "text": "Crafted in small batches"
-          }
-        },
-        "item_Ab3PtJ": {
-          "type": "item",
-          "settings": {
-            "title": "Hand-made",
-            "text": "Crafted in small batches"
-          }
-        }
-      },
-      "block_order": [
-        "item_8g4Axz",
-        "item_VBiVGz",
-        "item_x9LBC8",
-        "item_Ab3PtJ"
-      ],
-      "disabled": true,
+    "pb_founders": {
+      "type": "pb-founders",
       "settings": {
-        "bg_color": "#5c1620"
+        "play_title": "Meet Sheetal & Disha",
+        "play_small": "Watch our story",
+        "eyebrow": "Meet the founders",
+        "quote": "Instead of building something new, we chose to preserve something timeless, and intentionally old.",
+        "who": "Founders, Purani Barni",
+        "signature": "Sheetal & Disha",
+        "text": "In a world that is always rushing, food is the one thing that brings us back to ourselves. We want every meal to taste a little more like home.",
+        "button_label": "Read our story",
+        "background": "cream"
       }
     },
-    "story_quote": {
-      "type": "story-quote",
-      "settings": {
-        "eyebrow": "Our story",
-        "heading": "<p>The jar that made <em>the pickle better.</em></p>",
-        "text": "<p>In an Indian home, the Purani Barni — the old ceramic jar — was sacred to the kitchen, sealed with cloth , aging with the seasons. It didn't just store pickle, it improved it.</p>",
-        "quote": "Ghar jaisa nahi, Ghar se hi.",
-        "quote_cite": "",
-        "bg_color": ""
-      }
-    },
-    "story_stats": {
-      "type": "story-stats",
-      "settings": {
-        "heading": "<p>Pickles made the way <em>grandmothers made them.</em></p>",
-        "text": "<p>No preservatives, no shortcuts. We make our pickles exactly like your grandmother did — sun-cured spices, aged with the same patience and love that's been passed down for generations.</p>",
-        "quote": "Salt, sun, spice and patience.",
-        "bg_color": ""
-      }
-    },
-    "1784097318d6edff6a": {
-      "type": "apps",
+    "pb_story": {
+      "type": "pb-story-rows",
       "blocks": {
-        "reelup_shoppable_videos_reels_reelup_stories_wUHDm9": {
-          "type": "shopify://apps/reelup-shoppable-videos-reels/blocks/reelup_stories/a8ec9e4d-d192-44f7-9c23-595f9ee7dd5b",
+        "row_story": {
+          "type": "row",
           "settings": {
-            "section_id": ""
+            "image": "shopify://shop_images/download_5.jpg",
+            "eyebrow": "Our story",
+            "heading": "The jar that made the pickle better.",
+            "text": "In an Indian home, the Purani Barni — the old ceramic jar — was sacred to the kitchen, sealed with cloth, aging with the seasons. It didn't just store pickle, it improved it.",
+            "button_label": "Read our story",
+            "button_url": "/pages/about-us"
           }
         }
       },
       "block_order": [
-        "reelup_shoppable_videos_reels_reelup_stories_wUHDm9"
+        "row_story"
       ],
-      "settings": {}
+      "settings": {
+        "background": "cream"
+      }
     },
-    "17841988468b2c35d5": {
-      "type": "_blocks",
+    "pb_reels": {
+      "type": "pb-reels",
       "blocks": {
-        "ai_gen_block_c5ca3e0_Epphkk": {
-          "type": "ai_gen_block_c5ca3e0",
-          "settings": {
-            "heading": "Find Your Perfect Pickle",
-            "subheading": "Click on family members to discover their favorite flavors",
-            "cta_text": "Shop Collection",
-            "cta_link": "",
-            "heading_size": 36,
-            "subheading_size": 16,
-            "scene_image": "shopify://shop_images/download.png",
-            "image_border_radius": 12,
-            "max_width": 1200,
-            "section_padding": 60,
-            "hotspot_size": 45,
-            "hotspot_bg_color": "#ffffff",
-            "hotspot_border_color": "#7a1f2b",
-            "hotspot_icon_color": "#7a1f2b",
-            "hotspot_active_bg_color": "#7a1f2b",
-            "hotspot_active_border_color": "#5c1620",
-            "bubble_font_size": 13,
-            "bubble_border_radius": 8,
-            "bubble_bg_color": "#f5ecdd",
-            "bubble_text_color": "#3a2a20",
-            "card_width": 320,
-            "card_border_radius": 16,
-            "card_bg_color": "#ffffff",
-            "card_text_color": "#3a2a20",
-            "card_price_color": "#7a1f2b",
-            "card_btn_text": "Shop Now",
-            "card_btn_border_radius": 8,
-            "card_btn_bg_color": "#7a1f2b",
-            "card_btn_text_color": "#ffffff",
-            "card_btn_hover_bg_color": "#5c1620",
-            "background_color": "#ffffff",
-            "heading_color": "#3a2a20",
-            "subheading_color": "#3a2a20",
-            "cta_font_size": 16,
-            "cta_border_radius": 8,
-            "cta_bg_color": "#7a1f2b",
-            "cta_text_color": "#ffffff",
-            "cta_hover_bg_color": "#5c1620",
-            "hotspot_1_enabled": true,
-            "hotspot_1_x": 20,
-            "hotspot_1_y": 30,
-            "hotspot_1_bubble_text": "Sweet / मीठा",
-            "hotspot_1_product": "",
-            "hotspot_2_enabled": true,
-            "hotspot_2_x": 40,
-            "hotspot_2_y": 25,
-            "hotspot_2_bubble_text": "Spicy / तीखा",
-            "hotspot_2_product": "",
-            "hotspot_3_enabled": true,
-            "hotspot_3_x": 60,
-            "hotspot_3_y": 35,
-            "hotspot_3_bubble_text": "Tangy / खट्टा",
-            "hotspot_3_product": "",
-            "hotspot_4_enabled": true,
-            "hotspot_4_x": 80,
-            "hotspot_4_y": 30,
-            "hotspot_4_bubble_text": "Mango / आम",
-            "hotspot_4_product": "",
-            "hotspot_5_enabled": false,
-            "hotspot_5_x": 25,
-            "hotspot_5_y": 60,
-            "hotspot_5_bubble_text": "",
-            "hotspot_5_product": "",
-            "hotspot_6_enabled": false,
-            "hotspot_6_x": 45,
-            "hotspot_6_y": 65,
-            "hotspot_6_bubble_text": "",
-            "hotspot_6_product": "",
-            "hotspot_7_enabled": false,
-            "hotspot_7_x": 65,
-            "hotspot_7_y": 70,
-            "hotspot_7_bubble_text": "",
-            "hotspot_7_product": "",
-            "hotspot_8_enabled": false,
-            "hotspot_8_x": 85,
-            "hotspot_8_y": 65,
-            "hotspot_8_bubble_text": "",
-            "hotspot_8_product": "",
-            "hotspot_9_enabled": false,
-            "hotspot_9_x": 15,
-            "hotspot_9_y": 80,
-            "hotspot_9_bubble_text": "",
-            "hotspot_9_product": "",
-            "hotspot_10_enabled": false,
-            "hotspot_10_x": 35,
-            "hotspot_10_y": 85,
-            "hotspot_10_bubble_text": "",
-            "hotspot_10_product": "",
-            "hotspot_11_enabled": false,
-            "hotspot_11_x": 55,
-            "hotspot_11_y": 90,
-            "hotspot_11_bubble_text": "",
-            "hotspot_11_product": "",
-            "hotspot_12_enabled": false,
-            "hotspot_12_x": 75,
-            "hotspot_12_y": 85,
-            "hotspot_12_bubble_text": "",
-            "hotspot_12_product": ""
-          },
-          "blocks": {}
+        "reel_uvSwMF": {
+          "type": "reel",
+          "settings": {}
+        },
+        "reel_LZDe1f": {
+          "type": "reel",
+          "settings": {}
+        },
+        "reel_8rESQe": {
+          "type": "reel",
+          "settings": {}
+        },
+        "reel_dUStPK": {
+          "type": "reel",
+          "settings": {}
+        },
+        "reel_R0CsTy": {
+          "type": "reel",
+          "settings": {}
         }
       },
       "block_order": [
-        "ai_gen_block_c5ca3e0_Epphkk"
+        "reel_uvSwMF",
+        "reel_LZDe1f",
+        "reel_8rESQe",
+        "reel_dUStPK",
+        "reel_R0CsTy"
       ],
-      "disabled": true,
-      "settings": {}
+      "settings": {
+        "eyebrow": "On every plate",
+        "heading": "Straight from our kitchen",
+        "text": "Tap a reel to play or pause it.",
+        "background": "page",
+        "instagram_handle": "@puranibarni",
+        "follow_label": "Follow on Instagram",
+        "speed": 6,
+        "layout": "overlap"
+      }
     },
-    "17845469616d6597bf": {
-      "type": "_blocks",
-      "settings": {}
-    },
-    "blocks_XziyEh": {
-      "type": "_blocks",
-      "blocks": {
-        "ai_gen_block_8c3265e_TXJ3ma": {
-          "type": "ai_gen_block_8c3265e",
-          "settings": {
-            "background_image": "shopify://shop_images/image.png_2K_202607271326.jpg",
-            "image_fit": "cover",
-            "min_height_desktop": 700,
-            "min_height_mobile": 500,
-            "placeholder_bg_color": "#f5ecdd",
-            "hotspot_size": 32,
-            "hotspot_bg_color": "#ffffff",
-            "hotspot_border_color": "#7a1f2b",
-            "hotspot_hover_border_color": "#5c1620",
-            "hotspot_border_width": 2,
-            "hotspot_icon_color": "#7a1f2b",
-            "popup_width": 300,
-            "popup_width_mobile": 280,
-            "popup_offset": 12,
-            "popup_border_radius": 12,
-            "popup_bg_color": "#ffffff",
-            "popup_text_color": "#3a2a20",
-            "button_bg_color": "#7a1f2b",
-            "button_hover_bg_color": "#5c1620",
-            "button_text_color": "#ffffff",
-            "button_border_radius": 6,
-            "hotspot_1_enabled": true,
-            "hotspot_1_product": "",
-            "hotspot_1_x": 25,
-            "hotspot_1_y": 30,
-            "hotspot_1_position": "top",
-            "hotspot_1_label": "",
-            "hotspot_1_description": "",
-            "hotspot_1_button_text": "Shop Now",
-            "hotspot_2_enabled": true,
-            "hotspot_2_product": "",
-            "hotspot_2_x": 50,
-            "hotspot_2_y": 40,
-            "hotspot_2_position": "top",
-            "hotspot_2_label": "",
-            "hotspot_2_description": "",
-            "hotspot_2_button_text": "Shop Now",
-            "hotspot_3_enabled": true,
-            "hotspot_3_product": "",
-            "hotspot_3_x": 75,
-            "hotspot_3_y": 50,
-            "hotspot_3_position": "top",
-            "hotspot_3_label": "",
-            "hotspot_3_description": "",
-            "hotspot_3_button_text": "Shop Now",
-            "hotspot_4_enabled": false,
-            "hotspot_4_product": "",
-            "hotspot_4_x": 30,
-            "hotspot_4_y": 70,
-            "hotspot_4_position": "bottom",
-            "hotspot_4_label": "",
-            "hotspot_4_description": "",
-            "hotspot_4_button_text": "Shop Now",
-            "hotspot_5_enabled": false,
-            "hotspot_5_product": "",
-            "hotspot_5_x": 60,
-            "hotspot_5_y": 65,
-            "hotspot_5_position": "bottom",
-            "hotspot_5_label": "",
-            "hotspot_5_description": "",
-            "hotspot_5_button_text": "Shop Now",
-            "hotspot_6_enabled": false,
-            "hotspot_6_product": "",
-            "hotspot_6_x": 80,
-            "hotspot_6_y": 75,
-            "hotspot_6_position": "bottom",
-            "hotspot_6_label": "",
-            "hotspot_6_description": "",
-            "hotspot_6_button_text": "Shop Now"
-          },
-          "blocks": {}
-        }
-      },
-      "block_order": [
-        "ai_gen_block_8c3265e_TXJ3ma"
-      ],
-      "disabled": true,
-      "name": "Family Flavors Tree",
-      "settings": {}
-    },
-    "17851395526a55ea98": {
-      "type": "_blocks",
-      "settings": {}
-    },
-    "17853975934ba60e47": {
-      "type": "_blocks",
-      "settings": {}
-    },
-    "178539877882844049": {
-      "type": "_blocks",
-      "settings": {}
-    },
-    "17861881043665c95e": {
-      "type": "_blocks",
-      "blocks": {
-        "ai_gen_block_9d38ea9_geacgD": {
-          "type": "ai_gen_block_9d38ea9",
-          "settings": {
-            "collection": "frontpage",
-            "products_per_page": 8,
-            "products_per_row_desktop": 4,
-            "grid_gap": 20,
-            "image_aspect_ratio": "1/1",
-            "show_filter": true,
-            "show_quick_view": true,
-            "show_add_to_cart": true,
-            "section_spacing_top": 40,
-            "section_spacing_bottom": 40
-          },
-          "blocks": {}
-        }
-      },
-      "block_order": [
-        "ai_gen_block_9d38ea9_geacgD"
-      ],
-      "disabled": true,
-      "settings": {}
+    "pb_newsletter": {
+      "type": "pb-newsletter",
+      "settings": {
+        "heading": "Get first access to new batches",
+        "text": "Restock alerts and new flavours, straight to your inbox.",
+        "placeholder": "Enter your email",
+        "button_label": "Subscribe",
+        "success": "Thank you. You are on the list.",
+        "rings": true
+      }
     }
   },
   "order": [
-    "178841813543082b36",
-    "hero",
-    "1789454446270978fe",
-    "1784113515d21195ce",
-    "17848095905ed71907",
-    "heirloom_tree",
-    "17851373344e6bf9d3",
-    "video_gallery",
-    "178409733383550ec5",
-    "collection_intro",
-    "craft_steps",
-    "promo_banner",
-    "story_quote",
-    "story_stats",
-    "1784097318d6edff6a",
-    "17841988468b2c35d5",
-    "17845469616d6597bf",
-    "blocks_XziyEh",
-    "17851395526a55ea98",
-    "17853975934ba60e47",
-    "178539877882844049",
-    "17861881043665c95e"
+    "pb_hero",
+    "pb_trust",
+    "pb_tree",
+    "pb_bestsellers",
+    "pb_combos",
+    "pb_testimonials",
+    "pb_ticker",
+    "pb_name",
+    "pb_craft",
+    "pb_founders",
+    "pb_story",
+    "pb_reels",
+    "pb_newsletter"
   ]
 }

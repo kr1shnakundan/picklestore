@@ -1,25 +1,3 @@
-{% doc %}
-  @prompt
-    Create a custom Shopify section called "Interactive Product Tree" with the following requirements:
-    
-    Background image: Add a section setting image_picker called "Background Image" so the merchant can upload/change the tree illustration from the theme customizer. Image should cover the full section width, maintain aspect ratio, and be centered with a decorative border (rounded corners, thin maroon frame like a vintage poster).
-    Hotspot markers (repeatable blocks): Create a block type called "Hotspot" that repeats (merchant can add/remove multiple). Each block should have these settings:
-    range sliders for top position (0–100%) and left position (0–100%), so the merchant can freely place the marker anywhere over the background image, not fixed to a jar.
-    product picker (link the hotspot to a Shopify product).
-    text field for an optional label/tag (e.g. "Spicy", "Tangy", "Sweet") that appears as a small pill/badge above or beside the marker.
-    color_picker for marker border/background color (default maroon 
-    #5c1a1a border, white fill).
-    Marker (+) icon design: Small circular button, about 32–36px diameter (not larger), with a thin maroon border, white/cream background, and a centered "+" symbol in maroon. On hover, scale up slightly (1.1x) and show a tooltip with the product name/price. On click, open a quick-view drawer or navigate to the product page.
-    Positioning logic: Use absolute positioning (position: absolute; top: {{ block.settings.top }}%; left: {{ block.settings.left }}%;) inside a position: relative wrapper around the background image, so markers stay anchored proportionally to the image on all screen sizes.
-    Responsiveness: On mobile, scale marker size down slightly (28px) and ensure tap targets remain accessible (min 32px touch area even if visual icon is smaller).
-    Editor experience: All of this — background image, number of hotspots, their position, linked product, label text, and color — should be fully editable from the Shopify theme customizer without touching code.
-    
-    A couple of practical notes:
-    
-    The top/left % sliders are the key trick — that's what lets you drag the "+" to sit exactly on any jar (or anywhere else) instead of it being hardcoded to a fixed spot.
-    If you want the actual dragging-to-place experience (like a visual editor where you literally click on the image to drop a pin), that requires a bit more custom JS in the section's block — you can add a follow-up ask for that once the basic version works.
-    Keep the "+" icon small (30–36px) as you mentioned; oversized icons are the most common reason these sections look clunky compared to your reference.
-{% enddoc %}
 {% assign ai_gen_id = block.id | replace: '_', '' | downcase %}
 
 {% style %}

@@ -17,17 +17,38 @@
       <div class="pb-search-grid">
         {% for item in search.results %}
           {% if item.object_type == 'product' %}
-            <a href="{{ item.url }}" class="pb-search-card">
-              <div class="pb-search-image">
-                {% if item.featured_image %}
-                  <img src="{{ item.featured_image | image_url: width: 700 }}" alt="{{ item.title | escape }}" loading="lazy">
-                {% endif %}
-              </div>
-              <h2>{{ item.title }}</h2>
-              {% if item.price %}
-                <p>{{ item.price | money }}</p>
+            {%- liquid
+              assign pv = nil
+              for v in item.variants
+                if v.available
+                  if pv == nil or v.price > pv.price
+                    assign pv = v
+                  endif
+                endif
+              endfor
+              if pv == nil
+                for v in item.variants
+                  if pv == nil or v.price > pv.price
+                    assign pv = v
+                  endif
+                endfor
+              endif
+              assign si = pv.featured_image | default: item.featured_image
+            -%}
+            <div class="pb-search-card" data-pb-card>
+              <a href="{{ item.url }}" class="pb-search-card__link">
+                <div class="pb-search-image">
+                  {% if si %}
+                    <img src="{{ si | image_url: width: 700 }}" alt="{{ item.title | escape }}" width="700" height="{{ 700 | divided_by: si.aspect_ratio | round }}" loading="lazy" data-pb-card-img>
+                  {% endif %}
+                </div>
+                <h2>{{ item.title }}</h2>
+              </a>
+              {% if pv %}
+                <p data-pb-price>{{ pv.price | money }}</p>
               {% endif %}
-            </a>
+              {% render 'pb-variant-pills', product: item, selected: pv, money: 'full' %}
+            </div>
           {% endif %}
         {% endfor %}
       </div>
@@ -49,7 +70,7 @@
 .search-button{height:44px;padding:0 28px;border:0;background:var(--color-maroon);color:#fff;letter-spacing:.08em;cursor:pointer}
 .search-result-count{text-align:center;font-size:13px;margin-bottom:20px}
 .pb-search-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:34px 22px}
-.pb-search-card{text-align:center}
+.pb-search-card{text-align:center}.pb-search-card__link{color:inherit;text-decoration:none;display:block}
 .pb-search-image{aspect-ratio:1/1;background:var(--color-cream-dark);overflow:hidden;margin-bottom:12px}
 .pb-search-image img{width:100%;height:100%;object-fit:cover}
 .pb-search-card h2{font-size:16px;color:var(--color-maroon-dark);margin:0 0 5px}

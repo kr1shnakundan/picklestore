@@ -1,0 +1,446 @@
+{%- comment -%}
+  Purani Barni – product page main section: breadcrumb, gallery, buy box and
+  the mobile sticky bar. The buy box is made of blocks, so their order can be
+  changed and app blocks (Judge.me star rating, a notify-me app) can be placed
+  anywhere in it from the theme editor.
+  Everything is read from the product being viewed:
+    eyebrow      – metafield custom.eyebrow, else the product type, else hidden
+    title, price, variants, description – from the product
+    short text   – metafield custom.intro,
+                   else the start of the description
+    flavour chips – metafield custom.flavour_notes, or tags written "Flavour: Tangy"
+    star rating  – reviews.rating / reviews.rating_count (Judge.me fills these)
+  Free shipping threshold and texts: Theme settings > Free shipping.
+  Image captions: write the image alt text as "Caption :: description".
+{%- endcomment -%}
+{%- liquid
+  assign s = section.settings
+  assign current_variant = product.selected_or_first_available_variant
+  assign crumb_collection = collection | default: product.collections.first
+  assign eyebrow = product.metafields.custom.eyebrow.value | default: product.type
+  assign intro = product.metafields.custom.intro.value
+  if intro == blank
+    assign intro = product.description | strip_html | truncatewords: 32
+  endif
+  assign rating = product.metafields.reviews.rating.value
+  assign rating_count = product.metafields.reviews.rating_count.value | default: 0
+  assign free_cents = settings.pb_free_shipping | default: 0 | times: 100
+  assign threshold_text = free_cents | money_without_trailing_zeros
+  assign only_default = product.has_only_default_variant
+  assign pdp_form_id = 'PbProductForm-' | append: section.id
+-%}
+<nav class="pb pb-crumbs" aria-label="Breadcrumb">
+  <div class="pb-wrap">
+    <a href="{{ routes.root_url }}">Home</a><span>/</span>
+    {%- if crumb_collection -%}<a href="{{ crumb_collection.url }}">{{ crumb_collection.title }}</a><span>/</span>{%- endif -%}
+    <b>{{ product.title }}</b>
+  </div>
+</nav>
+
+<section class="pb pdp" data-pdp>
+  <div class="pb-wrap pdp__grid">
+    {%- comment -%} Gallery {%- endcomment -%}
+    <div class="pdp-gal" data-gal>
+      {%- if product.media.size > 1 -%}
+        <div class="pdp-gal__thumbs" role="tablist" aria-label="Product images">
+          {%- for media in product.media -%}
+            <button type="button" role="tab" aria-label="Image {{ forloop.index }}" aria-selected="{% if forloop.first %}true{% else %}false{% endif %}"{% if forloop.first %} class="is-on"{% endif %}>
+              {{ media.preview_image | image_url: width: 180 | image_tag: loading: 'lazy', alt: '' }}
+            </button>
+          {%- endfor -%}
+        </div>
+      {%- endif -%}
+      <div class="pdp-gal__main">
+        {%- for media in product.media -%}
+          {%- liquid
+            assign caption = ''
+            assign alt = media.alt | default: product.title
+            if alt contains '::'
+              assign parts = alt | split: '::'
+              assign caption = parts.first | strip
+              assign alt = parts.last | strip
+            endif
+          -%}
+          <figure class="pdp-slide{% if forloop.first %} is-on{% endif %}" style="margin:0" data-media-id="{{ media.id }}">
+            {%- case media.media_type -%}
+              {%- when 'video' -%}
+                {{ media | video_tag: controls: true, playsinline: true, muted: true, image_size: '1200x', style: 'width:100%;height:100%;object-fit:cover' }}
+              {%- when 'external_video' -%}
+                {{ media | external_video_tag: style: 'position:absolute;inset:0;width:100%;height:100%;border:0' }}
+              {%- else -%}
+                {%- if forloop.first -%}
+                  {{ media.preview_image | image_url: width: 1400 | image_tag: loading: 'eager', fetchpriority: 'high', sizes: '(min-width: 900px) 50vw, 100vw', widths: '600, 900, 1200, 1400', alt: alt }}
+                {%- else -%}
+                  {{ media.preview_image | image_url: width: 1400 | image_tag: loading: 'lazy', sizes: '(min-width: 900px) 50vw, 100vw', widths: '600, 900, 1200, 1400', alt: alt }}
+                {%- endif -%}
+            {%- endcase -%}
+            {%- if caption != blank -%}<figcaption>{{ caption }}</figcaption>{%- endif -%}
+          </figure>
+        {%- else -%}
+          <figure class="pdp-slide is-on" style="margin:0"><span class="pb-ph" style="position:absolute;inset:0">{{ 'product-1' | placeholder_svg_tag }}</span></figure>
+        {%- endfor -%}
+        {%- if product.media.size > 1 -%}
+          <button type="button" class="pdp-gal__nav pdp-gal__nav--prev" data-gprev aria-label="Previous image">&#8249;</button>
+          <button type="button" class="pdp-gal__nav pdp-gal__nav--next" data-gnext aria-label="Next image">&#8250;</button>
+          <span class="pdp-gal__count" data-gcount>1 / {{ product.media.size }}</span>
+        {%- endif -%}
+      </div>
+    </div>
+
+    {%- comment -%} Buy box: blocks in the order set in the theme editor {%- endcomment -%}
+    <div class="pdp-info">
+      {%- liquid
+        assign assures = section.blocks | where: 'type', 'assure'
+        assign accordions = section.blocks | where: 'type', 'accordion'
+        assign assure_done = false
+        assign acc_done = false
+      -%}
+      {%- for block in section.blocks -%}
+        {%- case block.type -%}
+          {%- when '@app' -%}
+            <div class="pdp-app">{% render block %}</div>
+
+          {%- when 'title' -%}
+            <div {{ block.shopify_attributes }}>
+              {%- if block.settings.show_eyebrow and eyebrow != blank -%}<p class="pb-eyebrow pb-eyebrow--left">{{ eyebrow }}</p>{%- endif -%}
+              <h1 class="pdp-title">{{ product.title }}</h1>
+            </div>
+
+          {%- when 'rating' -%}
+            <a class="pdp-rate" href="#reviews" {{ block.shopify_attributes }}>
+              {%- if rating != blank and rating_count > 0 -%}
+                {%- assign rounded = rating.rating | round -%}
+                <span class="pdp-rate__stars" aria-hidden="true">{% for i in (1..5) %}{% if i <= rounded %}★{% else %}☆{% endif %}{% endfor %}</span>
+                <span class="pdp-rate__txt">{{ rating.rating | round: 1 }} · {{ rating_count }} {% if rating_count == 1 %}review{% else %}reviews{% endif %}</span>
+              {%- else -%}
+                <span class="pdp-rate__stars" aria-hidden="true">☆☆☆☆☆</span><span class="pdp-rate__txt">{{ block.settings.no_reviews_text }}</span>
+              {%- endif -%}
+            </a>
+
+          {%- when 'intro' -%}
+            {%- if intro != blank -%}<p class="pdp-lede" {{ block.shopify_attributes }}>{{ intro | newline_to_br }}</p>{%- endif -%}
+
+          {%- when 'flavours' -%}
+            {%- liquid
+              assign flavours = product.metafields.custom.flavour_notes.value
+              if flavours == blank
+                assign flavour_list = ''
+                for tag in product.tags
+                  assign tl = tag | downcase
+                  if tl contains 'flavour:' or tl contains 'flavor:'
+                    assign f = tag | split: ':' | last | strip
+                    assign flavour_list = flavour_list | append: f | append: '|'
+                  endif
+                endfor
+                assign flavours = flavour_list | split: '|'
+              endif
+            -%}
+            {%- if flavours.size > 0 -%}
+              <ul class="pdp-flav" aria-label="Flavour profile" {{ block.shopify_attributes }}>{%- for f in flavours -%}<li>{{ f }}</li>{%- endfor -%}</ul>
+            {%- endif -%}
+
+          {%- when 'price' -%}
+            <div {{ block.shopify_attributes }}>
+              <div class="pdp-price" aria-live="polite">
+                <b data-price>{{ current_variant.price | money_without_trailing_zeros }}</b>
+                <span class="pdp-price__mrp"{% unless current_variant.compare_at_price > current_variant.price %} hidden{% endunless %}>MRP <s data-mrp>{{ current_variant.compare_at_price | money_without_trailing_zeros }}</s></span>
+                <span class="pdp-price__save" data-save{% unless current_variant.compare_at_price > current_variant.price %} hidden{% endunless %}></span>
+              </div>
+              <p class="pdp-tax">{{ block.settings.tax_text }}<span data-unit-sep> · </span><span data-unit></span></p>
+            </div>
+
+          {%- when 'dietary' -%}
+            {%- liquid
+              assign diet = product.metafields.shopify['dietary-preferences'].value
+              assign diet_items = ''
+              for d in diet
+                assign l = d.label.value | default: d.label
+                if l != blank
+                  assign diet_items = diet_items | append: '<li>' | append: l | append: '</li>'
+                endif
+              endfor
+            -%}
+            {%- if diet_items != blank -%}
+              <ul class="pdp-diet" aria-label="{{ block.settings.label | escape }}" {{ block.shopify_attributes }}>{{ diet_items }}</ul>
+            {%- endif -%}
+
+          {%- when 'buy_buttons' -%}
+            <div {{ block.shopify_attributes }}>
+              {%- form 'product', product, id: pdp_form_id, class: 'pdp-form', data-pdp-form: '', data-product-id: product.id -%}
+                {%- if only_default -%}
+                  <input type="hidden" name="id" value="{{ current_variant.id }}">
+                {%- else -%}
+                  <fieldset class="pdp-size">
+                    <legend>{{ product.options.first | default: 'Size' }}</legend>
+                    {%- for variant in product.variants -%}
+                      <label>
+                        <input type="radio" name="id" value="{{ variant.id }}"{% if variant.id == current_variant.id %} checked{% endif %}>
+                        <span>{{ variant.title }}{% unless variant.available %} · sold out{% endunless %}</span>
+                      </label>
+                    {%- endfor -%}
+                  </fieldset>
+                {%- endif -%}
+
+                {%- if block.settings.show_ship and free_cents > 0 -%}
+                  <div class="pdp-ship" data-ship>
+                    <div class="pdp-ship__bar"><i data-shipbar style="width:0"></i></div>
+                    <p data-shipmsg>&nbsp;</p>
+                  </div>
+                {%- endif -%}
+
+                <div class="pdp-buy" data-pdp-buy>
+                  <div class="pdp-qty">
+                    <button type="button" data-qminus aria-label="Decrease quantity">−</button>
+                    <input type="number" name="quantity" value="1" min="1" max="20" aria-label="Quantity" data-qty>
+                    <button type="button" data-qplus aria-label="Increase quantity">+</button>
+                  </div>
+                  <button class="pb-btn pdp-atc" type="submit" name="add" data-atc{% unless current_variant.available %} disabled aria-disabled="true"{% endunless %}>
+                    <span data-atclabel>{% if current_variant.available %}Add to cart{% else %}Sold out{% endif %}</span><span data-atcsep> · </span><span data-atcprice>{{ current_variant.price | money_without_trailing_zeros }}</span>
+                  </button>
+                </div>
+                {%- if block.settings.show_buy_now -%}
+                  <button class="pb-btn pb-btn--ghost pdp-now" type="button" data-buynow>Buy it now</button>
+                {%- endif -%}
+                {%- comment -%} Notify-me apps can put their button here (or use an app block below this one) {%- endcomment -%}
+                <div class="pdp-soldout-slot" data-soldout-slot></div>
+                <p class="pb-product-message pdp-msg" role="status"></p>
+                {% render 'pb-cart-preview', product: product %}
+              {%- endform -%}
+            </div>
+
+          {%- when 'assure' -%}
+            {%- comment -%} All assurance items render together, where the first one sits {%- endcomment -%}
+            {%- unless assure_done -%}
+              {%- assign assure_done = true -%}
+              <ul class="pdp-assure">
+                {%- for a in assures -%}
+                  <li {{ a.shopify_attributes }}>{% render 'pb-icon', name: a.settings.icon %}<span><b>{{ a.settings.title }}</b>{{ a.settings.text | replace: '[threshold]', threshold_text }}</span></li>
+                {%- endfor -%}
+              </ul>
+            {%- endunless -%}
+
+          {%- when 'accordion' -%}
+            {%- comment -%} All accordion rows render together, where the first one sits {%- endcomment -%}
+            {%- unless acc_done -%}
+              {%- assign acc_done = true -%}
+              <div class="pdp-acc">
+                {%- for a in accordions -%}
+                  {%- liquid
+                    assign b = a.settings
+                    assign body = ''
+                    case b.source
+                      when 'description'
+                        assign body = product.description
+                      when 'metafield'
+                        if b.metafield contains '.'
+                          assign mf_ns = b.metafield | split: '.' | first | strip
+                          assign mf_key = b.metafield | split: '.' | last | strip
+                          assign mf = product.metafields[mf_ns][mf_key]
+                          if mf != blank
+                            if mf.type == 'rich_text_field'
+                              assign body = mf | metafield_tag
+                            elsif mf.type contains 'list.single_line_text_field' or mf.type contains 'list.multi_line_text_field'
+                              capture body
+                                echo '<ul class="pdp-acc__list">'
+                                for li in mf.value
+                                  if li != blank
+                                    assign li_text = li | escape
+                                    echo '<li>' | append: li_text | append: '</li>'
+                                  endif
+                                endfor
+                                echo '</ul>'
+                              endcapture
+                              if body == '<ul class="pdp-acc__list"></ul>'
+                                assign body = ''
+                              endif
+                            elsif mf.type contains 'metaobject_reference'
+                              capture body
+                                render 'pb-mo-labels', field: mf
+                              endcapture
+                            else
+                              assign body = mf.value | escape | newline_to_br | prepend: '<p>' | append: '</p>'
+                            endif
+                          endif
+                        endif
+                    endcase
+                    if body == blank
+                      assign body = b.content | replace: '[threshold]', threshold_text
+                    endif
+                  -%}
+                  {%- if body != blank -%}
+                    <details{% if b.open %} open{% endif %} {{ a.shopify_attributes }}>
+                      <summary>{{ b.title }}</summary>
+                      <div>{{ body }}</div>
+                    </details>
+                  {%- endif -%}
+                {%- endfor -%}
+              </div>
+            {%- endunless -%}
+
+          {%- when 'text' -%}
+            {%- if block.settings.text != blank -%}<div class="pdp-note" {{ block.shopify_attributes }}>{{ block.settings.text }}</div>{%- endif -%}
+        {%- endcase -%}
+      {%- endfor -%}
+    </div>
+  </div>
+
+  {%- if s.show_sticky -%}
+    <div class="pb pdp-sticky" data-sticky aria-hidden="true">
+      <div class="pdp-sticky__in">
+        <div><b>{{ product.title }}</b><span data-stickyinfo></span></div>
+        <button class="pb-btn" type="button" data-stickyatc>Add to cart</button>
+      </div>
+    </div>
+  {%- endif -%}
+
+  <script type="application/json" data-pdp-json>
+    {
+      "money_format": {{ shop.money_format | json }},
+      "free_shipping": {{ free_cents | json }},
+      "cart_total": {{ cart.total_price | default: 0 | json }},
+      "update_url": {{ s.update_url | json }},
+      "labels": {
+        "add": "Add to cart",
+        "sold_out": "Sold out",
+        "ship_more": {{ settings.pb_ship_more_text | default: 'Add [amount] more for free shipping' | json }},
+        "ship_done": {{ settings.pb_ship_done_text | default: 'You have unlocked free shipping' | json }}
+      },
+      "variants": [
+        {%- for variant in product.variants -%}
+          {%- liquid
+            assign t = variant.title | downcase | remove: ' '
+            assign grams = 0
+            if t contains 'kg'
+              assign grams = t | split: 'kg' | first | times: 1000
+            elsif t contains 'gm'
+              assign grams = t | split: 'gm' | first | times: 1
+            elsif t contains 'g'
+              assign grams = t | split: 'g' | first | times: 1
+            endif
+            assign unit_text = ''
+            if variant.unit_price_measurement
+              assign unit_text = variant.unit_price | money_without_trailing_zeros | append: ' / '
+              if variant.unit_price_measurement.reference_value != 1
+                assign unit_text = unit_text | append: variant.unit_price_measurement.reference_value | append: ' '
+              endif
+              assign unit_text = unit_text | append: variant.unit_price_measurement.reference_unit
+            endif
+          -%}
+          {
+            "id": {{ variant.id }},
+            "title": {{ variant.title | json }},
+            "price": {{ variant.price }},
+            "compare_at_price": {{ variant.compare_at_price | default: 0 }},
+            "available": {{ variant.available | json }},
+            "featured_media_id": {{ variant.featured_media.id | default: 0 }},
+            "grams": {{ grams | round }},
+            "unit_text": {{ unit_text | json }}
+          }{% unless forloop.last %},{% endunless %}
+        {%- endfor -%}
+      ]
+    }
+  </script>
+</section>
+
+{% schema %}
+{
+  "name": "PB Product main",
+  "tag": "div",
+  "class": "pb-section",
+  "settings": [
+    { "type": "paragraph", "content": "Free shipping threshold and texts are in Theme settings > Free shipping." },
+    { "type": "checkbox", "id": "show_sticky", "label": "Show sticky add-to-cart bar on mobile", "default": true },
+    { "type": "checkbox", "id": "update_url", "label": "Put the chosen variant in the page address", "default": true }
+  ],
+  "blocks": [
+    { "type": "@app" },
+    {
+      "type": "title",
+      "name": "Title",
+      "limit": 1,
+      "settings": [
+        { "type": "checkbox", "id": "show_eyebrow", "label": "Show eyebrow above the title", "info": "From the product metafield custom.eyebrow, or the product type. Hidden when both are empty.", "default": true }
+      ]
+    },
+    {
+      "type": "rating",
+      "name": "Star rating (theme)",
+      "limit": 1,
+      "settings": [
+        { "type": "paragraph", "content": "Reads the rating that Judge.me saves on the product. To use Judge.me's own star badge instead, add its app block here and remove this one." },
+        { "type": "text", "id": "no_reviews_text", "label": "Text when there are no reviews", "default": "Be the first to review" }
+      ]
+    },
+    {
+      "type": "intro",
+      "name": "Short description",
+      "limit": 1,
+      "settings": [
+        { "type": "paragraph", "content": "From the product metafield custom.intro, else the first lines of the product description." }
+      ]
+    },
+    {
+      "type": "flavours",
+      "name": "Flavour chips",
+      "limit": 1,
+      "settings": [
+        { "type": "paragraph", "content": "From the product metafield custom.flavour_notes, or product tags written as Flavour: Tangy." }
+      ]
+    },
+    {
+      "type": "price",
+      "name": "Price",
+      "limit": 1,
+      "settings": [
+        { "type": "text", "id": "tax_text", "label": "Tax note", "default": "Inclusive of all taxes" }
+      ]
+    },
+    {
+      "type": "dietary",
+      "name": "Dietary badges",
+      "limit": 1,
+      "settings": [
+        { "type": "paragraph", "content": "From the product's category metafield Dietary preferences (shopify.dietary-preferences), for example No preservatives. Hidden when it is empty." },
+        { "type": "text", "id": "label", "label": "Label for screen readers", "default": "Dietary preferences" }
+      ]
+    },
+    {
+      "type": "buy_buttons",
+      "name": "Variants and buy buttons",
+      "limit": 1,
+      "settings": [
+        { "type": "checkbox", "id": "show_ship", "label": "Show free shipping meter", "default": true },
+        { "type": "checkbox", "id": "show_buy_now", "label": "Show Buy it now button", "default": true }
+      ]
+    },
+    {
+      "type": "assure",
+      "name": "Assurance item",
+      "limit": 3,
+      "settings": [
+        { "type": "select", "id": "icon", "label": "Icon", "default": "ship", "options": [ { "value": "ship", "label": "Delivery" }, { "value": "parcel", "label": "Parcel" }, { "value": "hand", "label": "Handmade" }, { "value": "padlock", "label": "Padlock" } ] },
+        { "type": "text", "id": "title", "label": "Title", "default": "Pan-India delivery" },
+        { "type": "text", "id": "text", "label": "Text", "info": "[threshold] becomes the free shipping amount from theme settings.", "default": "Free above [threshold]" }
+      ]
+    },
+    {
+      "type": "accordion",
+      "name": "Accordion row",
+      "settings": [
+        { "type": "text", "id": "title", "label": "Title", "default": "Description" },
+        { "type": "select", "id": "source", "label": "Content from", "default": "content", "options": [ { "value": "description", "label": "Product description" }, { "value": "metafield", "label": "Product metafield (falls back to the text below)" }, { "value": "content", "label": "The text below" } ] },
+        { "type": "text", "id": "metafield", "label": "Metafield (namespace.key)", "info": "For example custom.ingredients (list of single line text shows as bullets, two per row on desktop; multi-line or rich text also work) or shopify.allergen-information (a category metafield; its labels show as a list)." },
+        { "type": "richtext", "id": "content", "label": "Text", "info": "[threshold] becomes the free shipping amount." },
+        { "type": "checkbox", "id": "open", "label": "Open by default", "default": false }
+      ]
+    },
+    {
+      "type": "text",
+      "name": "Text",
+      "settings": [
+        { "type": "richtext", "id": "text", "label": "Text" }
+      ]
+    }
+  ]
+}
+{% endschema %}

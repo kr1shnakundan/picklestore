@@ -1,0 +1,12 @@
+{%- comment -%}
+  Not a visible section. assets/theme.js asks for it together with an
+  add to cart, so Shopify returns the whole cart in the same response.
+{%- endcomment -%}
+<script type="application/json" data-pb-cart-json>{{ cart | json }}</script>
+
+{% schema %}
+{
+  "name": "PB cart data",
+  "settings": []
+}
+{% endschema %}

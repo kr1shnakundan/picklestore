@@ -1,0 +1,94 @@
+{%- comment -%}
+  Purani Barni – reels carousel. The centre reel is large and plays muted;
+  the reels beside it are smaller and faded. It moves on by itself and goes
+  round without end (after the last reel the first one follows). Swipe on
+  phones, arrows on larger screens. Each reel is a Shopify-hosted video or a
+  direct .mp4 link. Script: initReels in assets/pb-sections.js.
+{%- endcomment -%}
+{%- assign s = section.settings -%}
+{%- liquid
+  assign ig_url = s.instagram_url
+  if ig_url == blank
+    assign ig_url = settings.social_instagram_link
+  endif
+-%}
+<section class="pb pb-sec pb-bg-{{ s.background }} rl" aria-label="{{ s.heading | escape }}">
+  <div class="pb-wrap">
+    {% render 'pb-section-head', eyebrow: s.eyebrow, heading: s.heading, text: s.text %}
+    {%- if section.blocks.size > 0 -%}
+      <div class="rl-wrap rl-wrap--{{ s.layout | default: 'overlap' }}" data-rl data-speed="{{ s.speed }}" data-layout="{{ s.layout | default: 'overlap' }}">
+        <button type="button" class="rl-nav rl-nav--prev" data-rl-prev aria-label="Previous reel"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button>
+        <div class="rl-stage" data-rl-stage>
+          {%- for block in section.blocks -%}
+            {%- assign b = block.settings -%}
+            <div class="rl-card is-paused" data-rl-card {{ block.shopify_attributes }}>
+              {%- if b.video != blank -%}
+                {{ b.video | video_tag: muted: true, playsinline: true, loop: true, preload: 'metadata', disablepictureinpicture: true, image_size: '600x' }}
+              {%- elsif b.video_link != blank -%}
+                <video src="{{ b.video_link }}" muted playsinline loop preload="metadata" disablepictureinpicture{% if b.poster != blank %} poster="{{ b.poster | image_url: width: 600 }}"{% endif %}></video>
+              {%- elsif b.poster != blank -%}
+                {{ b.poster | image_url: width: 600 | image_tag: loading: 'lazy', style: 'width:100%;height:100%;object-fit:cover', alt: '' }}
+              {%- else -%}
+                <div class="pb-ph" style="height:100%">Reel</div>
+              {%- endif -%}
+              <span class="rl-state" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M7 4l13 8-13 8z"/></svg></span>
+              <button type="button" class="rl-mute" data-rl-mute aria-label="Unmute" aria-pressed="false"><svg class="i-off" viewBox="0 0 24 24"><path d="M4 9h4l5-4v14l-5-4H4z"/><path d="M17 9l5 6M22 9l-5 6"/></svg><svg class="i-on" viewBox="0 0 24 24"><path d="M4 9h4l5-4v14l-5-4H4z"/><path d="M16.5 8.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12"/></svg></button>
+              {%- assign tag = b.tag | default: s.instagram_handle -%}
+              {%- if tag != blank -%}
+                {%- if ig_url != blank -%}
+                  <a class="rl-tag" href="{{ ig_url }}" target="_blank" rel="noopener">{{ tag }}</a>
+                {%- else -%}
+                  <span class="rl-tag">{{ tag }}</span>
+                {%- endif -%}
+              {%- endif -%}
+            </div>
+          {%- endfor -%}
+        </div>
+        <button type="button" class="rl-nav rl-nav--next" data-rl-next aria-label="Next reel"><svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></button>
+        <div class="rl-dots" data-rl-dots aria-hidden="true"></div>
+      </div>
+    {%- endif -%}
+    {%- if s.follow_label != blank and ig_url != blank -%}
+      <div class="rl-follow">
+        <a class="pb-btn" href="{{ ig_url }}" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><rect x="3.5" y="3.5" width="17" height="17" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.3" cy="6.7" r="1" fill="currentColor" stroke="none"/></svg>{{ s.follow_label }}</a>
+      </div>
+    {%- elsif s.follow_label != blank and request.design_mode -%}
+      <p class="pb-design-note">Add the Instagram link in this section (or in Theme settings › Social media) to show the Follow button.</p>
+    {%- endif -%}
+  </div>
+</section>
+
+{% schema %}
+{
+  "name": "PB Reels",
+  "tag": "div",
+  "class": "pb-section",
+  "settings": [
+    { "type": "text", "id": "eyebrow", "label": "Eyebrow", "default": "On every plate" },
+    { "type": "text", "id": "heading", "label": "Heading", "default": "Straight from our kitchen" },
+    { "type": "textarea", "id": "text", "label": "Text", "default": "Tap a reel to play or pause it." },
+    { "type": "header", "content": "Instagram" },
+    { "type": "text", "id": "instagram_handle", "label": "Handle shown on each reel", "default": "@puranibarni" },
+    { "type": "url", "id": "instagram_url", "label": "Instagram profile link", "info": "Used by the handle and the Follow button. Empty uses Theme settings › Social media." },
+    { "type": "text", "id": "follow_label", "label": "Follow button label", "default": "Follow on Instagram" },
+    { "type": "header", "content": "Layout and motion" },
+    { "type": "select", "id": "layout", "label": "Layout", "default": "overlap", "options": [ { "value": "overlap", "label": "Three reels, centre one in front" }, { "value": "row", "label": "Row of five, sides faded" } ] },
+    { "type": "range", "id": "speed", "label": "Seconds before the next reel", "min": 3, "max": 12, "step": 1, "default": 6 },
+    { "type": "select", "id": "background", "label": "Background", "default": "page", "options": [ { "value": "page", "label": "Page" }, { "value": "cream", "label": "Cream" }, { "value": "sand", "label": "Sand" }, { "value": "band", "label": "Band" } ] }
+  ],
+  "max_blocks": 9,
+  "blocks": [
+    {
+      "type": "reel",
+      "name": "Reel",
+      "settings": [
+        { "type": "video", "id": "video", "label": "Video", "info": "Vertical 9:16, under 30 seconds works best." },
+        { "type": "url", "id": "video_link", "label": "Or a direct .mp4 link" },
+        { "type": "image_picker", "id": "poster", "label": "Cover image (optional)" },
+        { "type": "text", "id": "tag", "label": "Text on this reel (optional)", "info": "Empty shows the Instagram handle." }
+      ]
+    }
+  ],
+  "presets": [ { "name": "PB Reels", "blocks": [ { "type": "reel" }, { "type": "reel" }, { "type": "reel" }, { "type": "reel" }, { "type": "reel" } ] } ]
+}
+{% endschema %}

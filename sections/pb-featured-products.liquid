@@ -1,0 +1,57 @@
+{%- comment -%} Purani Barni – product card grid ("Start with our favourites") {%- endcomment -%}
+{%- liquid
+  assign s = section.settings
+  assign source = s.collection
+  if source == blank or source.products_count == 0
+    assign source = collections.all
+  endif
+-%}
+<section class="pb pb-sec pb-bg-{{ s.background }}" id="{{ s.anchor | default: section.id }}">
+  <div class="pb-wrap">
+    {% render 'pb-section-head', eyebrow: s.eyebrow, heading: s.heading, text: s.text %}
+    <div class="pb-grid" style="--cols:{{ s.columns }}">
+      {%- if source.products_count > 0 -%}
+        {%- for product in source.products limit: s.limit -%}
+          {% render 'pb-product-card', product: product, show_size: s.show_size, section: section %}
+        {%- endfor -%}
+      {%- else -%}
+        {%- for i in (1..s.limit) -%}
+          <article class="pb-card">
+            <span class="pb-card__media"><span class="pb-ph">{{ 'product-1' | placeholder_svg_tag }}</span></span>
+            <div class="pb-card__body"><h3 class="pb-card__t">Choose a collection</h3><div class="pb-price"><b>₹0</b></div></div>
+          </article>
+        {%- endfor -%}
+      {%- endif -%}
+    </div>
+    {%- assign threshold_text = settings.pb_free_shipping | default: 0 | times: 100 | money_without_trailing_zeros -%}
+    {%- if s.ship_note != blank -%}
+      <p class="pb-ship">{% render 'pb-icon', name: 'ship' %}{{ s.ship_note | replace: '[threshold]', threshold_text }}</p>
+    {%- endif -%}
+    {%- if s.button_label != blank -%}
+      <div class="pb-more"><a class="pb-btn pb-btn--ghost" href="{{ s.button_url | default: s.collection.url | default: routes.all_products_collection_url }}">{{ s.button_label }}</a></div>
+    {%- endif -%}
+  </div>
+</section>
+
+{% schema %}
+{
+  "name": "PB Product grid",
+  "tag": "div",
+  "class": "pb-section",
+  "settings": [
+    { "type": "text", "id": "eyebrow", "label": "Eyebrow", "default": "Shop pickles" },
+    { "type": "text", "id": "heading", "label": "Heading", "default": "Start with our favourites." },
+    { "type": "textarea", "id": "text", "label": "Text", "default": "Each jar is made in small batches, so you can taste the difference." },
+    { "type": "collection", "id": "collection", "label": "Collection", "info": "Leave empty to show products from All products." },
+    { "type": "range", "id": "limit", "label": "Products to show", "min": 2, "max": 12, "step": 1, "default": 4 },
+    { "type": "range", "id": "columns", "label": "Columns on desktop", "min": 2, "max": 4, "step": 1, "default": 4 },
+    { "type": "checkbox", "id": "show_size", "label": "Show size (first variant, e.g. 200 g)", "default": true },
+    { "type": "text", "id": "ship_note", "label": "Shipping note", "info": "[threshold] becomes the free shipping amount from Theme settings > Free shipping.", "default": "Free shipping on orders above [threshold]" },
+    { "type": "text", "id": "button_label", "label": "Button label", "default": "View all pickles" },
+    { "type": "url", "id": "button_url", "label": "Button link", "info": "Defaults to the collection." },
+    { "type": "select", "id": "background", "label": "Background", "default": "page", "options": [ { "value": "page", "label": "Page" }, { "value": "cream", "label": "Cream" }, { "value": "sand", "label": "Sand" }, { "value": "band", "label": "Band" } ] },
+    { "type": "text", "id": "anchor", "label": "Anchor id (optional)", "default": "bestsellers", "info": "Lets buttons link to #bestsellers." }
+  ],
+  "presets": [{ "name": "PB Product grid" }]
+}
+{% endschema %}

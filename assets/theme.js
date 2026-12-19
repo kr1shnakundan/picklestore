@@ -205,7 +205,29 @@ document.addEventListener('DOMContentLoaded', function () {
       });
   }
 
+  /* Free shipping bar at the top of the drawer (threshold from theme settings) */
+  var shipBox = document.getElementById('PBGlobalCartShip');
+  function renderShipBar(cart) {
+    if (!shipBox) return;
+    var free = Number(shipBox.getAttribute('data-free')) || 0;
+    if (!free || !cart.item_count) { shipBox.hidden = true; return; }
+    var total = Number(cart.total_price) || 0;
+    var left = free - total;
+    shipBox.hidden = false;
+    shipBox.querySelector('[data-cart-shipbar]').style.width = Math.min(100, total / free * 100) + '%';
+    var msg = shipBox.querySelector('[data-cart-shipmsg]');
+    if (left > 0) msg.innerHTML = escapeHtml(shipBox.getAttribute('data-more')).replace('[amount]', '<b>' + formatMoney(left) + '</b>');
+    else msg.innerHTML = '<b>' + escapeHtml(shipBox.getAttribute('data-done')) + '</b>';
+  }
+
+  /* Cart images come back full size; ask the CDN for a small copy */
+  function sizedImage(url, width) {
+    if (!url || url.indexOf('width=') !== -1 || url.indexOf('data:') === 0) return url;
+    return url + (url.indexOf('?') === -1 ? '?' : '&') + 'width=' + width;
+  }
+
   function renderCart(cart) {
+    shownCart = cart;
     if (!cart._pending) confirmedCart = cart;
 
     /*
@@ -217,6 +239,7 @@ document.addEventListener('DOMContentLoaded', function () {
     */
 
     updateCartCount(cart.item_count || 0);
+    renderShipBar(cart);
     if (!cart._pending) showSavedNote(cart.note || "");
 
     if (
@@ -248,8 +271,10 @@ document.addEventListener('DOMContentLoaded', function () {
         'data-line',
         index + 1
       );
+      if (item.key) row.setAttribute('data-key', item.key);
+      if (item._pending && String(item.key || '').indexOf('pending-') === 0) row.classList.add('is-pending');
 
-      var image = item.image || '';
+      var image = sizedImage(item.image || '', 240);
       var variant = item.variant_title || '';
       var title =
         item.product_title ||
@@ -267,7 +292,7 @@ document.addEventListener('DOMContentLoaded', function () {
             image
               ? '<img src="' +
                 escapeHtml(image) +
-                '" alt="' +
+                '" width="120" height="120" decoding="async" alt="' +
                 escapeHtml(title) +
                 '">'
               : ''
@@ -298,7 +323,7 @@ document.addEventListener('DOMContentLoaded', function () {
 
           '<div class="pb-global-cart-item-price">' +
 
-            (item._pending ? 'Updating…' : formatMoney(item.final_line_price)) +
+            (item._pending && item.final_line_price == null ? 'Updating…' : formatMoney(item.final_line_price)) +
 
           '</div>' +
 
@@ -349,7 +374,7 @@ document.addEventListener('DOMContentLoaded', function () {
     });
 
     cartSubtotal.textContent =
-      cart._pending ? 'Updating…' : formatMoney(cart.total_price);
+      cart._pending && cart.total_price == null ? 'Updating…' : formatMoney(cart.total_price);
 
     if (noteInput && !noteDirty) {
       noteInput.value =
@@ -360,12 +385,17 @@ document.addEventListener('DOMContentLoaded', function () {
 
   // Cart mutations return the cart section in the same response.
   var confirmedCart = null;
+  var shownCart = null;
   var busy = false;
+  var inflight = 0;
+  var cartQueue = Promise.resolve();
   var revision = 0;
   var pageContent = document.getElementById('PBCartPageContent');
   var status = document.createElement('p');
   status.setAttribute('role', 'status');
   status.setAttribute('aria-live', 'polite');
+  /* For screen readers only: the drawer already shows the change */
+  status.style.cssText = 'position:absolute;width:1px;height:1px;margin:-1px;padding:0;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0';
   if (cartItems) cartItems.insertAdjacentElement('beforebegin', status);
   var pageStatus = status.cloneNode(false);
   if (pageContent) pageContent.insertAdjacentElement('beforebegin', pageStatus);
@@ -378,7 +408,9 @@ document.addEventListener('DOMContentLoaded', function () {
     busy = value;
     if (drawer) drawer.setAttribute('aria-busy', String(value));
     if (pageContent) pageContent.setAttribute('aria-busy', String(value));
-    document.querySelectorAll('[data-cart-action], .pb-cart-qty, .pb-remove-btn, .pb-checkout-btn').forEach(function (button) {
+    /* Quantity and remove buttons stay usable while a change is saving
+       (changes are queued); only checkout waits for the saved cart. */
+    document.querySelectorAll('.pb-checkout-btn').forEach(function (button) {
       button.disabled = value;
     });
   }
@@ -390,6 +422,13 @@ document.addEventListener('DOMContentLoaded', function () {
     var cart = JSON.parse(state.getAttribute('data-pb-cart-state'));
     if (!Array.isArray(cart.items)) return null;
     return {cart: cart, content: doc.getElementById('PBCartPageContent')};
+  }
+  function cartFromJsonSection(html) {
+    if (!html) return null;
+    var m = html.match(/<script[^>]*data-pb-cart-json[^>]*>([\s\S]*?)<\/script>/);
+    if (!m) return null;
+    var cart = JSON.parse(m[1]);
+    return Array.isArray(cart.items) ? cart : null;
   }
   function renderPageFallback(cart) {
     if (!pageContent) return;
@@ -436,13 +475,24 @@ document.addEventListener('DOMContentLoaded', function () {
   }
   function requestCart(path, payload) {
     var headers = {Accept: 'application/json'};
+    // The cart page section is only rendered when that page is open; elsewhere
+    // the light cart.js read is much faster.
+    var wantSection = !!pageContent;
+    /* cart/add.js only answers with the added line. Asking for the small
+       pb-cart-json section returns the whole cart in the same response,
+       so no second request (cart.js) is needed. */
+    var secs = [];
+    if (path === 'cart/add.js') secs.push('pb-cart-json');
+    if (wantSection && path !== 'cart/change.js') secs.push('main-cart');
     if (payload instanceof FormData) {
-      payload.set('sections', 'main-cart');
-      payload.set('sections_url', shopRoot() + 'cart');
+      if (secs.length) {
+        payload.set('sections', secs.join(','));
+        if (wantSection) payload.set('sections_url', shopRoot() + 'cart');
+      }
     } else {
-      if (path !== 'cart/change.js') {
-        payload.sections = ['main-cart'];
-        payload.sections_url = shopRoot() + 'cart';
+      if (secs.length) {
+        payload.sections = secs;
+        if (wantSection) payload.sections_url = shopRoot() + 'cart';
       }
       headers['Content-Type'] = 'application/json';
       payload = JSON.stringify(payload);
@@ -461,24 +511,56 @@ document.addEventListener('DOMContentLoaded', function () {
     var next = JSON.parse(JSON.stringify(cart));
     next._pending = true;
     if (path === 'cart/change.js') {
-      var index = Number(payload.line) - 1;
+      var index = payload.id != null
+        ? next.items.findIndex(function (item) { return item.key === payload.id; })
+        : Number(payload.line) - 1;
       if (!next.items[index]) return null;
       if (!payload.quantity) next.items.splice(index, 1);
-      else { next.items[index].quantity = payload.quantity; next.items[index]._pending = true; }
+      else {
+        var line = next.items[index];
+        var unit = line.final_price != null ? line.final_price : (line.quantity ? line.final_line_price / line.quantity : null);
+        line.quantity = payload.quantity; line._pending = true;
+        line.final_line_price = unit != null ? unit * payload.quantity : null;
+      }
     } else if (previews && previews.length) {
       previews.forEach(function (preview) {
         var existing = next.items.find(function (item) {
           return String(item.variant_id || item.id) === String(preview.id) &&
             !item.selling_plan_allocation && !Object.keys(item.properties || {}).length && !preview.hasProperties;
         });
-        if (existing) { existing.quantity += preview.quantity; existing._pending = true; }
-        else next.items.unshift(Object.assign({}, preview, {key: 'pending-' + preview.id, variant_id: preview.id, _pending: true}));
+        if (existing) {
+          var each = existing.final_price != null ? existing.final_price : existing.final_line_price / existing.quantity;
+          existing.quantity += preview.quantity; existing._pending = true;
+          existing.final_line_price = each * existing.quantity;
+        } else {
+          next.items.unshift(Object.assign({}, preview, {
+            key: 'pending-' + preview.id, variant_id: preview.id, _pending: true,
+            final_price: preview.price != null ? preview.price : null,
+            final_line_price: preview.price != null ? preview.price * preview.quantity : null
+          }));
+        }
       });
     } else return null;
     next.item_count = next.items.reduce(function (sum, item) { return sum + item.quantity; }, 0);
+    var known = next.items.every(function (item) { return item.final_line_price != null && !isNaN(item.final_line_price); });
+    next.total_price = known ? next.items.reduce(function (sum, item) { return sum + Number(item.final_line_price); }, 0) : null;
     return next;
   }
   function formPreview(form, data) {
+    var hasProps = Array.from(data.keys()).some(function (key) { return key.indexOf('properties[') === 0 || key === 'selling_plan'; });
+    // pb-* forms carry their own preview data, so the drawer can show the
+    // new line instantly while Shopify confirms it.
+    var info = form.querySelector('script[data-pb-preview]');
+    if (info) {
+      try {
+        var p = JSON.parse(info.textContent);
+        var v = (p.variants || {})[String(data.get('id'))] || {};
+        return [{id: data.get('id'), quantity: Number(data.get('quantity')) || 1,
+          product_title: p.title, variant_title: v.title || '',
+          image: v.image || p.image || '', url: p.url || '#',
+          price: v.price != null ? Number(v.price) : null, hasProperties: hasProps}];
+      } catch (e) {}
+    }
     var card = form.closest('article');
     if (!card) return null;
     var title = card.querySelector('[class$="__title"]');
@@ -488,60 +570,94 @@ document.addEventListener('DOMContentLoaded', function () {
     return [{id: data.get('id'), quantity: Number(data.get('quantity')), product_title: title.textContent.trim(),
       image: image ? image.src : '', url: link.href, hasProperties: Array.from(data.keys()).some(function (key) { return key.indexOf('properties[') === 0 || key === 'selling_plan'; })}];
   }
+  /* Every cart change shows on screen at once. Requests then go to Shopify
+     one after another (a queue), and the saved cart is shown when the last
+     one is back, so quick clicks are never blocked or lost. */
   function commitCart(path, payload, openAfter, message, previews) {
-    if (busy) return Promise.reject(new Error('Please wait for the current cart update.'));
     revision++;
-    var previous = confirmedCart;
-    var previousPage = pageContent ? pageContent.innerHTML : null;
-    setBusy(true);
-    var pending = pendingCart(previous, path, payload, previews);
+    var pending = pendingCart(shownCart || confirmedCart, path, payload, previews);
     if (pending) applyCart(pending);
     if (openAfter) openCartDrawer();
     announce(pending ? 'Saving cart…' : message);
-    var changed = false;
-    return requestCart(path, payload).then(function (data) {
-      changed = true;
-      var section = null;
-      try { section = cartStateFromSection(data.sections && data.sections['main-cart']); } catch (error) {}
-      if (section) { applyCart(section.cart, section.content); return section.cart; }
-      if (typeof data.item_count === 'number') { applyCart(data); return data; }
-      return getCart().then(function (cart) { applyCart(cart); return cart; });
-    }).then(function (cart) {
-      announce('');
+    inflight++;
+    setBusy(true);
+    var sectionContent = null;
+    var run = function () {
+      var previousPage = pageContent ? pageContent.innerHTML : null;
+      var changed = false;
+      return requestCart(path, payload).then(function (data) {
+        changed = true;
+        var section = null;
+        try { section = cartStateFromSection(data.sections && data.sections['main-cart']); } catch (error) {}
+        if (section) { sectionContent = section.content; return section.cart; }
+        var fromJson = null;
+        try { fromJson = cartFromJsonSection(data.sections && data.sections['pb-cart-json']); } catch (error) {}
+        if (fromJson) return fromJson;
+        if (typeof data.item_count === 'number') return data;
+        return getCart();
+      }).catch(function (error) {
+        if (pageContent && previousPage !== null && !changed) pageContent.innerHTML = previousPage;
+        error.changed = changed;
+        throw error;
+      });
+    };
+    var job = cartQueue.then(run, run);
+    cartQueue = job.catch(function () {});
+    return job.then(function (cart) {
+      inflight--;
+      confirmedCart = cart;
+      // Later changes are still on screen; only show the saved cart once all are back.
+      if (!inflight) { applyCart(cart, sectionContent); announce(''); setBusy(false); }
       document.dispatchEvent(new CustomEvent('pb:cart:updated', {detail: cart}));
       return cart;
-    }).catch(function (error) {
-      // Restore rejected optimistic changes; never retry a mutation automatically.
-      if (previous) renderCart(previous);
-      if (pageContent && previousPage !== null) pageContent.innerHTML = previousPage;
-      if (error.rejected) { announce(error.message); throw error; }
-      // A lost response may still have changed Shopify's cart. Reconcile by reading it.
+    }, function (error) {
+      inflight--;
+      // Never retry a change by itself. Read the saved cart and show it.
       return getCart().then(function (cart) {
-        applyCart(cart);
-        announce(changed ? '' : 'Connection interrupted. The cart now shows the saved items.');
-        if (!changed) throw error;
+        confirmedCart = cart;
+        if (!inflight) { applyCart(cart); setBusy(false); }
+        if (error.rejected) { announce(error.message); throw error; }
+        announce(error.changed ? '' : 'Connection interrupted. The cart now shows the saved items.');
+        if (!error.changed) throw error;
         return cart;
       }, function () {
+        if (!inflight) { if (confirmedCart) applyCart(confirmedCart); setBusy(false); }
         announce('Could not confirm the update. Refresh the cart before trying again.');
         throw error;
       });
-    }).finally(function () { setBusy(false); });
+    });
   }
   function addForm(form) {
     var data = new FormData(form);
     if (!data.get('id')) return Promise.reject(new Error('Please select a product option.'));
     data.set('quantity', String(Math.max(1, Math.floor(Number(data.get('quantity')) || 1))));
-    return commitCart('cart/add.js', data, true, 'Adding to cart…', formPreview(form, data));
+    var previews = formPreview(form, data);
+    return commitCart('cart/add.js', data, true, 'Adding to cart…', previews);
   }
   window.PBCart = {
     refresh: refreshCart,
     addItems: function (items, openAfter, previews) { return commitCart('cart/add.js', {items: items}, openAfter !== false, 'Adding to cart…', previews); }
   };
+  // Every link to the cart (header icon, menu, anywhere) opens the drawer.
+  document.addEventListener('click', function (event) {
+    if (!drawer || event.defaultPrevented || event.button !== 0 || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
+    var link = event.target.closest('a[href]');
+    if (!link) return;
+    var url;
+    try { url = new URL(link.href, location.href); } catch (e) { return; }
+    var isCart = link.hasAttribute('data-cart-drawer-open') ||
+      (url.origin === location.origin && url.pathname.replace(/\/$/, '') === (shopRoot() + 'cart').replace(/\/$/, '') && !url.search);
+    if (!isCart) return;
+    event.preventDefault();
+    var menuClose = document.querySelector('.mobile-menu.is-open [data-mobile-menu-close]');
+    if (menuClose) menuClose.click();
+    refreshCart(true).catch(function () {});
+  });
   if (cartClose) cartClose.addEventListener('click', closeCartDrawer);
   if (cartOverlay) cartOverlay.addEventListener('click', closeCartDrawer);
   document.addEventListener('keydown', function (event) { if (event.key === 'Escape') closeCartDrawer(); });
 
-  // Normal cart links navigate to the full page; additions open the popup.
+  // Additions open the drawer.
   document.addEventListener('submit', function (event) {
     var form = event.target.closest('form');
     if (!form || !form.querySelector('[name="id"]') ||
@@ -550,30 +666,56 @@ document.addEventListener('DOMContentLoaded', function () {
     if (!button) return;
     event.preventDefault();
     event.stopImmediatePropagation();
-    if (busy || button.disabled) return;
-    var label = button.textContent;
-    button.disabled = true;
-    button.textContent = 'ADDING…';
+    if (button.disabled || button.getAttribute('aria-busy') === 'true') return;
+    var label = button.innerHTML;
+    button.setAttribute('aria-busy', 'true');
+    button.classList.add('is-adding');
+    button.innerHTML = '<span>Adding…</span>';
     addForm(form).catch(function (error) {
       var message = form.querySelector('.pb-product-message');
       if (message) message.textContent = error.message;
-    }).finally(function () { button.disabled = false; button.textContent = label; });
+    }).finally(function () {
+      button.innerHTML = label;
+      button.removeAttribute('aria-busy');
+      button.classList.remove('is-adding');
+      form.dispatchEvent(new CustomEvent('pb:cart:added', {bubbles: true}));
+    });
   }, true);
 
+  /* + / − / Remove: the drawer changes straight away. Quick taps on the
+     same line are combined into one request a moment after the last tap. */
+  var qtyWanted = {};
+  var qtyTimer = {};
   document.addEventListener('click', function (event) {
     var button = event.target.closest('[data-cart-action], .pb-cart-qty, .pb-remove-btn');
     if (!button) return;
     var row = button.closest('.pb-global-cart-item, .pb-cart-row');
     if (!row) return;
     event.preventDefault();
-    if (busy) return;
-    var value = row.querySelector('.pb-global-cart-quantity span, .pb-cart-qty-value');
-    var quantity = Number(value ? value.textContent : 1);
+    var key = row.getAttribute('data-key') || row.getAttribute('data-cart-key');
     var action = button.getAttribute('data-cart-action');
     var remove = action === 'remove' || button.classList.contains('pb-remove-btn');
     var delta = action ? (action === 'increase' ? 1 : -1) : Number(button.getAttribute('data-delta'));
-    var line = Number(row.getAttribute('data-line') || row.getAttribute('data-cart-line'));
-    commitCart('cart/change.js', {line: line, quantity: remove ? 0 : Math.max(0, quantity + delta)}, false, remove ? 'Removing item…' : 'Updating cart…').catch(function () {});
+    if (!key || key.indexOf('pending-') === 0) {
+      // Line not saved yet (just added): fall back to its line number once saved.
+      if (key && key.indexOf('pending-') === 0) return;
+      var line = Number(row.getAttribute('data-line') || row.getAttribute('data-cart-line'));
+      var shownQty = Number((row.querySelector('.pb-global-cart-quantity span, .pb-cart-qty-value') || {}).textContent || 1);
+      commitCart('cart/change.js', {line: line, quantity: remove ? 0 : Math.max(0, shownQty + delta)}, false, remove ? 'Removing item…' : 'Updating cart…').catch(function () {});
+      return;
+    }
+    var items = (shownCart && shownCart.items) || [];
+    var item = items.find(function (entry) { return entry.key === key; });
+    var current = item ? item.quantity : Number((row.querySelector('.pb-global-cart-quantity span, .pb-cart-qty-value') || {}).textContent || 1);
+    var wanted = remove ? 0 : Math.max(0, current + delta);
+    qtyWanted[key] = wanted;
+    var preview = pendingCart(shownCart || confirmedCart, 'cart/change.js', {id: key, quantity: wanted});
+    if (preview) applyCart(preview);
+    clearTimeout(qtyTimer[key]);
+    qtyTimer[key] = setTimeout(function () {
+      delete qtyTimer[key];
+      commitCart('cart/change.js', {id: key, quantity: qtyWanted[key]}, false, wanted ? 'Updating cart…' : 'Removing item…').catch(function () {});
+    }, wanted === 0 ? 0 : 300);
   });
   document.addEventListener('click', function (event) {
     if (busy && event.target.closest('a[href$="/checkout"]')) { event.preventDefault(); announce('Please wait for the cart update.'); }
@@ -593,6 +735,15 @@ document.addEventListener('DOMContentLoaded', function () {
       history.replaceState(restoredState, '', location.href);
     }
     if (!busy) refreshCart(false).catch(function () {});
+  });
+  /* Add-to-cart taps made before this script was ready were held by the
+     small script in snippets/pb-head.liquid. Send them now. */
+  window.PBCartReady = true;
+  (window.__pbEarlyAdds || []).splice(0).forEach(function (form) {
+    var b = form.querySelector('.is-early');
+    if (b) b.classList.remove('is-early');
+    if (form.requestSubmit) form.requestSubmit();
+    else form.dispatchEvent(new Event('submit', {bubbles: true, cancelable: true}));
   });
   var initial = document.querySelector('[data-pb-cart-state]');
   if (initial) {

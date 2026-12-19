@@ -1,0 +1,56 @@
+{%- comment -%}
+  Purani Barni – story rows: a large framed photo with a text card that
+  overlaps it. Each Row block is one row; every second row is mirrored
+  (photo on the right). On phones the card sits over the bottom of the photo.
+{%- endcomment -%}
+{%- assign s = section.settings -%}
+<section class="pb pb-sec pb-bg-{{ s.background }} st" aria-label="{{ section.blocks.first.settings.eyebrow | default: 'Our story' | escape }}">
+  <div class="pb-wrap st__rows">
+    {%- for block in section.blocks -%}
+      {%- assign b = block.settings -%}
+      <div class="st-row{% if forloop.index0 == 1 or forloop.index0 == 3 or forloop.index0 == 5 %} st-row--flip{% endif %}" {{ block.shopify_attributes }}>
+        <div class="st-ph">
+          {%- if b.image != blank -%}
+            {{ b.image | image_url: width: 1600 | image_tag: loading: 'lazy', sizes: '(min-width: 860px) 58vw, 100vw', widths: '600, 900, 1200, 1600', alt: b.image.alt | default: b.heading }}
+          {%- else -%}
+            <div class="pb-ph" style="height:100%">Photo</div>
+          {%- endif -%}
+        </div>
+        <div class="st-card">
+          {%- if b.eyebrow != blank -%}<p class="pb-eyebrow pb-eyebrow--left">{{ b.eyebrow }}</p>{%- endif -%}
+          {%- if b.heading != blank -%}<h2 class="pb-h2">{{ b.heading }}</h2>{%- endif -%}
+          <svg class="st-card__div" viewBox="0 0 38 10" fill="currentColor" aria-hidden="true"><circle cx="3" cy="5" r="1.4"/><circle cx="9" cy="5" r="1.8"/><path d="M19 0l5 5-5 5-5-5z"/><circle cx="29" cy="5" r="1.8"/><circle cx="35" cy="5" r="1.4"/></svg>
+          {%- if b.text != blank -%}<p>{{ b.text }}</p>{%- endif -%}
+          {%- if b.button_label != blank -%}<a class="pb-btn" href="{{ b.button_url | default: '/pages/about-us' }}">{{ b.button_label }}</a>{%- endif -%}
+        </div>
+      </div>
+    {%- endfor -%}
+  </div>
+</section>
+
+{% schema %}
+{
+  "name": "PB Story rows",
+  "tag": "div",
+  "class": "pb-section",
+  "settings": [
+    { "type": "select", "id": "background", "label": "Background", "default": "cream", "options": [ { "value": "page", "label": "Page" }, { "value": "cream", "label": "Cream" }, { "value": "sand", "label": "Sand" }, { "value": "band", "label": "Band" } ] }
+  ],
+  "max_blocks": 4,
+  "blocks": [
+    {
+      "type": "row",
+      "name": "Row",
+      "settings": [
+        { "type": "image_picker", "id": "image", "label": "Photo" },
+        { "type": "text", "id": "eyebrow", "label": "Eyebrow", "default": "Our story" },
+        { "type": "text", "id": "heading", "label": "Heading", "default": "The jar that made the pickle better." },
+        { "type": "textarea", "id": "text", "label": "Text", "default": "In an Indian home, the Purani Barni — the old ceramic jar — was sacred to the kitchen, sealed with cloth, aging with the seasons. It didn't just store pickle, it improved it." },
+        { "type": "text", "id": "button_label", "label": "Button label", "default": "Read our story" },
+        { "type": "url", "id": "button_url", "label": "Button link" }
+      ]
+    }
+  ],
+  "presets": [ { "name": "PB Story rows", "blocks": [ { "type": "row" } ] } ]
+}
+{% endschema %}

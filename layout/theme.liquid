@@ -115,6 +115,9 @@
 
   {% render 'rapid-search-settings' %}
 
+  {%- comment -%} Purani Barni redesign: styles and script for the pb-* sections {%- endcomment -%}
+  {% render 'pb-head' %}
+
 
   <!-- =====================================================
        FIXED HEADER SYSTEM
@@ -223,7 +226,9 @@
     html,
     body {
 
+      /* clip (not hidden) so position: sticky keeps working */
       overflow-x: hidden !important;
+      overflow-x: clip !important;
 
     }
 
@@ -262,22 +267,17 @@
 
 
   <!-- =====================================================
-       ANNOUNCEMENT BAR
-       
-       This stays ABOVE the fixed header initially.
-  ====================================================== -->
-
-  {% section 'announcement-bar' %}
-
-
-  <!-- =====================================================
-       FIXED HEADER
+       FIXED HEADER (announcement bar + header)
+       The announcement bar sits inside the fixed wrapper so the
+       header no longer covers it.
   ====================================================== -->
 
   <div
     class="site-header-fixed-wrapper"
     id="SiteHeaderFixed"
   >
+
+    {% section 'announcement-bar' %}
 
     {% section 'header' %}
 
@@ -371,7 +371,7 @@
            */
 
           var height =
-            header.getBoundingClientRect().height;
+            wrapper.getBoundingClientRect().height;
 
 
           root.style.setProperty(
@@ -495,7 +495,7 @@
             );
 
 
-          observer.observe(header);
+          observer.observe(wrapper);
 
         }
 

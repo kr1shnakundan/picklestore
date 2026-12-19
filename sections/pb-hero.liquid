@@ -1,0 +1,42 @@
+{%- comment -%} Purani Barni – homepage hero (full-bleed photo, copy on the left with a cream fade) {%- endcomment -%}
+<section class="pb pb-hero{% if section.settings.image == blank %} pb-hero--noimg{% endif %}" style="--pb-pos:{{ section.settings.image_position | default: '70% 30%' }}">
+  {%- if section.settings.image != blank -%}
+    {%- if section.settings.mobile_image != blank -%}
+      <picture>
+        <source media="(max-width: 760px)" srcset="{{ section.settings.mobile_image | image_url: width: 900 }} 900w, {{ section.settings.mobile_image | image_url: width: 1400 }} 1400w" sizes="100vw">
+        {{ section.settings.image | image_url: width: 2400 | image_tag: class: 'pb-hero__img', loading: 'eager', fetchpriority: 'high', sizes: '100vw', widths: '900, 1400, 1800, 2400', alt: section.settings.image.alt | default: section.settings.heading }}
+      </picture>
+    {%- else -%}
+      {{ section.settings.image | image_url: width: 2400 | image_tag: class: 'pb-hero__img', loading: 'eager', fetchpriority: 'high', sizes: '100vw', widths: '900, 1400, 1800, 2400', alt: section.settings.image.alt | default: section.settings.heading }}
+    {%- endif -%}
+  {%- endif -%}
+  <div class="pb-hero__in">
+    <div class="pb-hero__copy">
+      {%- if section.settings.eyebrow != blank -%}<p class="pb-eyebrow pb-eyebrow--left">{{ section.settings.eyebrow }}</p>{%- endif -%}
+      {%- if section.settings.heading != blank -%}<h1>{{ section.settings.heading }}</h1>{%- endif -%}
+      {%- if section.settings.text != blank -%}<p>{{ section.settings.text }}</p>{%- endif -%}
+      {%- if section.settings.button_label != blank -%}
+        <a class="pb-btn" href="{{ section.settings.button_url | default: routes.all_products_collection_url }}">{{ section.settings.button_label }}</a>
+      {%- endif -%}
+    </div>
+  </div>
+</section>
+
+{% schema %}
+{
+  "name": "PB Hero",
+  "tag": "div",
+  "class": "pb-section",
+  "settings": [
+    { "type": "image_picker", "id": "image", "label": "Image", "info": "Wide photo, at least 2400 px. The subject should sit on the right." },
+    { "type": "image_picker", "id": "mobile_image", "label": "Mobile image (optional)" },
+    { "type": "text", "id": "image_position", "label": "Image focus (x% y%)", "default": "70% 30%" },
+    { "type": "text", "id": "eyebrow", "label": "Eyebrow", "default": "Traditional handmade pickles" },
+    { "type": "text", "id": "heading", "label": "Heading", "default": "A Taste of Homemade Tradition, in Every Jar." },
+    { "type": "textarea", "id": "text", "label": "Text", "default": "Small-batch pickles inspired by traditional family recipes and made with carefully selected ingredients." },
+    { "type": "text", "id": "button_label", "label": "Button label", "default": "Shop Bestsellers" },
+    { "type": "url", "id": "button_url", "label": "Button link" }
+  ],
+  "presets": [{ "name": "PB Hero" }]
+}
+{% endschema %}

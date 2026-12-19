@@ -1,3 +1,7 @@
+{%- liquid
+  assign product_menu_coll = section.settings.product_menu_collection
+  assign product_menu_limit = section.settings.product_menu_limit | default: 8
+-%}
 <header
   class="site-header"
   data-header
@@ -44,12 +48,34 @@
         <ul class="site-header__nav">
 
           {% for link in section.settings.menu.links %}
+          {%- liquid
+            assign dd_products = false
+            if link.type == 'collection_link' and link.object != blank
+              if product_menu_coll != blank
+                if link.object.id == product_menu_coll.id
+                  assign dd_products = true
+                endif
+              else
+                assign link_lc = link.title | downcase
+                if link_lc contains 'combo'
+                  assign dd_products = true
+                endif
+              endif
+            endif
+            assign has_dd = false
+            if link.links != blank or dd_products
+              assign has_dd = true
+            endif
+          -%}
 
             <li
               class="
                 site-header__nav-item
-                {% if link.links != blank %}
+                {% if has_dd %}
                   has-dropdown
+                {% endif %}
+                {% if dd_products %}
+                  has-product-dropdown
                 {% endif %}
               "
             >
@@ -64,7 +90,7 @@
                 </span>
 
 
-                {% if link.links != blank %}
+                {% if has_dd %}
 
                   <svg
                     class="nav-chevron"
@@ -91,12 +117,22 @@
               </a>
 
 
-              {% if link.links != blank %}
+              {% if has_dd %}
 
                 <div class="site-header__dropdown">
 
                   <ul class="site-header__dropdown-list">
 
+                    {% if dd_products %}
+                      {% for p in link.object.products limit: product_menu_limit %}
+                        <li>
+                          <a href="{{ p.url }}" class="site-header__dropdown-link">{{ p.title }}</a>
+                        </li>
+                      {% endfor %}
+                      <li>
+                        <a href="{{ link.url }}" class="site-header__dropdown-link site-header__dropdown-link--all">{{ section.settings.product_menu_all_label | default: 'View all' }}</a>
+                      </li>
+                    {% else %}
                     {% for childlink in link.links %}
 
                       <li>
@@ -111,6 +147,7 @@
                       </li>
 
                     {% endfor %}
+                    {% endif %}
 
                   </ul>
 
@@ -213,6 +250,7 @@
       <a
         href="{{ routes.cart_url }}"
         class="header-action header-cart"
+        data-cart-drawer-open
         aria-label="Cart"
       >
 
@@ -315,6 +353,25 @@
         <ul class="mobile-menu__list">
 
           {% for link in section.settings.menu.links %}
+          {%- liquid
+            assign dd_products = false
+            if link.type == 'collection_link' and link.object != blank
+              if product_menu_coll != blank
+                if link.object.id == product_menu_coll.id
+                  assign dd_products = true
+                endif
+              else
+                assign link_lc = link.title | downcase
+                if link_lc contains 'combo'
+                  assign dd_products = true
+                endif
+              endif
+            endif
+            assign has_dd = false
+            if link.links != blank or dd_products
+              assign has_dd = true
+            endif
+          -%}
 
             <li class="mobile-menu__item">
 
@@ -328,7 +385,7 @@
                 </a>
 
 
-                {% if link.links != blank %}
+                {% if has_dd %}
 
                   <button
                     type="button"
@@ -362,10 +419,20 @@
               </div>
 
 
-              {% if link.links != blank %}
+              {% if has_dd %}
 
                 <ul class="mobile-submenu">
 
+                  {% if dd_products %}
+                    {% for p in link.object.products limit: product_menu_limit %}
+                      <li>
+                        <a href="{{ p.url }}" class="mobile-submenu__link">{{ p.title }}</a>
+                      </li>
+                    {% endfor %}
+                    <li>
+                      <a href="{{ link.url }}" class="mobile-submenu__link mobile-submenu__link--all">{{ section.settings.product_menu_all_label | default: 'View all' }}</a>
+                    </li>
+                  {% else %}
                   {% for childlink in link.links %}
 
                     <li>
@@ -380,6 +447,7 @@
                     </li>
 
                   {% endfor %}
+                  {% endif %}
 
                 </ul>
 
@@ -409,10 +477,11 @@
       <a
         href="{{ routes.cart_url }}"
         class="mobile-menu__footer-link"
+        data-cart-drawer-open
       >
         Cart
         <span>
-          ({{ cart.item_count }})
+          (<span data-cart-count>{{ cart.item_count }}</span>)
         </span>
       </a>
 
@@ -490,9 +559,9 @@
   display: grid;
 
   grid-template-columns:
-    1fr
+    minmax(0, 1fr)
     auto
-    1fr;
+    minmax(0, 1fr);
 
   align-items: center;
 
@@ -1297,6 +1366,107 @@
 
 }
 
+
+/* =========================================================
+   COMPACT: when the menu no longer fits beside the centred
+   logo, switch to the menu button (set by the script below)
+========================================================= */
+
+/* theme.css sets .site-header .page-width to flex and gives the logo
+   flex:1, which pushed the logo off centre. Keep the three-column grid. */
+.site-header .site-header__inner.page-width {
+  display: grid;
+  justify-content: initial;
+}
+
+.site-header .site-header__logo {
+  flex: none;
+}
+
+.site-header__desktop-nav {
+  min-width: 0;
+  justify-self: stretch;
+}
+
+.site-header__nav {
+  width: max-content;
+}
+
+/* theme.css (older styles) turns the nav into a slide-out panel under
+   900px. This header has its own mobile menu, so undo that here. */
+@media screen and (min-width: 750px) {
+  .site-header .site-header__desktop-nav .site-header__nav {
+    position: static;
+    flex-direction: row;
+    height: auto;
+    width: max-content;
+    padding: 0;
+    background: none;
+    box-shadow: none;
+    transition: none;
+  }
+
+  .site-header .site-header__desktop-nav .site-header__nav > li {
+    padding: 0;
+    border: 0;
+    width: auto;
+  }
+}
+
+.site-header.is-compact .header-mobile-toggle {
+  display: flex;
+  grid-column: 1;
+  grid-row: 1;
+  justify-self: start;
+}
+
+.site-header.is-compact .site-header__desktop-nav {
+  display: none;
+}
+
+/* Menu on its own centred row under the logo (wide screens) */
+.site-header.is-stacked .site-header__inner {
+  row-gap: 0;
+  min-height: 0;
+  padding-top: 16px;
+}
+
+.site-header.is-stacked .site-header__nav-link {
+  padding: 14px 0 16px;
+}
+
+.site-header.is-stacked .site-header__desktop-nav {
+  grid-column: 1 / -1;
+  grid-row: 2;
+  justify-self: center;
+  padding: 4px 0 0;
+}
+
+.site-header.is-stacked .site-header__nav {
+  margin: 0 auto;
+}
+
+.site-header.is-measuring .site-header__desktop-nav {
+  display: block;
+  visibility: hidden;
+}
+
+.site-header.is-measuring .header-mobile-toggle {
+  display: none;
+}
+
+.site-header__dropdown-link--all,
+.mobile-submenu__link--all {
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.has-product-dropdown .site-header__dropdown {
+  max-height: min(70vh, 520px);
+  overflow-y: auto;
+}
+
 </style>
 
 
@@ -1524,6 +1694,44 @@
 </script>
 
 
+
+<script>
+  /* Keep the logo centred: if the menu links no longer fit in their
+     column, show the menu button instead of squeezing the logo. */
+  (function () {
+    function fit() {
+      var header = document.querySelector('[data-header]');
+      if (!header) return;
+      var nav = header.querySelector('.site-header__desktop-nav');
+      var items = nav ? nav.querySelectorAll('.site-header__nav-item') : [];
+      if (!items.length) return;
+      header.classList.add('is-measuring');
+      header.classList.remove('is-compact', 'is-stacked');
+      var room = nav.getBoundingClientRect().width;
+      var first = items[0].getBoundingClientRect();
+      var last = items[items.length - 1].getBoundingClientRect();
+      var need = last.right - first.left;
+      var full = header.querySelector('.site-header__inner').clientWidth - 40;
+      header.classList.remove('is-measuring');
+      var mobile = window.matchMedia('(max-width: 749px)').matches;
+      var wide = window.matchMedia('(min-width: 1000px)').matches;
+      var tooWide = !mobile && need > room + 1;
+      /* Wide screens: put the menu on its own row under the logo.
+         Smaller screens: use the menu button. */
+      var stack = tooWide && wide && need <= full;
+      header.classList.toggle('is-stacked', stack);
+      header.classList.toggle('is-compact', tooWide && !stack);
+    }
+    var t;
+    function soon() { clearTimeout(t); t = setTimeout(fit, 60); }
+    if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', fit); else fit();
+    window.addEventListener('resize', soon);
+    window.addEventListener('load', fit);
+    if (document.fonts && document.fonts.ready) document.fonts.ready.then(fit);
+    document.addEventListener('shopify:section:load', soon);
+  })();
+</script>
+
 {% schema %}
 
 {
@@ -1542,6 +1750,30 @@
       "id": "menu",
       "label": "Navigation menu",
       "default": "main-menu"
+    },
+
+    {
+      "type": "collection",
+      "id": "product_menu_collection",
+      "label": "Collection whose products show in its dropdown",
+      "info": "When a top-level menu link points to this collection, its dropdown lists the collection's products. If empty, any top-level collection link with \"combo\" in its name does this."
+    },
+
+    {
+      "type": "range",
+      "id": "product_menu_limit",
+      "label": "Products in that dropdown",
+      "min": 3,
+      "max": 20,
+      "step": 1,
+      "default": 8
+    },
+
+    {
+      "type": "text",
+      "id": "product_menu_all_label",
+      "label": "Last link in that dropdown",
+      "default": "View all"
     },
 
     {

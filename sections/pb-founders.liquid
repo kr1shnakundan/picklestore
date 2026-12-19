@@ -1,0 +1,60 @@
+{%- comment -%}
+  Purani Barni – founders: tall video card (play on click) beside a quote and signature.
+  The video is uploaded in the theme editor (Shopify-hosted), so it plays right
+  here on the page with no outside player or pop-out link.
+{%- endcomment -%}
+{%- assign s = section.settings -%}
+{%- liquid
+  assign poster = s.poster
+  if poster == blank and s.video != blank
+    assign poster = s.video.preview_image
+  endif
+-%}
+<section class="pb pb-sec pb-bg-{{ s.background }} fd" aria-label="{{ s.eyebrow | escape }}">
+  <div class="pb-wrap fd__grid">
+    <div class="fd-reel" data-fd-reel>
+      {%- if s.video != blank -%}
+        <template>{{ s.video | video_tag: controls: true, playsinline: true, preload: 'metadata', controlslist: 'nodownload noplaybackrate noremoteplayback', disablepictureinpicture: true, image_size: '720x', style: 'position:absolute;inset:0;width:100%;height:100%;object-fit:cover' }}</template>
+      {%- endif -%}
+      <button type="button" class="fd-play" data-fd-play aria-label="Play the video: {{ s.play_title | escape }}"{% if poster != blank %} style="background:linear-gradient(rgba(93,23,31,.35),rgba(93,23,31,.55)),url('{{ poster | image_url: width: 720 }}') center/cover"{% endif %}{% if s.video == blank %} disabled{% endif %}>
+        <span class="fd-play__ring"><svg viewBox="0 0 24 24"><path d="M6 4l14 8-14 8z"/></svg></span>
+        {%- if s.play_title != blank -%}<b>{{ s.play_title }}</b>{%- endif -%}
+        {%- if s.play_small != blank -%}<small>{{ s.play_small }}</small>{%- endif -%}
+        {%- if s.video == blank and request.design_mode -%}<small>Add a video in the section settings</small>{%- endif -%}
+      </button>
+    </div>
+    <div class="fd-copy">
+      {%- if s.eyebrow != blank -%}<p class="pb-eyebrow pb-eyebrow--left">{{ s.eyebrow }}</p>{%- endif -%}
+      {%- if s.quote != blank -%}<blockquote class="fd-quote">{{ s.quote }}</blockquote>{%- endif -%}
+      {%- if s.who != blank -%}<p class="fd-who">{{ s.who }}</p>{%- endif -%}
+      {%- if s.signature != blank -%}<p class="fd-sign">{{ s.signature }}</p>{%- endif -%}
+      {%- if s.text != blank -%}<p>{{ s.text }}</p>{%- endif -%}
+      {%- if s.button_label != blank -%}<a class="pb-btn pb-btn--ghost" href="{{ s.button_url | default: '/pages/about-us' }}">{{ s.button_label }}</a>{%- endif -%}
+    </div>
+  </div>
+</section>
+
+{% schema %}
+{
+  "name": "PB Founders",
+  "tag": "div",
+  "class": "pb-section",
+  "settings": [
+    { "type": "header", "content": "Video" },
+    { "type": "video", "id": "video", "label": "Founders video", "info": "Upload the reel here. It plays on the page itself, with no outside player or pop-out link." },
+    { "type": "image_picker", "id": "poster", "label": "Cover image (optional)", "info": "Without one the video's own cover frame is used." },
+    { "type": "text", "id": "play_title", "label": "Play card title", "default": "Meet Sheetal & Disha" },
+    { "type": "text", "id": "play_small", "label": "Play card small text", "default": "Watch our story" },
+    { "type": "header", "content": "Text" },
+    { "type": "text", "id": "eyebrow", "label": "Eyebrow", "default": "Meet the founders" },
+    { "type": "textarea", "id": "quote", "label": "Quote", "default": "Instead of building something new, we chose to preserve something timeless, and intentionally old." },
+    { "type": "text", "id": "who", "label": "Role line", "default": "Founders, Purani Barni" },
+    { "type": "text", "id": "signature", "label": "Handwritten signature", "default": "Sheetal & Disha" },
+    { "type": "textarea", "id": "text", "label": "Text", "default": "In a world that is always rushing, food is the one thing that brings us back to ourselves. We want every meal to taste a little more like home." },
+    { "type": "text", "id": "button_label", "label": "Button label", "default": "Read our story" },
+    { "type": "url", "id": "button_url", "label": "Button link" },
+    { "type": "select", "id": "background", "label": "Background", "default": "cream", "options": [ { "value": "page", "label": "Page" }, { "value": "cream", "label": "Cream" }, { "value": "sand", "label": "Sand" }, { "value": "band", "label": "Band" } ] }
+  ],
+  "presets": [{ "name": "PB Founders" }]
+}
+{% endschema %}

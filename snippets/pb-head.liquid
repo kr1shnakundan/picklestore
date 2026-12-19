@@ -1,0 +1,34 @@
+{%- comment -%}
+  Purani Barni redesign: loads the shared styles, extra font weights and the
+  shared script for every pb-* section. Rendered once from layout/theme.liquid.
+{%- endcomment -%}
+<link
+  href="https://fonts.googleapis.com/css2?family=Kalam&family=Lora:wght@500&family=Playfair+Display:wght@500&display=swap"
+  rel="stylesheet"
+>
+{{ 'pb-sections.css' | asset_url | stylesheet_tag }}
+<script src="{{ 'pb-sections.js' | asset_url }}" defer></script>
+<script>
+  /* Add-to-cart taps made while the page is still loading would otherwise
+     post the form and open the /cart page. Hold them until assets/theme.js
+     is ready (it sends them); if it never loads, post them normally. */
+  (function () {
+    var held = window.__pbEarlyAdds = [];
+    document.addEventListener('submit', function (e) {
+      if (window.PBCartReady) return;
+      var f = e.target;
+      if (!f || !f.querySelector || !f.querySelector('[name="id"]')) return;
+      if (f.id !== 'PBProductForm' && !/\/cart\/add/.test(f.getAttribute('action') || '')) return;
+      e.preventDefault();
+      if (held.indexOf(f) === -1) held.push(f);
+      var b = f.querySelector('[name="add"], button[type="submit"]');
+      if (b) b.classList.add('is-adding', 'is-early');
+    }, true);
+    window.addEventListener('load', function () {
+      setTimeout(function () {
+        if (window.PBCartReady) return;
+        held.splice(0).forEach(function (f) { HTMLFormElement.prototype.submit.call(f); });
+      }, 4000);
+    });
+  })();
+</script>

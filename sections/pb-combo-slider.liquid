@@ -1,0 +1,56 @@
+{%- comment -%} Purani Barni – combos and trial packs, two cards at a time {%- endcomment -%}
+{%- liquid
+  assign s = section.settings
+  assign has_combos = false
+  if s.collection != blank and s.collection.products_count > 0
+    assign has_combos = true
+  endif
+-%}
+{%- comment -%} Without a collection the section shows placeholders in the theme editor only. {%- endcomment -%}
+{%- if has_combos or request.design_mode -%}
+<section class="pb pb-sec pb-bg-{{ s.background }}">
+  <div class="pb-wrap">
+    {% render 'pb-section-head', eyebrow: s.eyebrow, heading: s.heading, text: s.text %}
+    <div class="pb-cs" data-pb-cs>
+      <div class="pb-cs__track" data-cstrack>
+        {%- if s.collection != blank and s.collection.products_count > 0 -%}
+          {%- for product in s.collection.products limit: s.limit -%}
+            <div class="pb-cs__slide">{% render 'pb-product-card', product: product, combo: true, section: section %}</div>
+          {%- endfor -%}
+        {%- else -%}
+          {%- for i in (1..2) -%}
+            <div class="pb-cs__slide"><article class="pb-card pb-card--combo"><span class="pb-card__media"><span class="pb-ph">{{ 'product-2' | placeholder_svg_tag }}</span></span><div class="pb-card__body"><h3 class="pb-card__t">Choose a combos collection</h3></div></article></div>
+          {%- endfor -%}
+        {%- endif -%}
+      </div>
+      <div class="pb-ctrl">
+        <button type="button" data-csprev aria-label="Previous">←</button>
+        <div class="pb-dots" data-csdots></div>
+        <button type="button" data-csnext aria-label="Next">→</button>
+      </div>
+    </div>
+    {%- if s.button_label != blank -%}
+      <div class="pb-more"><a class="pb-btn" href="{{ s.button_url | default: s.collection.url | default: routes.all_products_collection_url }}">{{ s.button_label }}</a></div>
+    {%- endif -%}
+  </div>
+</section>
+{%- endif -%}
+
+{% schema %}
+{
+  "name": "PB Combo slider",
+  "tag": "div",
+  "class": "pb-section",
+  "settings": [
+    { "type": "text", "id": "eyebrow", "label": "Eyebrow", "default": "Combos & trial packs" },
+    { "type": "text", "id": "heading", "label": "Heading", "default": "Discover your favourite flavours." },
+    { "type": "textarea", "id": "text", "label": "Text", "default": "New here? Try a curated combo and taste more than one jar." },
+    { "type": "collection", "id": "collection", "label": "Combos collection", "info": "Each card shows the start of the product metafield custom.intro if filled." },
+    { "type": "range", "id": "limit", "label": "Combos to show", "min": 2, "max": 12, "step": 1, "default": 6 },
+    { "type": "text", "id": "button_label", "label": "Button label", "default": "Explore combos" },
+    { "type": "url", "id": "button_url", "label": "Button link", "info": "Defaults to the collection." },
+    { "type": "select", "id": "background", "label": "Background", "default": "cream", "options": [ { "value": "page", "label": "Page" }, { "value": "cream", "label": "Cream" }, { "value": "sand", "label": "Sand" }, { "value": "band", "label": "Band" } ] }
+  ],
+  "presets": [{ "name": "PB Combo slider" }]
+}
+{% endschema %}

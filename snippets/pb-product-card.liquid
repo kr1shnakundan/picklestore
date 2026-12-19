@@ -1,0 +1,98 @@
+{%- comment -%}
+  Purani Barni product card (homepage grids, combo slider, "More from the barni").
+  Params:
+    product   – product object (required)
+    combo     – true for the larger combo card
+    show_size – show the variant name (e.g. "200 g") above the title when the
+                product has a single variant; with several, buttons show them
+  The card opens on the highest-priced variant; buttons switch variant.
+    loading   – 'lazy' (default) or 'eager'
+  Optional product metafields:
+    custom.intro     (multi-line) – its first words show under the title (two lines at most)
+    custom.card_size (single line) – overrides the size label of a one-size product
+{%- endcomment -%}
+{%- comment -%} The card shows the highest-priced variant first (available ones; all of them when sold out) {%- endcomment -%}
+{%- liquid
+  assign loading = loading | default: 'lazy'
+  assign variant = nil
+  for v in product.variants
+    if v.available
+      if variant == nil or v.price > variant.price
+        assign variant = v
+      endif
+    endif
+  endfor
+  if variant == nil
+    for v in product.variants
+      if variant == nil or v.price > variant.price
+        assign variant = v
+      endif
+    endfor
+  endif
+  assign size_label = product.metafields.custom.card_size.value
+  if size_label == blank and product.has_only_default_variant == false and product.variants.size == 1
+    assign size_label = variant.title
+  endif
+  assign flavour = product.metafields.custom.intro.value | strip_newlines | truncatewords: 16
+  assign uid = section.id | append: '-' | append: product.id
+  assign add_form_id = 'PbAdd-' | append: uid
+  assign notify_form_id = 'PbNotify-' | append: uid
+-%}
+<article class="pb-card{% if combo %} pb-card--combo{% endif %}" data-pb-card>
+  <a class="pb-card__media" href="{{ product.url }}" aria-label="{{ product.title | escape }}">
+    {%- if product.featured_image -%}
+      {%- assign card_img = variant.featured_image | default: product.featured_image -%}
+      {{ card_img | image_url: width: 900 | image_tag: loading: loading, sizes: '(min-width: 980px) 25vw, 50vw', widths: '360, 540, 720, 900', alt: card_img.alt | default: product.title, data-pb-card-img: '' }}
+    {%- else -%}
+      <span class="pb-ph">{{ 'product-1' | placeholder_svg_tag }}</span>
+    {%- endif -%}
+    {%- unless product.available -%}
+      <span class="pb-badge pb-badge--soft">Sold out</span>
+    {%- endunless -%}
+  </a>
+  <div class="pb-card__body">
+    {%- if show_size and size_label != blank and combo != true -%}
+      <span class="pb-card__size">{{ size_label }}</span>
+    {%- endif -%}
+    <h3 class="pb-card__t"><a href="{{ product.url }}">{{ product.title }}</a></h3>
+    {%- if flavour != blank -%}<p class="pb-card__flavour">{{ flavour }}</p>{%- endif -%}
+    <div class="pb-price">
+      <b data-pb-price>{{ variant.price | money_without_trailing_zeros }}</b>
+      <s data-pb-compare{% unless variant.compare_at_price > variant.price %} hidden{% endunless %}>{% if variant.compare_at_price > variant.price %}{{ variant.compare_at_price | money_without_trailing_zeros }}{% endif %}</s>
+    </div>
+    {% render 'pb-variant-pills', product: product, selected: variant %}
+    <div class="pb-card__cta">
+      {%- if product.available -%}
+        {%- form 'product', product, id: add_form_id, class: 'pb-card__form', data-product-id: product.id -%}
+          <input type="hidden" name="id" value="{{ variant.id }}">
+          <input type="hidden" name="quantity" value="1">
+          <button class="pb-btn pb-btn--sm" type="submit" name="add">Add to cart</button>
+          {% render 'pb-cart-preview', product: product %}
+        {%- endform -%}
+      {%- elsif settings.pb_builtin_notify == false -%}
+        {%- comment -%} A notify-me app takes over here: standard sold-out product form {%- endcomment -%}
+        {%- form 'product', product, id: add_form_id, class: 'pb-card__form pb-card__form--soldout', data-product-id: product.id -%}
+          <input type="hidden" name="id" value="{{ variant.id }}">
+          <button class="pb-btn pb-btn--sm" type="submit" name="add" disabled aria-disabled="true">Sold out</button>
+        {%- endform -%}
+      {%- else -%}
+        <button type="button" class="pb-btn pb-btn--sm pb-btn--ghost" data-pb-notify aria-haspopup="dialog">Notify me</button>
+        <dialog class="pb-modal" aria-label="Back-in-stock alert for {{ product.title | escape }}">
+          <div class="pb-modal__in">
+            <button type="button" class="pb-modal__x" data-pb-close aria-label="Close">×</button>
+            <h3>{{ product.title }}</h3>
+            <p>This one is sold out right now. Leave your email and we will tell you when it is back.</p>
+            {%- form 'contact', id: notify_form_id, data-pb-notify-form: '' -%}
+              <input type="hidden" name="contact[body]" value="Back-in-stock request: {{ product.title | escape }}{% if variant.title != 'Default Title' %} ({{ variant.title | escape }}){% endif %}">
+              <input type="email" name="contact[email]" placeholder="Your email" required aria-label="Email" autocomplete="email">
+              <button class="pb-btn pb-btn--sm" type="submit">Tell me when it is back</button>
+              <small>We will email you once. No spam.</small>
+              <p class="pb-modal__err" role="alert" hidden></p>
+            {%- endform -%}
+            <p class="pb-modal__done" role="status">Thank you. We will email you when it is back.</p>
+          </div>
+        </dialog>
+      {%- endif -%}
+    </div>
+  </div>
+</article>

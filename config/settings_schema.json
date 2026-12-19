@@ -1,1 +1,95 @@
-[]
+[
+  {
+    "name": "Free shipping",
+    "settings": [
+      {
+        "type": "paragraph",
+        "content": "Used by the product page meter, the cart drawer bar and the shipping notes. Keep it the same as the free shipping rate set in Shopify Settings > Shipping."
+      },
+      {
+        "type": "number",
+        "id": "pb_free_shipping",
+        "label": "Free shipping above (₹)",
+        "info": "Set 0 to hide the free shipping bars.",
+        "default": 449
+      },
+      {
+        "type": "checkbox",
+        "id": "pb_cart_ship_bar",
+        "label": "Show free shipping bar at the top of the cart drawer",
+        "default": true
+      },
+      {
+        "type": "text",
+        "id": "pb_ship_more_text",
+        "label": "Text while short",
+        "info": "[amount] is replaced with the amount left.",
+        "default": "Add [amount] more for free shipping"
+      },
+      {
+        "type": "text",
+        "id": "pb_ship_done_text",
+        "label": "Text once reached",
+        "default": "You have unlocked free shipping"
+      }
+    ]
+  },
+  {
+    "name": "Sold out products",
+    "settings": [
+      {
+        "type": "checkbox",
+        "id": "pb_builtin_notify",
+        "label": "Use the theme's own Notify me form on sold-out product cards",
+        "info": "Turn this off once a back-in-stock app is installed. Cards then show a standard Sold out button that the app can replace.",
+        "default": true
+      }
+    ]
+  },
+  {
+    "name": "Social media",
+    "settings": [
+      {
+        "type": "header",
+        "content": "Links to your profiles"
+      },
+      {
+        "type": "text",
+        "id": "social_instagram_link",
+        "label": "Instagram",
+        "info": "https://instagram.com/puranibarni"
+      },
+      {
+        "type": "text",
+        "id": "social_facebook_link",
+        "label": "Facebook"
+      },
+      {
+        "type": "text",
+        "id": "social_youtube_link",
+        "label": "YouTube"
+      },
+      {
+        "type": "text",
+        "id": "social_tiktok_link",
+        "label": "TikTok"
+      },
+      {
+        "type": "text",
+        "id": "social_x_link",
+        "label": "X (Twitter)"
+      },
+      {
+        "type": "text",
+        "id": "social_pinterest_link",
+        "label": "Pinterest"
+      },
+      {
+        "type": "text",
+        "id": "social_whatsapp_link",
+        "label": "WhatsApp",
+        "info": "For example https://wa.me/91XXXXXXXXXX"
+      }
+    ]
+  }
+]

@@ -1,0 +1,64 @@
+{%- comment -%} Purani Barni – row of round dotted icons with a short label {%- endcomment -%}
+{%- if section.blocks.size > 0 -%}
+<section class="pb pb-trust{% unless section.settings.dividers %} pb-trust--plain{% endunless %}">
+  <div class="pb-wrap pb-trust__row" style="--n:{{ section.blocks.size }}">
+    {%- for block in section.blocks -%}
+      <div class="pb-trust__it" {{ block.shopify_attributes }}>
+        <div class="pb-trust__ic">
+          {%- if block.settings.custom_icon != blank -%}
+            {{ block.settings.custom_icon | image_url: width: 120 | image_tag: loading: 'lazy', style: 'width:60px;height:60px;object-fit:contain', alt: '' }}
+          {%- else -%}
+            {% render 'pb-icon', name: block.settings.icon %}
+          {%- endif -%}
+        </div>
+        {%- if block.settings.title != blank -%}<div class="pb-trust__t">{{ block.settings.title }}</div>{%- endif -%}
+        {%- if block.settings.text != blank -%}<div class="pb-trust__s">{{ block.settings.text }}</div>{%- endif -%}
+      </div>
+    {%- endfor -%}
+  </div>
+</section>
+{%- endif -%}
+
+{% schema %}
+{
+  "name": "PB Trust icons",
+  "tag": "div",
+  "class": "pb-section",
+  "settings": [
+    { "type": "checkbox", "id": "dividers", "label": "Thin lines between icons", "default": true }
+  ],
+  "max_blocks": 5,
+  "blocks": [
+    {
+      "type": "item",
+      "name": "Icon",
+      "settings": [
+        {
+          "type": "select", "id": "icon", "label": "Icon", "default": "truck",
+          "options": [
+            { "value": "truck", "label": "Delivery truck" },
+            { "value": "handcrafted", "label": "Handcrafted bowl" },
+            { "value": "premium", "label": "Premium (leaves)" },
+            { "value": "lock", "label": "Secure payment" },
+            { "value": "small-batch", "label": "Small batch (pot)" }
+          ]
+        },
+        { "type": "image_picker", "id": "custom_icon", "label": "Custom icon (optional)", "info": "Replaces the drawn icon." },
+        { "type": "text", "id": "title", "label": "Title", "default": "Free Shipping" },
+        { "type": "text", "id": "text", "label": "Small text (optional)" }
+      ]
+    }
+  ],
+  "presets": [
+    {
+      "name": "PB Trust icons",
+      "blocks": [
+        { "type": "item", "settings": { "icon": "truck", "title": "Free Shipping" } },
+        { "type": "item", "settings": { "icon": "handcrafted", "title": "Handcrafted" } },
+        { "type": "item", "settings": { "icon": "premium", "title": "Premium Quality" } },
+        { "type": "item", "settings": { "icon": "lock", "title": "Secure Payment" } }
+      ]
+    }
+  ]
+}
+{% endschema %}

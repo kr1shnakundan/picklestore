@@ -1,12 +1,134 @@
-<div class="announcement-bar" style="{% if section.settings.bg_color != blank %}background-color:{{ section.settings.bg_color }};{% endif %}{% if section.settings.text_color != blank %}color:{{ section.settings.text_color }};{% endif %}">{{ section.settings.text }}</div>
+{%- comment -%}
+  Announcement bar, shown at the very top inside the fixed header.
+  Add one block per message. With more than one message they rotate,
+  and each message can link somewhere.
+{%- endcomment -%}
+{%- liquid
+  assign s = section.settings
+  assign messages = section.blocks | where: 'type', 'message'
+-%}
+{%- if s.show and messages.size > 0 or s.show and s.text != blank -%}
+  <div
+    class="announcement-bar pb-ann"
+    role="region"
+    aria-label="Announcements"
+    style="{% if s.bg_color != blank %}background-color:{{ s.bg_color }};{% endif %}{% if s.text_color != blank %}color:{{ s.text_color }};{% endif %}"
+    data-pb-ann
+    data-speed="{{ s.speed | times: 1000 }}"
+  >
+    {%- if messages.size > 1 -%}
+      <button type="button" class="pb-ann__arrow" data-ann-prev aria-label="Previous message">&#8249;</button>
+    {%- endif -%}
+    <div class="pb-ann__track" aria-live="polite">
+      {%- if messages.size == 0 -%}
+        <p class="pb-ann__msg is-on">{{ s.text }}</p>
+      {%- endif -%}
+      {%- for block in messages -%}
+        <p class="pb-ann__msg{% if forloop.first %} is-on{% endif %}" {{ block.shopify_attributes }}{% unless forloop.first %} aria-hidden="true"{% endunless %}>
+          {%- if block.settings.link != blank -%}
+            <a href="{{ block.settings.link }}">{{ block.settings.text }}</a>
+          {%- else -%}
+            {{ block.settings.text }}
+          {%- endif -%}
+        </p>
+      {%- endfor -%}
+    </div>
+    {%- if messages.size > 1 -%}
+      <button type="button" class="pb-ann__arrow" data-ann-next aria-label="Next message">&#8250;</button>
+    {%- endif -%}
+  </div>
+
+  <style>
+    .pb-ann{position:relative;display:flex;align-items:center;justify-content:center;gap:8px;min-height:34px;padding:7px 14px;text-align:center}
+    .pb-ann__track{position:relative;flex:1;min-width:0;display:grid;overflow:hidden}
+    /* Messages always travel the same way: the old one rises out, the next
+       rises in from below, and after the last message the first comes again. */
+    .pb-ann__msg{grid-area:1/1;margin:0;opacity:0;transform:translateY(100%);transition:opacity .45s ease,transform .45s ease;pointer-events:none}
+    .pb-ann__msg.is-on{opacity:1;transform:none;pointer-events:auto}
+    .pb-ann__msg.is-out{opacity:0;transform:translateY(-100%)}
+    .pb-ann__msg.is-back{transform:translateY(-100%)}
+    .pb-ann__msg.is-back.is-out{transform:translateY(100%)}
+    .pb-ann__msg.is-on.is-back{transform:none}
+    .pb-ann__msg a{color:inherit;text-decoration:underline;text-underline-offset:3px}
+    .pb-ann__arrow{background:none;border:0;color:inherit;font-size:20px;line-height:1;width:32px;height:28px;cursor:pointer;opacity:.75;flex-shrink:0}
+    .pb-ann__arrow:hover{opacity:1}
+    @media (prefers-reduced-motion:reduce){.pb-ann__msg{transition:none}}
+  </style>
+
+  {%- if messages.size > 1 -%}
+    <script>
+      (function () {
+        function init(bar) {
+          if (bar.dataset.annInit) return;
+          bar.dataset.annInit = '1';
+          var msgs = [].slice.call(bar.querySelectorAll('.pb-ann__msg'));
+          var i = 0, timer, speed = Number(bar.getAttribute('data-speed')) || 5000;
+          function go(n) {
+            var back = n < i && !(i === msgs.length - 1 && n === msgs.length);
+            var was = msgs[i];
+            i = (n + msgs.length) % msgs.length;
+            if (was === msgs[i]) return;
+            var next = msgs[i];
+            // place the next message on the side it comes from, without animating
+            next.style.transition = 'none';
+            next.classList.remove('is-out');
+            next.classList.toggle('is-back', back);
+            void next.offsetWidth;
+            next.style.transition = '';
+            was.classList.toggle('is-back', back);
+            was.classList.remove('is-on');
+            was.classList.add('is-out');
+            setTimeout(function () { was.classList.remove('is-out', 'is-back'); }, 460);
+            next.classList.add('is-on');
+            msgs.forEach(function (m, k) { m.setAttribute('aria-hidden', String(k !== i)); });
+          }
+          function arm() {
+            clearInterval(timer);
+            if (!matchMedia('(prefers-reduced-motion: reduce)').matches) timer = setInterval(function () { go(i + 1); }, speed);
+          }
+          bar.querySelector('[data-ann-prev]').addEventListener('click', function () { go(i - 1); arm(); });
+          bar.querySelector('[data-ann-next]').addEventListener('click', function () { go(i + 1); arm(); });
+          bar.addEventListener('mouseenter', function () { clearInterval(timer); });
+          bar.addEventListener('mouseleave', arm);
+          bar.addEventListener('focusin', function () { clearInterval(timer); });
+          document.addEventListener('shopify:block:select', function (e) {
+            var k = msgs.indexOf(e.target);
+            if (k > -1) { go(k); clearInterval(timer); }
+          });
+          arm();
+        }
+        document.querySelectorAll('[data-pb-ann]').forEach(init);
+      })();
+    </script>
+  {%- endif -%}
+{%- endif -%}
 
 {% schema %}
 {
   "name": "Announcement bar",
+  "max_blocks": 6,
   "settings": [
-    { "type": "text", "id": "text", "label": "Message", "default": "Free shipping on orders above ₹999 · Handcrafted in Rajasthan" },
-    { "type": "color", "id": "bg_color", "label": "Background color" },
-    { "type": "color", "id": "text_color", "label": "Text color" }
-  ]
+    { "type": "checkbox", "id": "show", "label": "Show announcement bar", "default": true },
+    { "type": "text", "id": "text", "label": "Message when no message blocks are added", "default": "Free shipping on orders above ₹449 · Handmade in small batches" },
+    { "type": "range", "id": "speed", "label": "Seconds per message", "min": 3, "max": 12, "step": 1, "default": 5 },
+    { "type": "color", "id": "bg_color", "label": "Background color", "default": "#5d171f" },
+    { "type": "color", "id": "text_color", "label": "Text color", "default": "#f4e4c8" }
+  ],
+  "blocks": [
+    {
+      "type": "message",
+      "name": "Message",
+      "settings": [
+        { "type": "text", "id": "text", "label": "Text", "default": "Free shipping on orders above ₹449" },
+        { "type": "url", "id": "link", "label": "Link (optional)" }
+      ]
+    }
+  ],
+  "default": {
+    "blocks": [
+      { "type": "message", "settings": { "text": "Free shipping on orders above ₹449" } },
+      { "type": "message", "settings": { "text": "Handmade in small batches in Rajasthan" } }
+    ]
+  }
 }
 {% endschema %}

@@ -1,0 +1,69 @@
+{%- comment -%}
+  Purani Barni – "what the name means": stamp-edged dictionary card, photo and
+  handwritten notes with arrows pointing at spots on the photo.
+{%- endcomment -%}
+{%- assign s = section.settings -%}
+<section class="pb pb-sec mn{% if s.bg_style != 'plain' %} mn--bands{% endif %}" aria-label="{{ s.title | escape }}"{% if s.bg_color != blank %} style="--mn-bg:{{ s.bg_color }}"{% endif %}>
+  <div class="pb-wrap mn__grid">
+    <div class="mn-card">
+      {%- if s.search_text != blank -%}
+        <div class="mn-search" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 5 5"/></svg><span><b>{{ s.search_text }}</b></span><i>×</i></div>
+        <hr>
+      {%- endif -%}
+      {%- if s.title != blank -%}<h2>{{ s.title }}</h2>{%- endif -%}
+      {%- if s.pronunciation != blank -%}<p class="mn-say">{{ s.pronunciation }}</p>{%- endif -%}
+      <div class="mn-body">{{ s.body }}</div>
+    </div>
+    <div class="mn-photo">
+      {%- if s.image != blank -%}
+        {{ s.image | image_url: width: 1000 | image_tag: loading: 'lazy', sizes: '(min-width: 980px) 33vw, 90vw', widths: '500, 750, 1000', alt: s.image.alt | default: s.title }}
+      {%- else -%}
+        <div class="pb-ph" style="height:100%">Photo</div>
+      {%- endif -%}
+    </div>
+    <div class="mn-notes">
+      {%- for block in section.blocks -%}
+        <p class="mn-note" data-mn-target="{{ block.settings.x | divided_by: 100.0 }},{{ block.settings.y | divided_by: 100.0 }}" {{ block.shopify_attributes }}>{{ block.settings.text }}</p>
+      {%- endfor -%}
+    </div>
+    <svg class="mn-arrows" aria-hidden="true" data-mn-arrows></svg>
+  </div>
+</section>
+
+{% schema %}
+{
+  "name": "PB Name meaning",
+  "tag": "div",
+  "class": "pb-section",
+  "settings": [
+    { "type": "select", "id": "bg_style", "label": "Background", "default": "bands", "options": [ { "value": "bands", "label": "Soft diagonal bands" }, { "value": "plain", "label": "Plain sand" } ] },
+    { "type": "color", "id": "bg_color", "label": "Background colour (bands)", "default": "#f3e8d6" },
+    { "type": "text", "id": "search_text", "label": "Search bar text", "default": "purani barni" },
+    { "type": "text", "id": "title", "label": "Word", "default": "Purani Barni" },
+    { "type": "text", "id": "pronunciation", "label": "Pronunciation line", "default": "pu·raa·nee bar·nee  ·  noun" },
+    { "type": "richtext", "id": "body", "label": "Meaning", "info": "Bold text shows in gold.", "default": "<p><strong>The old ceramic jar.</strong> In every Indian kitchen there was one, sealed with cloth and left to age with the seasons.</p><p>It did not just store the pickle. It made it better.</p><p>Purani Barni is our promise to keep that taste alive. <strong>Ghar jaisa nahi, ghar se hi.</strong></p>" },
+    { "type": "image_picker", "id": "image", "label": "Photo", "info": "Portrait, 4:5." }
+  ],
+  "blocks": [
+    {
+      "type": "note",
+      "name": "Handwritten note",
+      "settings": [
+        { "type": "text", "id": "text", "label": "Note", "default": "Sealed with cloth, just like the old barni." },
+        { "type": "range", "id": "x", "label": "Arrow points to: across the photo (%)", "min": 0, "max": 100, "step": 1, "default": 60 },
+        { "type": "range", "id": "y", "label": "Arrow points to: down the photo (%)", "min": 0, "max": 100, "step": 1, "default": 27 }
+      ]
+    }
+  ],
+  "max_blocks": 3,
+  "presets": [
+    {
+      "name": "PB Name meaning",
+      "blocks": [
+        { "type": "note", "settings": { "text": "Sealed with cloth, just like the old barni.", "x": 60, "y": 27 } },
+        { "type": "note", "settings": { "text": "Dadi sa's recipe, with pure mustard oil & carefully chosen spices.", "x": 83, "y": 53 } }
+      ]
+    }
+  ]
+}
+{% endschema %}

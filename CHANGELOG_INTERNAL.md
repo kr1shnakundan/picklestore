@@ -1,0 +1,91 @@
+# Internal changelog
+
+Not pushed to Shopify (listed in `.shopifyignore`). Newest first.
+
+## 2026-12-20 – Rupee sign level with the digits
+
+- Prices use lining figures (`font-variant-numeric: lining-nums`) so the digits sit level with ₹: cards, product page, sticky bar, Better together, search results and the cart.
+
+## 2026-12-20 – Fewer product metafields
+
+- Removed `custom.short_name`, `custom.short_description` and `custom.combo_contents` from the code.
+- "Better together" uses the product's own title and the combo's `custom.intro` (else its description).
+- Product cards show the start of `custom.intro` (two lines at most); combo cards no longer have a separate contents line.
+
+## 2026-12-20 – Ingredients as bullets
+
+- `custom.ingredients` can be a list of single line text; the Ingredients accordion shows it as bullets, two per row on tablet and desktop, one per row on phones. Old multi-line or rich text values still show.
+
+## 2026-12-20 – Product page: dietary badges and allergen information
+
+- New "Dietary badges" block under the price, from Shopify's category metafield Dietary preferences.
+- New "Allergen information" accordion from the category metafield Allergen information; the Ingredients accordion no longer mentions allergens.
+- Storage & shelf life now uses the text set in the theme editor for every product (no `custom.storage`).
+- Accordion rows can show category metafields (lists of labels) via `snippets/pb-mo-labels.liquid`.
+
+## 2026-12-20 – Product page trust badges
+
+- No thin lines between the trust badges on the product page (`templates/product.json`, `pb_trust` › dividers off), same as the homepage.
+
+## 2026-12-20 – Variant buttons on product cards
+
+- All product cards in the store show every variant as a button and open on the highest-priced in-stock variant.
+- Choosing a variant changes the price, compare-at price, photo (if the variant has one) and what Add to cart adds.
+
+## 2026-12-20 – Bigger testimonial cards
+
+- Review cards are wider and taller with more space inside: three across on desktop, two on tablets, one wide card on phones.
+
+## 2026-12-19 (later) – Homepage polish (branch `feature/pb-redesign`)
+
+- Testimonials drift at an even speed (no stop-start) and sit inside the page width.
+- Purani Barni background: two diagonal edges, 5px apart at the top right (undone the same day at Prashant's request; back to the earlier soft bands).
+- Headings keep each sentence or clause together and break only after "." or "," when needed (`chunkHeading` in pb-sections.js).
+- Founders: steps panel joined to the bottom of the video card (later the same day the step panel was removed altogether at Prashant's request).
+- Reels: new default layout "three reels, centre one in front" with dots (image 4); the five-reel row is still a setting.
+
+## 2026-12-19 – Homepage template clean-up (branch `feature/pb-redesign`)
+
+- Removed the 22 disabled old sections from `templates/index.json`. Their section and block files are unchanged.
+
+## 2026-12-19 – Homepage from the v6 mockup, faster cart (branch `feature/pb-redesign`)
+
+- Trust icons without dividers (homepage only); Notify me as a pop-up form on sold-out cards.
+- Testimonials rebuilt as the v6 card deck without the ornament lines; endless on desktop and phone.
+- Purani Barni name section: soft diagonal band background (setting).
+- Founders: wider text column and three animated steps under the video (Step blocks).
+- New `pb-story-rows` section in place of the story tiles; reels, newsletter and footer rebuilt.
+- Endless motion for reels, announcement bar and testimonials.
+- Cart: one request per add, instant +/−/remove with combined requests, small drawer images, early taps held.
+- Theme settings: new Social media group.
+
+## 2026-12-18 – Changes 1 to 19 from review (branch `feature/pb-redesign`)
+
+- Header: combo collection products in the Combo Packs dropdown (desktop and mobile); logo always centred
+  (an old `theme.css` rule had turned the header into flex); menu moves to a second row or the menu button
+  when it does not fit; cart icon and all cart links open the drawer.
+- Cart: drawer opens at once with the item shown before the server answers; quick repeat adds are queued;
+  free-shipping bar at the top of the drawer, threshold in Theme settings.
+- New announcement bar (rotating messages, above the header). New `config/settings_schema.json` groups.
+- Removed 7 unused `ai_gen` blocks and the prompt comments in the 13 used ones.
+- `.shopifyignore`: preview, screenshot, design and document files.
+- Pickle tree: product hotspots with a hover card (tap on phones), positions set in the editor.
+- Sold-out cards work with back-in-stock apps; founders video from a Shopify video only.
+- Product page: buy box as blocks (Judge.me app block slot), sticky gallery, dynamic eyebrow/intro,
+  "Ways to enjoy [product]" from a metaobject list, "Better together" from `custom.combo_product`,
+  recommendations intent setting, reviews heading with the product name.
+- Glass-jar mentions replaced ("Packed with care", "Handcrafted in Rajasthan"); `jar` icons removed.
+
+## 2026-12-18 – Redesign: homepage and product page (branch `feature/pb-redesign`)
+
+- Added 13 homepage sections and 7 product page sections, all prefixed `pb-`, built from the approved
+  mockups. Every text and image is editable in the theme editor.
+- New `templates/index.json` and `templates/product.json` use the `pb-*` sections. The previous sections
+  are still in both templates but disabled.
+- Product page is fully dynamic: variants, prices, MRP and saving, unit price per 100 g, free-shipping meter,
+  gallery, flavour chips, accordions, combo upsell, reviews and recommendations all come from the product.
+- `layout/theme.liquid`: one added line, `{% render 'pb-head' %}`, loading the new CSS/JS.
+- Responsive layouts for tablet and phone (the mockups are desktop only): phone hero stacks the photo
+  above the copy, product rows swipe on tablet, the product page is two columns from 700 px, compact
+  "ways to enjoy" rows and a sticky add-to-cart bar on phones. Checked at 390, 768, 1024 and 1440 px.
+- Added `AGENTS.md`, `.shopifyignore`, this changelog and the local preview tool in `dev/preview/`.
