@@ -1,0 +1,43 @@
+{%- comment -%}
+  Variant buttons for a product card (used on every product card in the store).
+  Params:
+    product  – product (required)
+    selected – the variant shown first (the caller picks the highest-priced
+               available one, see snippets/pb-product-card.liquid)
+    money    – 'short' (₹225, default) or 'full' (Rs. 225.00) to match the card
+  The card around it needs data-pb-card; assets/pb-sections.js (initCardVariants)
+  updates the card's price, image and add-to-cart variant when one is picked.
+  Sold-out variants are shown but cannot be picked. Nothing renders for a
+  product with a single variant.
+{%- endcomment -%}
+{%- unless product.has_only_default_variant -%}
+  <div class="pb-vpills" role="radiogroup" aria-label="{{ product.options.first | default: 'Option' | escape }}">
+    {%- for v in product.variants -%}
+      {%- liquid
+        if money == 'full'
+          assign vp = v.price | money
+          assign vc = v.compare_at_price | money
+        else
+          assign vp = v.price | money_without_trailing_zeros
+          assign vc = v.compare_at_price | money_without_trailing_zeros
+        endif
+        assign on = false
+        if v.id == selected.id
+          assign on = true
+        endif
+      -%}
+      <button
+        type="button"
+        class="pb-vpill{% if on %} is-on{% endif %}"
+        role="radio"
+        aria-checked="{{ on }}"
+        data-pb-variant
+        data-id="{{ v.id }}"
+        data-price="{{ vp | escape }}"
+        data-compare="{% if v.compare_at_price > v.price %}{{ vc | escape }}{% endif %}"
+        {%- if v.featured_image %} data-image="{{ v.featured_image | image_url: width: 900 }}"{% endif %}
+        {%- unless v.available %} disabled aria-disabled="true" title="Sold out"{% endunless -%}
+      >{{ v.title }}</button>
+    {%- endfor -%}
+  </div>
+{%- endunless -%}

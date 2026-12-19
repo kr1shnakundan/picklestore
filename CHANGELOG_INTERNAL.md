@@ -2,6 +2,11 @@
 
 Not pushed to Shopify (listed in `.shopifyignore`). Newest first.
 
+## 2026-12-20 – Variant buttons on product cards
+
+- All product cards in the store show every variant as a button and open on the highest-priced in-stock variant.
+- Choosing a variant changes the price, compare-at price, photo (if the variant has one) and what Add to cart adds.
+
 ## 2026-12-20 – Bigger testimonial cards
 
 - Review cards are wider and taller with more space inside: three across on desktop, two on tablets, one wide card on phones.

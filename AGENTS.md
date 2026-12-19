@@ -89,6 +89,17 @@ Do not add `config/settings_data.json` to the repo: pushing it would overwrite t
   made before `theme.js` has loaded are held by the small script in `snippets/pb-head.liquid`.
 - Cart drawer images use the CDN `width=` parameter; never show `item.image` at full size.
 
+## Product cards: variant buttons (store-wide)
+
+- Every product card shows a button per variant (`snippets/pb-variant-pills.liquid`): homepage grids and
+  related products (`snippets/pb-product-card.liquid`), the collection grid blocks
+  (`blocks/ai_gen_block_76d984f.liquid`, `blocks/ai_gen_block_5cb3397.liquid`) and search results.
+- The card opens on the highest-priced variant that is in stock (or the highest-priced one if all are sold
+  out). Price, compare-at price, image and Add to cart follow the chosen button (`initCardVariants` in
+  `assets/pb-sections.js`). Sold-out variants are struck through and can't be picked.
+- Products with only the default variant show no buttons. The product page keeps Shopify's own
+  selected/first available variant; it does not share this code.
+
 ## Homepage sections changed from the v6 mockup
 
 - `pb-testimonials`: card deck (stack, then an endless row); phones swipe and loop. Card looks repeat in fives.

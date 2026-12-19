@@ -28,9 +28,9 @@ function product(p) {
 }
 const mf = (value, type = 'single_line_text_field') => ({ value, type });
 
-const mango = product({ title: 'Mango Pickle', handle: 'mango-pickle', images: ['h03.jpg'], variants: [{ title: '200 g', price: 19000 }],
+const mango = product({ title: 'Mango Pickle', handle: 'mango-pickle', images: ['h03.jpg'], variants: [{ title: '200 g', price: 19000 }, { title: '500 g', price: 42500, compare_at_price: 49900 }, { title: '1 kg', price: 79900, available: false }],
   custom: { short_description: mf('Tangy, spicy and sun-cured raw mango.') } });
-const greenChilli = product({ title: 'Green Chilli Pickle', handle: 'green-chilli-pickle', images: ['h04.jpg'], variants: [{ title: '200 g', price: 19000 }],
+const greenChilli = product({ title: 'Green Chilli Pickle', handle: 'green-chilli-pickle', images: ['h04.jpg'], variants: [{ title: '200 g', price: 19000 }, { title: '500 g', price: 42500 }],
   custom: { short_description: mf('Fresh green chillies with a sharp mustard kick.') } });
 const lemon = product({ title: 'Lemon Pickle', handle: 'lemon-pickle', images: ['h05.jpg'], variants: [{ title: '200 g', price: 19000, available: false }],
   custom: { short_description: mf('Sweet, sour and slow-aged in the sun.') } });

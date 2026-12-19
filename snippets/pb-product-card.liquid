@@ -3,19 +3,36 @@
   Params:
     product   – product object (required)
     combo     – true for the larger combo card with a "contents" line
-    show_size – show the first variant name (e.g. "200 g") above the title
+    show_size – show the variant name (e.g. "200 g") above the title when the
+                product has a single variant; with several, buttons show them
+  The card opens on the highest-priced variant; buttons switch variant.
     loading   – 'lazy' (default) or 'eager'
   Optional product metafields:
     custom.short_description (single line) – one-line flavour text under the title
     custom.combo_contents    (single line) – e.g. "Mango Pickle + Sweet Lime Pickle"
     custom.card_size         (single line) – overrides the size label
 {%- endcomment -%}
+{%- comment -%} The card shows the highest-priced variant first (available ones; all of them when sold out) {%- endcomment -%}
 {%- liquid
   assign loading = loading | default: 'lazy'
-  assign variant = product.selected_or_first_available_variant
+  assign variant = nil
+  for v in product.variants
+    if v.available
+      if variant == nil or v.price > variant.price
+        assign variant = v
+      endif
+    endif
+  endfor
+  if variant == nil
+    for v in product.variants
+      if variant == nil or v.price > variant.price
+        assign variant = v
+      endif
+    endfor
+  endif
   assign size_label = product.metafields.custom.card_size.value
-  if size_label == blank and variant.title != 'Default Title'
-    assign size_label = product.variants.first.title
+  if size_label == blank and product.has_only_default_variant == false and product.variants.size == 1
+    assign size_label = variant.title
   endif
   assign flavour = product.metafields.custom.short_description.value
   assign contents = product.metafields.custom.combo_contents.value
@@ -23,10 +40,11 @@
   assign add_form_id = 'PbAdd-' | append: uid
   assign notify_form_id = 'PbNotify-' | append: uid
 -%}
-<article class="pb-card{% if combo %} pb-card--combo{% endif %}">
+<article class="pb-card{% if combo %} pb-card--combo{% endif %}" data-pb-card>
   <a class="pb-card__media" href="{{ product.url }}" aria-label="{{ product.title | escape }}">
     {%- if product.featured_image -%}
-      {{ product.featured_image | image_url: width: 900 | image_tag: loading: loading, sizes: '(min-width: 980px) 25vw, 50vw', widths: '360, 540, 720, 900', alt: product.featured_image.alt | default: product.title }}
+      {%- assign card_img = variant.featured_image | default: product.featured_image -%}
+      {{ card_img | image_url: width: 900 | image_tag: loading: loading, sizes: '(min-width: 980px) 25vw, 50vw', widths: '360, 540, 720, 900', alt: card_img.alt | default: product.title, data-pb-card-img: '' }}
     {%- else -%}
       <span class="pb-ph">{{ 'product-1' | placeholder_svg_tag }}</span>
     {%- endif -%}
@@ -42,11 +60,10 @@
     {%- if flavour != blank -%}<p class="pb-card__flavour">{{ flavour }}</p>{%- endif -%}
     {%- if combo and contents != blank -%}<p class="pb-card__contents">{{ contents }}</p>{%- endif -%}
     <div class="pb-price">
-      <b>{{ variant.price | money_without_trailing_zeros }}</b>
-      {%- if variant.compare_at_price > variant.price -%}
-        <s>{{ variant.compare_at_price | money_without_trailing_zeros }}</s>
-      {%- endif -%}
+      <b data-pb-price>{{ variant.price | money_without_trailing_zeros }}</b>
+      <s data-pb-compare{% unless variant.compare_at_price > variant.price %} hidden{% endunless %}>{% if variant.compare_at_price > variant.price %}{{ variant.compare_at_price | money_without_trailing_zeros }}{% endif %}</s>
     </div>
+    {% render 'pb-variant-pills', product: product, selected: variant %}
     <div class="pb-card__cta">
       {%- if product.available -%}
         {%- form 'product', product, id: add_form_id, class: 'pb-card__form', data-product-id: product.id -%}

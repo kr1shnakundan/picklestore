@@ -764,3 +764,13 @@ a.rl-tag:hover{text-decoration:underline}
   .pb-rev--cards .pb-rvs__card{width:min(86vw,340px);min-height:330px;padding:38px 28px 34px}
   .pb-rev--cards .pb-rvs__q{font-size:16px}
 }
+
+/* product cards: variant buttons (every card in the store) */
+.pb-vpills{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0 14px}
+.pb-vpill{appearance:none;font:500 12.5px/1 var(--pb-bf,inherit);letter-spacing:.04em;padding:8px 12px;min-height:34px;border-radius:999px;border:1px solid rgba(123,31,44,.35);background:transparent;color:var(--pb-maroon,#5d171f);cursor:pointer;transition:background .2s,color .2s,border-color .2s}
+.pb-vpill:hover{border-color:var(--pb-maroon,#5d171f)}
+.pb-vpill.is-on{background:var(--pb-maroon,#5d171f);border-color:var(--pb-maroon,#5d171f);color:#f8f1e7}
+.pb-vpill:disabled{opacity:.45;cursor:not-allowed;text-decoration:line-through}
+.pb-vpill:focus-visible{outline:2px solid var(--pb-gold,#a67c3d);outline-offset:2px}
+.pb-search-card .pb-vpills,[class*="ai-card-"] .pb-vpills,[class*="ai-collection-grid__card-"] .pb-vpills{justify-content:center}
+@media(max-width:640px){.pb-vpill{padding:7px 10px;font-size:12px;min-height:32px}}

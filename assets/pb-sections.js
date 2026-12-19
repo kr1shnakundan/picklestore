@@ -622,6 +622,40 @@
     });
   }
 
+  /* Product cards (every card in the store): variant buttons. Picking one
+     updates the card's price, compare-at price, image and the variant that
+     Add to cart / Notify me use. Markup: snippets/pb-variant-pills.liquid. */
+  function initCardVariants() {
+    if (document.documentElement._pbCardVariants) return;
+    document.documentElement._pbCardVariants = true;
+    document.addEventListener('click', function (e) {
+      var btn = e.target.closest('[data-pb-variant]');
+      if (!btn || btn.disabled) return;
+      var card = btn.closest('[data-pb-card]');
+      if (!card) return;
+      e.preventDefault();
+      var id = btn.getAttribute('data-id');
+      card.querySelectorAll('[data-pb-variant]').forEach(function (b) {
+        var on = b === btn;
+        b.classList.toggle('is-on', on);
+        b.setAttribute('aria-checked', String(on));
+      });
+      card.querySelectorAll('input[name="id"]').forEach(function (i) { i.value = id; });
+      card.querySelectorAll('[data-variant-id]').forEach(function (b) { b.setAttribute('data-variant-id', id); });
+      card.querySelectorAll('[data-variant]').forEach(function (b) { b.setAttribute('data-variant', id); });
+      var price = card.querySelector('[data-pb-price]');
+      if (price) price.textContent = btn.getAttribute('data-price');
+      var cmp = card.querySelector('[data-pb-compare]'), c = btn.getAttribute('data-compare');
+      if (cmp) { cmp.textContent = c || ''; cmp.hidden = !c; }
+      var src = btn.getAttribute('data-image'), img = card.querySelector('[data-pb-card-img]');
+      if (src && img) {
+        if (!img.hasAttribute('data-pb-src0')) img.setAttribute('data-pb-src0', img.currentSrc || img.src);
+        img.removeAttribute('srcset'); img.src = src;
+      }
+      card.dispatchEvent(new CustomEvent('pb:card:variant', {bubbles: true, detail: {id: id}}));
+    });
+  }
+
   function boot() {
     document.querySelectorAll('[data-pb-slider]').forEach(initSlider);
     document.querySelectorAll('[data-pb-cs]').forEach(initCombo);
@@ -634,6 +668,7 @@
     document.querySelectorAll('[data-pb-tree]').forEach(initTree);
     document.querySelectorAll('[data-pb-rvs]').forEach(initReviews);
     initNotify();
+    initCardVariants();
     document.querySelectorAll('.pb-hero h1, .pb .pb-h2, .pb .pb-head h2, .pb .mn-card h2').forEach(chunkHeading);
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot); else boot();

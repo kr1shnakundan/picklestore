@@ -387,7 +387,23 @@
             {% assign index = order_index | minus: 1 %}
             {% if index >= 0 and index < collection.products.size %}
               {% assign product = collection.products[index] %}
-              <div class="ai-collection-grid__card-{{ ai_gen_id }}" data-product-id="{{ product.id }}" style="order: {{ forloop.index }};">
+              {%- liquid
+  assign pv = nil
+  for v in product.variants
+    if v.available
+      if pv == nil or v.price > pv.price
+        assign pv = v
+      endif
+    endif
+  endfor
+  if pv == nil
+    for v in product.variants
+      if pv == nil or v.price > pv.price
+        assign pv = v
+      endif
+    endfor
+  endif
+-%}<div class="ai-collection-grid__card-{{ ai_gen_id }}" data-product-id="{{ product.id }}" data-pb-card style="order: {{ forloop.index }};">
                 <div class="ai-collection-grid__image-wrapper-{{ ai_gen_id }}">
                   {% if product.featured_image %}
                     <img
@@ -425,14 +441,15 @@
                 </h3>
 
                 <div class="ai-collection-grid__price-{{ ai_gen_id }}">
-                  MRP {{ product.price | money }}
+                  MRP <span data-pb-price>{{ pv.price | money }}</span>
                 </div>
+                {% render 'pb-variant-pills', product: product, selected: pv, money: 'full' %}
 
                 {% if block.settings.show_add_to_cart %}
                   <button 
                     class="ai-collection-grid__add-to-cart-{{ ai_gen_id }}"
                     data-product-id="{{ product.id }}"
-                    data-variant-id="{{ product.selected_or_first_available_variant.id }}"
+                    data-variant-id="{{ pv.id }}"
                     {% unless product.available %}disabled{% endunless %}
                   >
                     {% if product.available %}
@@ -447,7 +464,23 @@
           {% endfor %}
         {% else %}
           {% for product in collection.products limit: products_to_show %}
-            <div class="ai-collection-grid__card-{{ ai_gen_id }}" data-product-id="{{ product.id }}">
+            {%- liquid
+  assign pv = nil
+  for v in product.variants
+    if v.available
+      if pv == nil or v.price > pv.price
+        assign pv = v
+      endif
+    endif
+  endfor
+  if pv == nil
+    for v in product.variants
+      if pv == nil or v.price > pv.price
+        assign pv = v
+      endif
+    endfor
+  endif
+-%}<div class="ai-collection-grid__card-{{ ai_gen_id }}" data-product-id="{{ product.id }}" data-pb-card>
               <div class="ai-collection-grid__image-wrapper-{{ ai_gen_id }}">
                 {% if product.featured_image %}
                   <img
@@ -485,14 +518,15 @@
               </h3>
 
               <div class="ai-collection-grid__price-{{ ai_gen_id }}">
-                MRP {{ product.price | money }}
+                MRP <span data-pb-price>{{ pv.price | money }}</span>
               </div>
+              {% render 'pb-variant-pills', product: product, selected: pv, money: 'full' %}
 
               {% if block.settings.show_add_to_cart %}
                 <button 
                   class="ai-collection-grid__add-to-cart-{{ ai_gen_id }}"
                   data-product-id="{{ product.id }}"
-                  data-variant-id="{{ product.selected_or_first_available_variant.id }}"
+                  data-variant-id="{{ pv.id }}"
                   {% unless product.available %}disabled{% endunless %}
                 >
                   {% if product.available %}
