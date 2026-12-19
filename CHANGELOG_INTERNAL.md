@@ -5,7 +5,7 @@ Not pushed to Shopify (listed in `.shopifyignore`). Newest first.
 ## 2026-12-19 (later) – Homepage polish (branch `feature/pb-redesign`)
 
 - Testimonials drift at an even speed (no stop-start) and sit inside the page width.
-- Purani Barni background: two diagonal edges, 5px apart at the top right, meeting at the bottom left.
+- Purani Barni background: two diagonal edges, 5px apart at the top right (undone the same day at Prashant's request; back to the earlier soft bands).
 - Headings keep each sentence or clause together and break only after "." or "," when needed (`chunkHeading` in pb-sections.js).
 - Founders: steps panel joined to the bottom of the video card, one shadow around both.
 - Reels: new default layout "three reels, centre one in front" with dots (image 4); the five-reel row is still a setting.

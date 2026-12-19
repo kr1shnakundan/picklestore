@@ -745,13 +745,6 @@ a.rl-tag:hover{text-decoration:underline}
 .pb-rev--cards .pb-rvs.is-drifting{scroll-snap-type:none}
 @media(max-width:760px){.pb-rev--cards .pb-rvs{-webkit-mask-image:none;mask-image:none}}
 
-/* 2 · Purani Barni: two diagonal edges from top right to bottom left; the
-   lower one starts 5px under the upper one and meets it at the bottom left */
-.mn.mn--bands{position:relative;isolation:isolate;background-image:none;background-color:var(--mn-bg,#f3e8d6)}
-.mn.mn--bands::before,.mn.mn--bands::after{content:"";position:absolute;inset:0;z-index:-1;pointer-events:none}
-.mn.mn--bands::before{background:var(--mn-b1,#f7efe2);clip-path:polygon(100% 7%,100% 100%,0 100%,0 96%)}
-.mn.mn--bands::after{background:var(--mn-b2,#fbf6ee);clip-path:polygon(100% calc(7% + 5px),100% 100%,0 100%,0 96%)}
-
 /* 3 · headings break after "." or "," only when the whole line does not fit */
 .pb-chunk{display:inline-block;max-width:100%}
 
