@@ -2,6 +2,12 @@
 
 Not pushed to Shopify (listed in `.shopifyignore`). Newest first.
 
+## 2026-12-20 – Fewer product metafields
+
+- Removed `custom.short_name`, `custom.short_description` and `custom.combo_contents` from the code.
+- "Better together" uses the product's own title and the combo's `custom.intro` (else its description).
+- Product cards show the start of `custom.intro` (two lines at most); combo cards no longer have a separate contents line.
+
 ## 2026-12-20 – Ingredients as bullets
 
 - `custom.ingredients` can be a list of single line text; the Ingredients accordion shows it as bullets, two per row on tablet and desktop, one per row on phones. Old multi-line or rich text values still show.

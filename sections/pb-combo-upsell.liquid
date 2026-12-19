@@ -4,7 +4,7 @@
   "Better together product" (metafield custom.combo_product, product reference).
   If a product has none, the fallback product picked in this section is used.
   The short text under the heading comes from the paired product:
-  custom.short_description, else custom.combo_contents, else the start of its description.
+  its custom.intro, else the start of its description, else the text set in this section.
   On the live store the section hides when there is no pair, when the pair is the
   product being viewed, or when it is sold out. In the theme editor it shows a note instead.
 {%- endcomment -%}
@@ -18,10 +18,10 @@
 -%}
 {%- if show -%}
   {%- liquid
-    assign pname = product.metafields.custom.short_name.value | default: product.title
+    assign pname = product.title
     assign cv = combo.selected_or_first_available_variant
     assign heading = s.heading | replace: '[product]', pname | replace: '[combo]', combo.title
-    assign intro = combo.metafields.custom.short_description.value | default: combo.metafields.custom.combo_contents.value
+    assign intro = combo.metafields.custom.intro.value
     if intro == blank
       assign intro = combo.description | strip_html | truncatewords: s.words
     endif

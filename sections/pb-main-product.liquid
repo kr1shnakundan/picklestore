@@ -6,7 +6,7 @@
   Everything is read from the product being viewed:
     eyebrow      – metafield custom.eyebrow, else the product type, else hidden
     title, price, variants, description – from the product
-    short text   – metafield custom.intro, else custom.short_description,
+    short text   – metafield custom.intro,
                    else the start of the description
     flavour chips – metafield custom.flavour_notes, or tags written "Flavour: Tangy"
     star rating  – reviews.rating / reviews.rating_count (Judge.me fills these)
@@ -18,7 +18,7 @@
   assign current_variant = product.selected_or_first_available_variant
   assign crumb_collection = collection | default: product.collections.first
   assign eyebrow = product.metafields.custom.eyebrow.value | default: product.type
-  assign intro = product.metafields.custom.intro.value | default: product.metafields.custom.short_description.value
+  assign intro = product.metafields.custom.intro.value
   if intro == blank
     assign intro = product.description | strip_html | truncatewords: 32
   endif
@@ -376,7 +376,7 @@
       "name": "Short description",
       "limit": 1,
       "settings": [
-        { "type": "paragraph", "content": "From the product metafield custom.intro or custom.short_description, else the first lines of the product description." }
+        { "type": "paragraph", "content": "From the product metafield custom.intro, else the first lines of the product description." }
       ]
     },
     {

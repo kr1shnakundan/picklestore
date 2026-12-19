@@ -29,27 +29,27 @@ function product(p) {
 const mf = (value, type = 'single_line_text_field') => ({ value, type });
 
 const mango = product({ title: 'Mango Pickle', handle: 'mango-pickle', images: ['h03.jpg'], variants: [{ title: '200 g', price: 19000 }, { title: '500 g', price: 42500, compare_at_price: 49900 }, { title: '1 kg', price: 79900, available: false }],
-  custom: { short_description: mf('Tangy, spicy and sun-cured raw mango.') } });
+  custom: { intro: mf('Tangy, spicy and sun-cured raw mango.') } });
 const greenChilli = product({ title: 'Green Chilli Pickle', handle: 'green-chilli-pickle', images: ['h04.jpg'], variants: [{ title: '200 g', price: 19000 }, { title: '500 g', price: 42500 }],
-  custom: { short_description: mf('Fresh green chillies with a sharp mustard kick.') } });
+  custom: { intro: mf('Fresh green chillies with a sharp mustard kick.') } });
 const lemon = product({ title: 'Lemon Pickle', handle: 'lemon-pickle', images: ['h05.jpg'], variants: [{ title: '200 g', price: 19000, available: false }],
-  custom: { short_description: mf('Sweet, sour and slow-aged in the sun.') } });
+  custom: { intro: mf('Sweet, sour and slow-aged in the sun.') } });
 const redChilli = product({ title: 'Red Chilli Pickle', handle: 'red-chilli-pickle', images: ['h06.jpg'], variants: [{ title: '200 g', price: 22500 }],
-  custom: { short_description: mf('Bold red masala heat with a mustard-oil finish.') } });
+  custom: { intro: mf('Bold red masala heat with a mustard-oil finish.') } });
 
 const classic = product({ title: 'Classic Combo', handle: 'classic-combo', images: ['h07.jpg'], price: 39900, compare_at_price: 45000,
-  custom: { short_description: mf('The easiest way to try Purani Barni.'), combo_contents: mf('Mango Pickle + Lemon Pickle') } });
+  custom: { intro: mf('The easiest way to try Purani Barni.') } });
 const spicy = product({ title: 'The Spicy Combo', handle: 'the-spicy-combo', images: ['h08.jpg'], price: 42900, compare_at_price: 48000,
-  custom: { short_description: mf('For those who like it hot.'), combo_contents: mf('Green Chilli + Red Chilli Pickle') } });
+  custom: { intro: mf('For those who like it hot.') } });
 const bestseller = product({ title: 'The Bestseller Combo', handle: 'the-bestseller-combo', images: ['p09.jpg'], price: 59900, compare_at_price: 67500,
-  custom: { combo_contents: mf('Three of our most-loved jars in one box: Lahsun Chutney, Lal Mirch and Ker Sangri.') } });
+  custom: { intro: mf('Three of our most-loved jars in one box: Lahsun Chutney, Lal Mirch and Ker Sangri.') } });
 const four = product({ title: 'Pack of Four', handle: 'pack-of-four', images: ['h10.jpg'], price: 69900, compare_at_price: 80000,
-  custom: { combo_contents: mf('Any four 200 g jars') } });
+  custom: { intro: mf('Any four 200 g jars') } });
 
 const lasun = product({ title: 'Lasun Chatni', handle: 'lasun-chatni', images: ['p12.jpg'], variants: [{ title: '200 g', price: 22500 }],
-  custom: { short_description: mf('Garlicky, fiery and full of flavour.') } });
+  custom: { intro: mf('Garlicky, fiery and full of flavour.') } });
 const mixed = product({ title: 'Mixed Pickle', handle: 'mixed-pickle', images: ['p13.jpg'], variants: [{ title: '200 g', price: 19000 }],
-  custom: { short_description: mf('A little of everything, in one jar.') } });
+  custom: { intro: mf('A little of everything, in one jar.') } });
 const mango2 = { ...mango, featured_image: { ...mango.featured_image, src: 'p10.jpg' } };
 const red2 = { ...redChilli, featured_image: { ...redChilli.featured_image, src: 'p11.jpg' } };
 
@@ -69,7 +69,6 @@ const kerSangri = product({
     'allergen-information': mf([{ label: mf('Mustard') }], 'list.metaobject_reference'),
   },
   custom: {
-    short_name: mf('Ker Sangri'),
     eyebrow: mf('Traditional Rajasthani recipe'),
     intro: mf('Tender ker berries and sangri beans, blended with whole spices and slow-matured in small batches. A desert classic with a tangy, earthy bite.', 'multi_line_text_field'),
     ingredients: mf(['Ker (desert berries)', 'Sangri (khejri beans)', 'Cold-pressed mustard oil', 'Rock salt', 'Red chilli', 'Fennel seeds', 'Turmeric', 'Nigella seeds'], 'list.single_line_text_field'),

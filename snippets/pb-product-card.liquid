@@ -2,15 +2,14 @@
   Purani Barni product card (homepage grids, combo slider, "More from the barni").
   Params:
     product   – product object (required)
-    combo     – true for the larger combo card with a "contents" line
+    combo     – true for the larger combo card
     show_size – show the variant name (e.g. "200 g") above the title when the
                 product has a single variant; with several, buttons show them
   The card opens on the highest-priced variant; buttons switch variant.
     loading   – 'lazy' (default) or 'eager'
   Optional product metafields:
-    custom.short_description (single line) – one-line flavour text under the title
-    custom.combo_contents    (single line) – e.g. "Mango Pickle + Sweet Lime Pickle"
-    custom.card_size         (single line) – overrides the size label
+    custom.intro     (multi-line) – its first words show under the title (two lines at most)
+    custom.card_size (single line) – overrides the size label of a one-size product
 {%- endcomment -%}
 {%- comment -%} The card shows the highest-priced variant first (available ones; all of them when sold out) {%- endcomment -%}
 {%- liquid
@@ -34,8 +33,7 @@
   if size_label == blank and product.has_only_default_variant == false and product.variants.size == 1
     assign size_label = variant.title
   endif
-  assign flavour = product.metafields.custom.short_description.value
-  assign contents = product.metafields.custom.combo_contents.value
+  assign flavour = product.metafields.custom.intro.value | strip_newlines | truncatewords: 16
   assign uid = section.id | append: '-' | append: product.id
   assign add_form_id = 'PbAdd-' | append: uid
   assign notify_form_id = 'PbNotify-' | append: uid
@@ -58,7 +56,6 @@
     {%- endif -%}
     <h3 class="pb-card__t"><a href="{{ product.url }}">{{ product.title }}</a></h3>
     {%- if flavour != blank -%}<p class="pb-card__flavour">{{ flavour }}</p>{%- endif -%}
-    {%- if combo and contents != blank -%}<p class="pb-card__contents">{{ contents }}</p>{%- endif -%}
     <div class="pb-price">
       <b data-pb-price>{{ variant.price | money_without_trailing_zeros }}</b>
       <s data-pb-compare{% unless variant.compare_at_price > variant.price %} hidden{% endunless %}>{% if variant.compare_at_price > variant.price %}{{ variant.compare_at_price | money_without_trailing_zeros }}{% endif %}</s>
