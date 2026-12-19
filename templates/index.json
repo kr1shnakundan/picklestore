@@ -367,40 +367,8 @@
         "signature": "Sheetal & Disha",
         "text": "In a world that is always rushing, food is the one thing that brings us back to ourselves. We want every meal to taste a little more like home.",
         "button_label": "Read our story",
-        "background": "cream",
-        "step_speed": 3
-      },
-      "blocks": {
-        "step_pick": {
-          "type": "step",
-          "settings": {
-            "icon": "leaf",
-            "label": "Pick",
-            "caption": "Raw mangoes and chillies, picked fresh in season."
-          }
-        },
-        "step_cure": {
-          "type": "step",
-          "settings": {
-            "icon": "sun",
-            "label": "Sun-cure",
-            "caption": "Cut, spiced and slowly cured in the Rajasthan sun."
-          }
-        },
-        "step_seal": {
-          "type": "step",
-          "settings": {
-            "icon": "barni",
-            "label": "Seal",
-            "caption": "Sealed with cloth in the barni, the way Dadi sa did."
-          }
-        }
-      },
-      "block_order": [
-        "step_pick",
-        "step_cure",
-        "step_seal"
-      ]
+        "background": "cream"
+      }
     },
     "pb_story": {
       "type": "pb-story-rows",

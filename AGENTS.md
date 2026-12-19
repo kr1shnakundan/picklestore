@@ -92,7 +92,7 @@ Do not add `config/settings_data.json` to the repo: pushing it would overwrite t
 ## Homepage sections changed from the v6 mockup
 
 - `pb-testimonials`: card deck (stack, then an endless row); phones swipe and loop. Card looks repeat in fives.
-- `pb-founders`: Step blocks under the video (animated). Icons in `snippets/pb-step-icon.liquid`.
+- `pb-founders`: video card beside the quote (the step panel under the video was removed on Dec 19 at the client's request).
 - `pb-story-rows` (new, replaces `pb-story-mosaic` on the homepage): photo with an overlapping card per Row block.
 - `pb-reels`: endless ring; copies fill the ring when there are few reels. Instagram link per section
   or from Theme settings › Social media.

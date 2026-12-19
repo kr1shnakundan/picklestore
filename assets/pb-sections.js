@@ -560,39 +560,6 @@
     requestAnimationFrame(drift);
   }
 
-  /* Founders: steps under the video light up one after another */
-  function initSteps(box) {
-    if (!once(box, 'pbInit')) return;
-    var steps = [].slice.call(box.querySelectorAll('[data-fd-step]'));
-    var line = box.querySelector('[data-fd-line]'), cap = box.querySelector('[data-fd-cap]');
-    var n = steps.length, cur = 0, hover = false, inView = false;
-    var hold = (parseFloat(box.getAttribute('data-speed')) || 3) * 1000;
-    var rm = matchMedia('(prefers-reduced-motion: reduce)').matches;
-    function show(i) {
-      cur = (i + n) % n;
-      steps.forEach(function (st, k) { st.classList.toggle('is-on', k === cur); st.classList.toggle('is-done', k < cur); });
-      if (line) line.style.width = n > 1 ? (cur / (n - 1) * 100) + '%' : '0';
-      if (cap) {
-        cap.classList.add('is-out');
-        setTimeout(function () { cap.textContent = steps[cur].getAttribute('data-caption') || ''; cap.classList.remove('is-out'); }, rm ? 0 : 180);
-      }
-    }
-    steps.forEach(function (st, k) {
-      st.addEventListener('click', function () { show(k); });
-      st.addEventListener('mouseenter', function () { hover = true; show(k); });
-      st.addEventListener('mouseleave', function () { hover = false; });
-    });
-    if ('IntersectionObserver' in window) {
-      new IntersectionObserver(function (es) { inView = es[0].isIntersecting; }, {threshold: .3}).observe(box);
-    } else inView = true;
-    document.addEventListener('shopify:block:select', function (e) {
-      var k = steps.indexOf(e.target);
-      if (k > -1) { hover = true; show(k); }
-    });
-    document.addEventListener('shopify:block:deselect', function () { hover = false; });
-    show(0);
-    if (!rm && n > 1) setInterval(function () { if (inView && !hover && !document.hidden) show(cur + 1); }, hold);
-  }
 
   /* Notify me (sold-out cards): opens a small window with an email form.
      The form is Shopify's contact form, sent in the background so the
@@ -666,7 +633,6 @@
     document.querySelectorAll('[data-pb-recs]').forEach(initRecs);
     document.querySelectorAll('[data-pb-tree]').forEach(initTree);
     document.querySelectorAll('[data-pb-rvs]').forEach(initReviews);
-    document.querySelectorAll('[data-fd-steps]').forEach(initSteps);
     initNotify();
     document.querySelectorAll('.pb-hero h1, .pb .pb-h2, .pb .pb-head h2, .pb .mn-card h2').forEach(chunkHeading);
   }
