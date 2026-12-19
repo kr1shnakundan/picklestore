@@ -79,6 +79,9 @@
 .pb-card__flavour{font-size:13.5px;margin:0;line-height:1.5;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
 .pb-card__contents{font-size:12.5px;color:var(--pb-maroon);margin:2px 0 0;padding-top:8px;border-top:1px dashed var(--pb-line)}
 .pb-card__size{font-size:11.5px;letter-spacing:.14em;text-transform:uppercase;color:var(--pb-gold)}
+/* Prices: lining figures so the digits sit level with the ₹ sign (Playfair defaults to old-style figures) */
+.pb-price,.pdp-price,.pdp-sticky,.pdp-form,.pb-card,.pb-search-card p,[data-pb-price],[data-price],[data-mrp],
+.pb-global-cart-drawer,.pb-global-cart-item-price,.pb-global-cart-subtotal,.pb-cart-price,.pb-line-total,.pb-subtotal{font-variant-numeric:lining-nums}
 .pb-price{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 10px;margin-top:6px;color:var(--pb-maroon)}
 .pb-price b{font:500 20px var(--pb-hf)}
 .pb-price s{opacity:.55;font-size:14px}

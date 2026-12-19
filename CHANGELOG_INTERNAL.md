@@ -2,6 +2,10 @@
 
 Not pushed to Shopify (listed in `.shopifyignore`). Newest first.
 
+## 2026-12-20 – Rupee sign level with the digits
+
+- Prices use lining figures (`font-variant-numeric: lining-nums`) so the digits sit level with ₹: cards, product page, sticky bar, Better together, search results and the cart.
+
 ## 2026-12-20 – Fewer product metafields
 
 - Removed `custom.short_name`, `custom.short_description` and `custom.combo_contents` from the code.
