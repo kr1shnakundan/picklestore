@@ -149,6 +149,21 @@
               <p class="pdp-tax">{{ block.settings.tax_text }}<span data-unit-sep> · </span><span data-unit></span></p>
             </div>
 
+          {%- when 'dietary' -%}
+            {%- liquid
+              assign diet = product.metafields.shopify['dietary-preferences'].value
+              assign diet_items = ''
+              for d in diet
+                assign l = d.label.value | default: d.label
+                if l != blank
+                  assign diet_items = diet_items | append: '<li>' | append: l | append: '</li>'
+                endif
+              endfor
+            -%}
+            {%- if diet_items != blank -%}
+              <ul class="pdp-diet" aria-label="{{ block.settings.label | escape }}" {{ block.shopify_attributes }}>{{ diet_items }}</ul>
+            {%- endif -%}
+
           {%- when 'buy_buttons' -%}
             <div {{ block.shopify_attributes }}>
               {%- form 'product', product, id: pdp_form_id, class: 'pdp-form', data-pdp-form: '', data-product-id: product.id -%}
@@ -224,6 +239,10 @@
                           if mf != blank
                             if mf.type == 'rich_text_field'
                               assign body = mf | metafield_tag
+                            elsif mf.type contains 'metaobject_reference'
+                              capture body
+                                render 'pb-mo-labels', field: mf
+                              endcapture
                             else
                               assign body = mf.value | escape | newline_to_br | prepend: '<p>' | append: '</p>'
                             endif
@@ -363,6 +382,15 @@
       ]
     },
     {
+      "type": "dietary",
+      "name": "Dietary badges",
+      "limit": 1,
+      "settings": [
+        { "type": "paragraph", "content": "From the product's category metafield Dietary preferences (shopify.dietary-preferences), for example No preservatives. Hidden when it is empty." },
+        { "type": "text", "id": "label", "label": "Label for screen readers", "default": "Dietary preferences" }
+      ]
+    },
+    {
       "type": "buy_buttons",
       "name": "Variants and buy buttons",
       "limit": 1,
@@ -387,7 +415,7 @@
       "settings": [
         { "type": "text", "id": "title", "label": "Title", "default": "Description" },
         { "type": "select", "id": "source", "label": "Content from", "default": "content", "options": [ { "value": "description", "label": "Product description" }, { "value": "metafield", "label": "Product metafield (falls back to the text below)" }, { "value": "content", "label": "The text below" } ] },
-        { "type": "text", "id": "metafield", "label": "Metafield (namespace.key)", "info": "For example custom.ingredients. Multi-line text or rich text." },
+        { "type": "text", "id": "metafield", "label": "Metafield (namespace.key)", "info": "For example custom.ingredients (multi-line or rich text) or shopify.allergen-information (a category metafield; its labels show as a list)." },
         { "type": "richtext", "id": "content", "label": "Text", "info": "[threshold] becomes the free shipping amount." },
         { "type": "checkbox", "id": "open", "label": "Open by default", "default": false }
       ]

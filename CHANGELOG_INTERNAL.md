@@ -2,6 +2,13 @@
 
 Not pushed to Shopify (listed in `.shopifyignore`). Newest first.
 
+## 2026-12-20 – Product page: dietary badges and allergen information
+
+- New "Dietary badges" block under the price, from Shopify's category metafield Dietary preferences.
+- New "Allergen information" accordion from the category metafield Allergen information; the Ingredients accordion no longer mentions allergens.
+- Storage & shelf life now uses the text set in the theme editor for every product (no `custom.storage`).
+- Accordion rows can show category metafields (lists of labels) via `snippets/pb-mo-labels.liquid`.
+
 ## 2026-12-20 – Product page trust badges
 
 - No thin lines between the trust badges on the product page (`templates/product.json`, `pb_trust` › dividers off), same as the homepage.

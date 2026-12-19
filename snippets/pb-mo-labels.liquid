@@ -1,0 +1,23 @@
+{%- comment -%}
+  Prints the labels of a metaobject (or list of metaobjects) metafield as a list,
+  e.g. Shopify's category metafield shopify.allergen-information. Prints nothing when empty.
+  Params: field – the metafield (product.metafields.ns.key)
+{%- endcomment -%}
+{%- liquid
+  assign items = ''
+  if field.type contains 'list.'
+    for o in field.value
+      assign l = o.label.value | default: o.label | default: o.title.value | default: o.name.value
+      if l != blank
+        assign items = items | append: '<li>' | append: l | append: '</li>'
+      endif
+    endfor
+  else
+    assign o = field.value
+    assign l = o.label.value | default: o.label | default: o.title.value | default: o.name.value
+    if l != blank
+      assign items = '<li>' | append: l | append: '</li>'
+    endif
+  endif
+-%}
+{%- if items != blank -%}<ul>{{ items }}</ul>{%- endif -%}

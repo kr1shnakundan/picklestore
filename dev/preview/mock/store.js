@@ -23,7 +23,7 @@ function product(p) {
     images, media, featured_image: images[0] || null,
     featured_media: media[0] || null,
     collections: [{ title: 'All Pickles', url: '/collections/all' }],
-    metafields: { custom: p.custom || {}, reviews: p.reviews || {} },
+    metafields: { custom: p.custom || {}, reviews: p.reviews || {}, shopify: p.shopify || {} },
   };
 }
 const mf = (value, type = 'single_line_text_field') => ({ value, type });
@@ -64,11 +64,15 @@ const kerSangri = product({
   ],
   description: '<p>A traditional Rajasthani kair sangri achaar. Ker (wild desert berries) and sangri (dried beans of the khejri tree) are soaked, softened and blended with whole spices and oil, then left to mature in small batches.</p><p>The result is tangy and earthy, with a gentle chilli warmth that builds slowly.</p>',
   tags: ['Flavour: Tangy', 'Flavour: Spicy', 'Flavour: Earthy'],
+  shopify: {
+    'dietary-preferences': mf([{ label: mf('No preservatives') }, { label: mf('No artificial colors') }], 'list.metaobject_reference'),
+    'allergen-information': mf([{ label: mf('Mustard') }], 'list.metaobject_reference'),
+  },
   custom: {
     short_name: mf('Ker Sangri'),
     eyebrow: mf('Traditional Rajasthani recipe'),
     intro: mf('Tender ker berries and sangri beans, blended with whole spices and slow-matured in small batches. A desert classic with a tangy, earthy bite.', 'multi_line_text_field'),
-    ingredients: mf('Ker, sangri, mustard oil, salt, red chilli, fennel, turmeric, nigella seeds.\nAllergens: mustard.', 'multi_line_text_field'),
+    ingredients: mf('Ker, sangri, mustard oil, salt, red chilli, fennel, turmeric, nigella seeds.', 'multi_line_text_field'),
     combo_product: mf(bestseller, 'product_reference'),
     ways_to_enjoy: mf([
       { title: mf('With bajra roti'), text: mf('A spoon of Ker Sangri beside hot bajra roti and a dollop of ghee.'), icon: mf('roti') },

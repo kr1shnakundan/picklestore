@@ -57,13 +57,17 @@ Rules for `pb-*` sections:
 | `eyebrow` | Single line text | Small line above the product title. Falls back to the product type. |
 | `intro` | Multi-line text | Short paragraph under the rating. Falls back to `short_description`, then the start of the description. |
 | `flavour_notes` | List of single line text | Chips like Tangy / Spicy. Or use tags `Flavour: Tangy`. |
-| `ingredients` | Multi-line or rich text | "Ingredients & allergens" accordion (hidden if empty). |
-| `storage` | Multi-line or rich text | "Storage & shelf life" accordion (falls back to the default text). |
+| `ingredients` | Multi-line or rich text | "Ingredients" accordion (hidden if empty). |
 | `combo_product` | Product reference | Combo shown in "Better together". Falls back to the section setting; the section hides when neither is set. |
 | `short_description` | Single line text | One-line flavour text on product cards, and the combo's text in "Better together". |
 | `ways_to_enjoy` | List of metaobjects (`Way to enjoy`: title, text, icon, image) | The three items in "On your plate". Falls back to the section's own blocks. Icon values: `roti`, `dal-rice`, `lunchbox`. |
 | `combo_contents` | Single line text | "Mango Pickle + Lemon Pickle" line on combo cards. |
 | `card_size` | Single line text | Overrides the size label on cards. |
+
+Shopify category metafields used (namespace `shopify`, filled under Category metafields on the product):
+`dietary-preferences` shows as tick badges under the price ("Dietary badges" block); `allergen-information`
+fills the "Allergen information" accordion (labels as a list; hidden if empty). Storage & shelf life text
+is the same for every product and is set in the theme editor (accordion row).
 
 Ratings come from `reviews.rating` / `reviews.rating_count` (filled by most review apps). Reviews themselves
 come from the Judge.me app: add its app blocks in the editor (main product section and `pb-product-reviews`).

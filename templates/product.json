@@ -82,7 +82,7 @@
         "accordion_kCzJr4": {
           "type": "accordion",
           "settings": {
-            "title": "Ingredients & allergens",
+            "title": "Ingredients",
             "source": "metafield",
             "open": false,
             "metafield": "custom.ingredients",
@@ -93,9 +93,9 @@
           "type": "accordion",
           "settings": {
             "title": "Storage & shelf life",
-            "source": "metafield",
+            "source": "content",
             "open": false,
-            "metafield": "custom.storage",
+            "metafield": "",
             "content": "<ul><li>Store in a cool, dry place, away from direct sunlight.</li><li>Always use a clean, dry spoon.</li><li>Keep the pickle covered with its oil layer.</li></ul>"
           }
         },
@@ -108,6 +108,22 @@
             "metafield": "",
             "content": "<ul><li>Free shipping on orders above [threshold].</li><li>Delivery across India.</li><li>Read our <a href=\"/policies/shipping-policy\" title=\"Shipping Policy\">Shipping Policy</a> and <a href=\"/policies/refund-policy\" title=\"Refund Policy\">Refund Policy</a>.</li></ul>"
           }
+        },
+        "dietary_pb1": {
+          "type": "dietary",
+          "settings": {
+            "label": "Dietary preferences"
+          }
+        },
+        "accordion_allergen": {
+          "type": "accordion",
+          "settings": {
+            "title": "Allergen information",
+            "source": "metafield",
+            "open": false,
+            "metafield": "shopify.allergen-information",
+            "content": ""
+          }
         }
       },
       "block_order": [
@@ -116,12 +132,14 @@
         "intro_pb1",
         "flavours_pb1",
         "price_pb1",
+        "dietary_pb1",
         "buy_pb1",
         "assure_4Qwb8D",
         "assure_wkNhFd",
         "assure_nXsiVp",
         "accordion_zz63Ff",
         "accordion_kCzJr4",
+        "accordion_allergen",
         "accordion_i0B3Jr",
         "accordion_TAwR4y"
       ],

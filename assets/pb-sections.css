@@ -284,6 +284,9 @@
 .pdp-price__mrp{font-size:15px;color:var(--pb-text)}.pdp-price__mrp s{opacity:.75}
 .pdp-price__save{font-size:12px;letter-spacing:.1em;text-transform:uppercase;background:var(--pb-btn);color:#f8f1e7;border-radius:999px;padding:6px 12px}
 .pdp-tax{font-size:13px;margin:10px 0 24px}
+.pdp-diet{list-style:none;margin:-10px 0 24px;padding:0;display:flex;flex-wrap:wrap;gap:8px 18px}
+.pdp-diet li{display:inline-flex;align-items:center;gap:7px;font-size:13px;color:var(--pb-maroon)}
+.pdp-diet li::before{content:"";width:16px;height:16px;flex:none;border-radius:50%;background:var(--pb-maroon) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M4.5 8.3l2.2 2.2 4.8-4.9' fill='none' stroke='%23fff' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center/16px no-repeat}
 
 .pdp-size{border:0;margin:0 0 20px;padding:0}
 .pdp-size legend{font-size:12px;letter-spacing:.18em;text-transform:uppercase;color:var(--pb-maroon);margin-bottom:12px;padding:0}
