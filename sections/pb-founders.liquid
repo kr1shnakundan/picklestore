@@ -14,7 +14,7 @@
 -%}
 <section class="pb pb-sec pb-bg-{{ s.background }} fd" aria-label="{{ s.eyebrow | escape }}">
   <div class="pb-wrap fd__grid">
-    <div class="fd-media">
+    <div class="fd-media{% if section.blocks.size > 0 %} has-steps{% endif %}">
     <div class="fd-reel" data-fd-reel>
       {%- if s.video != blank -%}
         <template>{{ s.video | video_tag: controls: true, playsinline: true, preload: 'metadata', controlslist: 'nodownload noplaybackrate noremoteplayback', disablepictureinpicture: true, image_size: '720x', style: 'position:absolute;inset:0;width:100%;height:100%;object-fit:cover' }}</template>

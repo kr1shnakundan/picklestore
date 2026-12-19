@@ -239,7 +239,7 @@
         "eyebrow": "Loved at home",
         "heading": "What our customers are saying.",
         "background": "page",
-        "speed": 3
+        "speed": 4.5
       }
     },
     "pb_ticker": {
@@ -462,7 +462,8 @@
         "background": "page",
         "instagram_handle": "@puranibarni",
         "follow_label": "Follow on Instagram",
-        "speed": 6
+        "speed": 6,
+        "layout": "overlap"
       }
     },
     "pb_newsletter": {

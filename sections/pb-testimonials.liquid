@@ -1,8 +1,8 @@
 {%- comment -%}
   Purani Barni – customer reviews as Rajasthani-style cards.
   Desktop: the cards start as a scattered stack, spread into a row when the
-  section comes into view, then glide left one card at a time without end
-  (pauses on hover). Phones: a swipe row that also moves on by itself and
+  section comes into view, then drift left at an even speed without end
+  (eases to a stop on hover). Phones: a swipe row that also moves on by itself and
   loops back to the first card without a jump.
   Script: initReviews in assets/pb-sections.js. Styles: "v6" in pb-sections.css.
 {%- endcomment -%}
@@ -71,7 +71,7 @@
     { "type": "text", "id": "eyebrow", "label": "Eyebrow", "default": "Loved at home" },
     { "type": "text", "id": "heading", "label": "Heading", "default": "What our customers are saying." },
     { "type": "textarea", "id": "text", "label": "Text" },
-    { "type": "range", "id": "speed", "label": "Seconds each card stays before the row moves", "min": 2, "max": 8, "step": 0.5, "default": 3 },
+    { "type": "range", "id": "speed", "label": "Speed: seconds for each card to move past", "min": 2, "max": 8, "step": 0.5, "default": 4.5 },
     { "type": "select", "id": "background", "label": "Background", "default": "page", "options": [ { "value": "page", "label": "Page" }, { "value": "cream", "label": "Cream" }, { "value": "sand", "label": "Sand" }, { "value": "band", "label": "Band" } ] },
     { "type": "paragraph", "content": "Card colours repeat in a set of five: cream, red, light cream, sand and maroon. Five or more reviews look best." }
   ],

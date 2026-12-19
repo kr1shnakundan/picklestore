@@ -153,12 +153,30 @@
     var m = cards.length, cur = 0, muted = true, held = false, hover = false, until = 0, inView = false, last = [];
     function vid(card) { return card.querySelector('video'); }
     function off(i) { var d = (i - cur + m) % m; if (d > m / 2) d -= m; return d; }
+    var overlap = wrap.getAttribute('data-layout') !== 'row';
+    var dotsBox = wrap.querySelector('[data-rl-dots]'), dots = [];
+    if (dotsBox && n > 1) {
+      for (var di = 0; di < n; di++) dots.push(dotsBox.appendChild(document.createElement('i')));
+    }
     function layout() {
       var w = cards[0].offsetWidth, gap = parseFloat(getComputedStyle(wrap).getPropertyValue('--g')) || 20;
       var small = innerWidth < 641;
+      dots.forEach(function (dot, k) { dot.classList.toggle('is-on', k === cur % n); });
       cards.forEach(function (card, i) {
         var d = off(i), a = Math.abs(d);
-        var k = Math.max(0, 1 - a);
+        if (overlap) {
+          // image 4: three reels, the side ones tucked behind the centre one
+          if (last[i] != null && Math.abs(last[i] - d) > 1) { card.style.transition = 'none'; void card.offsetWidth; }
+          card.style.setProperty('--x', (d * w * (small ? 0.62 : 0.74)) + 'px');
+          card.style.setProperty('--s', d === 0 ? 1 : 0.82);
+          card.style.setProperty('--o', a >= 2 ? 0 : 1);
+          card.style.setProperty('--z', 10 - a);
+          card.classList.toggle('is-side', a === 1);
+          if (card.style.transition === 'none') requestAnimationFrame(function () { card.style.transition = ''; });
+          last[i] = d;
+          playState(card, d === 0);
+          return;
+        }
         // a reel that changes sides moves without animation (it is hidden then)
         if (last[i] != null && Math.abs(last[i] - d) > 1) { card.style.transition = 'none'; void card.offsetWidth; }
         card.style.setProperty('--x', (d * (w + gap)) + 'px');
@@ -167,19 +185,21 @@
         card.style.setProperty('--z', 10 - a);
         if (card.style.transition === 'none') requestAnimationFrame(function () { card.style.transition = ''; });
         last[i] = d;
-        var on = d === 0;
-        card.classList.toggle('is-on', on);
-        var v = vid(card);
-        if (!v) return;
-        if (on) {
-          v.muted = muted;
-          if (!held && inView && !rm) { var p = v.play(); if (p && p.catch) p.catch(function () {}); }
-        } else if (!v.paused || v.currentTime) {
-          v.pause(); v.muted = true;
-          try { v.currentTime = 0; } catch (e) {}
-        }
-        card.classList.toggle('is-paused', !on || v.paused);
+        playState(card, d === 0);
       });
+    }
+    function playState(card, on) {
+      card.classList.toggle('is-on', on);
+      var v = vid(card);
+      if (!v) return;
+      if (on) {
+        v.muted = muted;
+        if (!held && inView && !rm) { var p = v.play(); if (p && p.catch) p.catch(function () {}); }
+      } else if (!v.paused || v.currentTime) {
+        v.pause(); v.muted = true;
+        try { v.currentTime = 0; } catch (e) {}
+      }
+      card.classList.toggle('is-paused', !on || v.paused);
     }
     function go(i) { cur = (i % m + m) % m; held = false; layout(); }
     cards.forEach(function (card, i) {
@@ -465,22 +485,21 @@
       xs = cards.map(function (c) { return c.getBoundingClientRect().left - d.left; });
     }
     function paint(off) { cards.forEach(function (c, k) { c.style.transform = 'translate(' + (xs[k] - (off || 0)) + 'px,-50%)'; }); }
-    var GLIDE = 750, phase = 'hold', t0 = 0;
-    function ease(p) { return p < .5 ? 2 * p * p : 1 - Math.pow(-2 * p + 2, 2) / 2; }
+    /* Continuous, even motion (no stop-start): the row drifts left at a
+       steady speed of one card per "hold" seconds, slows to a stop on hover
+       and picks up again gently. A card that leaves on the left joins the
+       right end, so it never runs out. */
+    var t0 = 0, vel = 0;
     function tick(t) {
       raf = requestAnimationFrame(tick);
-      if (!t0) t0 = t;
-      if ((paused || !visible || document.hidden) && phase === 'hold') { t0 = t; return; }
-      if (phase === 'hold') { if (t - t0 >= hold) { phase = 'glide'; t0 = t; } return; }
-      var p = Math.min(1, (t - t0) / GLIDE);
-      paint(step * ease(p));
-      if (p >= 1) {
-        var cw = cards[0].offsetWidth, k;
-        for (k = 0; k < xs.length; k++) xs[k] -= step;
-        // the card that left on the left joins again at the right end
-        for (k = 0; k < xs.length; k++) { if (xs[k] < -cw - 4) xs[k] = Math.max.apply(null, xs) + step; }
-        paint(0); phase = 'hold'; t0 = t;
-      }
+      var dt = t0 ? Math.min(64, t - t0) : 16; t0 = t;
+      var target = (paused || !visible || document.hidden) ? 0 : step / hold;
+      vel += (target - vel) * Math.min(1, dt / 350);
+      if (vel < 0.0005 && target === 0) return;
+      var cw = cards[0].offsetWidth, k, d = vel * dt;
+      for (k = 0; k < xs.length; k++) xs[k] -= d;
+      for (k = 0; k < xs.length; k++) { if (xs[k] < -cw - 4) xs[k] = Math.max.apply(null, xs) + step; }
+      paint(0);
     }
     function run() {
       if (running || phone.matches || still.matches || n < 2) return;
@@ -526,11 +545,19 @@
     function wrap() { var w = setWidth(); if (w && view.scrollLeft >= w - 2) view.scrollLeft -= w; }
     var wrapT;
     view.addEventListener('scroll', function () { if (!phone.matches) return; clearTimeout(wrapT); wrapT = setTimeout(wrap, 140); }, {passive: true});
-    setInterval(function () {
-      if (!phone.matches || still.matches || paused || !visible || document.hidden || n < 2) return;
+    // phones: the swipe row drifts the same way; a touch hands it back to the finger
+    var acc = 0, last = 0;
+    function drift(t) {
+      requestAnimationFrame(drift);
+      var dt = last ? Math.min(64, t - last) : 16; last = t;
+      if (!phone.matches || still.matches || paused || !visible || document.hidden || n < 2) { view.classList.remove('is-drifting'); return; }
+      view.classList.add('is-drifting');
       var g = cards[1].offsetLeft - cards[0].offsetLeft;
-      view.scrollBy({left: g, behavior: 'smooth'});
-    }, hold + 400);
+      acc += g / hold * dt;
+      var whole = Math.floor(acc);
+      if (whole >= 1) { acc -= whole; view.scrollLeft += whole; wrap(); }
+    }
+    requestAnimationFrame(drift);
   }
 
   /* Founders: steps under the video light up one after another */
@@ -608,6 +635,26 @@
     });
   }
 
+  /* Headings: keep each sentence or clause ("." or "," ends one) together,
+     so a heading only breaks to a new line after "." or "," and only when
+     the next part does not fit on the line. A part longer than a line still
+     wraps inside itself. */
+  function chunkHeading(h) {
+    if (h._pbChunk) return; h._pbChunk = true;
+    [].slice.call(h.childNodes).forEach(function (node) {
+      if (node.nodeType !== 3 || !/[.,;:!?]\s+\S/.test(node.nodeValue)) return;
+      var parts = node.nodeValue.split(/([.,;:!?]\s+)/), frag = document.createDocumentFragment(), cur = '';
+      for (var i = 0; i < parts.length; i++) {
+        if (i % 2 === 0) { cur += parts[i]; continue; }
+        cur += parts[i].replace(/\s+$/, '');
+        var sp = document.createElement('span'); sp.className = 'pb-chunk'; sp.textContent = cur;
+        frag.appendChild(sp); frag.appendChild(document.createTextNode(' ')); cur = '';
+      }
+      if (cur) { var last = document.createElement('span'); last.className = 'pb-chunk'; last.textContent = cur; frag.appendChild(last); }
+      h.replaceChild(frag, node);
+    });
+  }
+
   function boot() {
     document.querySelectorAll('[data-pb-slider]').forEach(initSlider);
     document.querySelectorAll('[data-pb-cs]').forEach(initCombo);
@@ -621,6 +668,7 @@
     document.querySelectorAll('[data-pb-rvs]').forEach(initReviews);
     document.querySelectorAll('[data-fd-steps]').forEach(initSteps);
     initNotify();
+    document.querySelectorAll('.pb-hero h1, .pb .pb-h2, .pb .pb-head h2, .pb .mn-card h2').forEach(chunkHeading);
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot); else boot();
   document.addEventListener('shopify:section:load', boot);

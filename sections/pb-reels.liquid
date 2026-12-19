@@ -16,7 +16,7 @@
   <div class="pb-wrap">
     {% render 'pb-section-head', eyebrow: s.eyebrow, heading: s.heading, text: s.text %}
     {%- if section.blocks.size > 0 -%}
-      <div class="rl-wrap" data-rl data-speed="{{ s.speed }}">
+      <div class="rl-wrap rl-wrap--{{ s.layout | default: 'overlap' }}" data-rl data-speed="{{ s.speed }}" data-layout="{{ s.layout | default: 'overlap' }}">
         <button type="button" class="rl-nav rl-nav--prev" data-rl-prev aria-label="Previous reel"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button>
         <div class="rl-stage" data-rl-stage>
           {%- for block in section.blocks -%}
@@ -45,6 +45,7 @@
           {%- endfor -%}
         </div>
         <button type="button" class="rl-nav rl-nav--next" data-rl-next aria-label="Next reel"><svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></button>
+        <div class="rl-dots" data-rl-dots aria-hidden="true"></div>
       </div>
     {%- endif -%}
     {%- if s.follow_label != blank and ig_url != blank -%}
@@ -70,7 +71,8 @@
     { "type": "text", "id": "instagram_handle", "label": "Handle shown on each reel", "default": "@puranibarni" },
     { "type": "url", "id": "instagram_url", "label": "Instagram profile link", "info": "Used by the handle and the Follow button. Empty uses Theme settings › Social media." },
     { "type": "text", "id": "follow_label", "label": "Follow button label", "default": "Follow on Instagram" },
-    { "type": "header", "content": "Motion" },
+    { "type": "header", "content": "Layout and motion" },
+    { "type": "select", "id": "layout", "label": "Layout", "default": "overlap", "options": [ { "value": "overlap", "label": "Three reels, centre one in front" }, { "value": "row", "label": "Row of five, sides faded" } ] },
     { "type": "range", "id": "speed", "label": "Seconds before the next reel", "min": 3, "max": 12, "step": 1, "default": 6 },
     { "type": "select", "id": "background", "label": "Background", "default": "page", "options": [ { "value": "page", "label": "Page" }, { "value": "cream", "label": "Cream" }, { "value": "sand", "label": "Sand" }, { "value": "band", "label": "Band" } ] }
   ],

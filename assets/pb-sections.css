@@ -734,3 +734,46 @@ a.rl-tag:hover{text-decoration:underline}
 /* narrower review cards (tablets): name block under the photo, centred */
 @container (max-width:900px){.pb-rvs__who{flex-direction:column;text-align:center;gap:8px}}
 .pb-rvs__nm{white-space:nowrap}
+
+/* ===================== Dec 19, round 2 ===================== */
+
+/* 1 · testimonials: keep the row inside the page width (side padding) */
+.pb-rev--cards .pb-rvs-wrap{--pad:clamp(16px,2.5vw,36px)}
+.pb-rev--cards .pb-rvs{margin-inline:0;
+  -webkit-mask-image:linear-gradient(90deg,transparent,#000 var(--pad),#000 calc(100% - var(--pad)),transparent);
+          mask-image:linear-gradient(90deg,transparent,#000 var(--pad),#000 calc(100% - var(--pad)),transparent)}
+.pb-rev--cards .pb-rvs.is-drifting{scroll-snap-type:none}
+@media(max-width:760px){.pb-rev--cards .pb-rvs{-webkit-mask-image:none;mask-image:none}}
+
+/* 2 · Purani Barni: two diagonal edges from top right to bottom left; the
+   lower one starts 5px under the upper one and meets it at the bottom left */
+.mn.mn--bands{position:relative;isolation:isolate;background-image:none;background-color:var(--mn-bg,#f3e8d6)}
+.mn.mn--bands::before,.mn.mn--bands::after{content:"";position:absolute;inset:0;z-index:-1;pointer-events:none}
+.mn.mn--bands::before{background:var(--mn-b1,#f7efe2);clip-path:polygon(100% 7%,100% 100%,0 100%,0 96%)}
+.mn.mn--bands::after{background:var(--mn-b2,#fbf6ee);clip-path:polygon(100% calc(7% + 5px),100% 100%,0 100%,0 96%)}
+
+/* 3 · headings break after "." or "," only when the whole line does not fit */
+.pb-chunk{display:inline-block;max-width:100%}
+
+/* 4 · steps joined to the bottom of the founder reel, one card with a shadow */
+.fd-media.has-steps{gap:0;border-radius:var(--pb-r);overflow:hidden;background:#fff;
+  box-shadow:0 0 0 6px var(--pb-page),0 0 0 7px var(--pb-gold),0 30px 60px -22px rgba(93,23,31,.38),0 12px 24px -12px rgba(93,23,31,.18)}
+.fd-media.has-steps .fd-reel{border-radius:0;box-shadow:none}
+.fd-media.has-steps .fd-steps{border-radius:0;box-shadow:none;padding:20px 16px 18px}
+.fd-media.has-steps .fd-steps__cap{margin-bottom:0}
+
+/* 5 · reels, "three reels, centre one in front" layout (image 4) */
+.rl-wrap--overlap{--w:clamp(230px,21vw,300px)}
+.rl-wrap--overlap .rl-stage{height:calc(var(--w) * 16 / 9 + 70px)}
+.rl-wrap--overlap .rl-card{box-shadow:0 18px 40px -20px rgba(93,23,31,.45)}
+.rl-wrap--overlap .rl-card.is-on{box-shadow:0 30px 60px -22px rgba(93,23,31,.55),0 10px 22px -12px rgba(93,23,31,.25)}
+.rl-wrap--overlap .rl-card::after{content:"";position:absolute;inset:0;background:rgba(245,236,221,.32);opacity:0;transition:opacity .5s;pointer-events:none;z-index:1}
+.rl-wrap--overlap .rl-card.is-side::after{opacity:1}
+.rl-wrap--overlap .rl-card.is-side .rl-state{opacity:1;z-index:2}
+.rl-wrap--overlap .rl-card .rl-tag{z-index:2}
+.rl-wrap--overlap .rl-nav--prev{left:0}.rl-wrap--overlap .rl-nav--next{right:0}
+.rl-dots{display:flex;justify-content:center;gap:8px;margin-top:6px}
+.rl-dots i{width:7px;height:7px;border-radius:50%;background:var(--pb-maroon);opacity:.22;transition:opacity .3s,transform .3s}
+.rl-dots i.is-on{opacity:.85;transform:scale(1.15)}
+.rl-wrap--row .rl-dots{display:none}
+@media(max-width:640px){.rl-wrap--overlap{--w:60vw}}
