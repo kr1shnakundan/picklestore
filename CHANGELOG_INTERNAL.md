@@ -2,6 +2,10 @@
 
 Not pushed to Shopify (listed in `.shopifyignore`). Newest first.
 
+## 2026-12-20 – Product page trust badges
+
+- No thin lines between the trust badges on the product page (`templates/product.json`, `pb_trust` › dividers off), same as the homepage.
+
 ## 2026-12-20 – Variant buttons on product cards
 
 - All product cards in the store show every variant as a button and open on the highest-priced in-stock variant.

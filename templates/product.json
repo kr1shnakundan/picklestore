@@ -172,7 +172,9 @@
         "item_Llqsaj",
         "item_AIxNKu"
       ],
-      "settings": {}
+      "settings": {
+        "dividers": false
+      }
     },
     "pb_ways": {
       "type": "pb-ways-to-enjoy",

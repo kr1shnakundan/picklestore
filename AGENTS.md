@@ -53,7 +53,7 @@ Rules for `pb-*` sections:
 
 | Key | Type | Used for |
 | --- | --- | --- |
-| `short_name` | Single line text | "Ker Sangri" in headings like "Ways to enjoy Ker Sangri". Falls back to the title. |
+| `short_name` | Single line text | Short name in the "Better together" heading. Falls back to the title. |
 | `eyebrow` | Single line text | Small line above the product title. Falls back to the product type. |
 | `intro` | Multi-line text | Short paragraph under the rating. Falls back to `short_description`, then the start of the description. |
 | `flavour_notes` | List of single line text | Chips like Tangy / Spicy. Or use tags `Flavour: Tangy`. |
@@ -110,7 +110,7 @@ Do not add `config/settings_data.json` to the repo: pushing it would overwrite t
 - `pb-newsletter`: centred form. Sign-ups become customers with email marketing consent and the
   `newsletter` tag; Shopify sends nothing unless double opt-in or Shopify Email/another app is set up.
 - `footer`: v6 layout; social icons from Theme settings › Social media (`snippets/pb-social-icons.liquid`).
-- `pb-trust-strip`: "Thin lines between icons" setting (off on the homepage, on for the product page).
+- `pb-trust-strip`: "Thin lines between icons" setting (off on the homepage and the product page).
 - `pb-name-meaning`: diagonal band background setting.
 - Notify me (sold-out cards): pop-up with Shopify's contact form, sent in the background.
 - Rules from the client: no arch shapes anywhere; no flower/lotus ornament lines on review cards.
