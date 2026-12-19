@@ -2,6 +2,10 @@
 
 Not pushed to Shopify (listed in `.shopifyignore`). Newest first.
 
+## 2026-12-20 – Bigger testimonial cards
+
+- Review cards are wider and taller with more space inside: three across on desktop, two on tablets, one wide card on phones.
+
 ## 2026-12-19 (later) – Homepage polish (branch `feature/pb-redesign`)
 
 - Testimonials drift at an even speed (no stop-start) and sit inside the page width.
