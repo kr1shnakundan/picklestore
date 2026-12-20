@@ -36,7 +36,7 @@
               assign si = pv.featured_image | default: item.featured_image
             -%}
             <div class="pb-search-card" data-pb-card>
-              <a href="{{ item.url }}" class="pb-search-card__link">
+              <a href="{{ item.url }}" class="pb-search-card__link pb-stretch">
                 <div class="pb-search-image">
                   {% if si %}
                     <img src="{{ si | image_url: width: 700 }}" alt="{{ item.title | escape }}" width="700" height="{{ 700 | divided_by: si.aspect_ratio | round }}" loading="lazy" data-pb-card-img>

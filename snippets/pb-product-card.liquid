@@ -39,7 +39,7 @@
   assign notify_form_id = 'PbNotify-' | append: uid
 -%}
 <article class="pb-card{% if combo %} pb-card--combo{% endif %}" data-pb-card>
-  <a class="pb-card__media" href="{{ product.url }}" aria-label="{{ product.title | escape }}">
+  <a class="pb-card__media" href="{{ product.url }}" tabindex="-1" aria-hidden="true">
     {%- if product.featured_image -%}
       {%- assign card_img = variant.featured_image | default: product.featured_image -%}
       {{ card_img | image_url: width: 900 | image_tag: loading: loading, sizes: '(min-width: 980px) 25vw, 50vw', widths: '360, 540, 720, 900', alt: card_img.alt | default: product.title, data-pb-card-img: '' }}
@@ -54,7 +54,7 @@
     {%- if show_size and size_label != blank and combo != true -%}
       <span class="pb-card__size">{{ size_label }}</span>
     {%- endif -%}
-    <h3 class="pb-card__t"><a href="{{ product.url }}">{{ product.title }}</a></h3>
+    <h3 class="pb-card__t"><a class="pb-stretch" href="{{ product.url }}">{{ product.title }}</a></h3>
     {%- if flavour != blank -%}<p class="pb-card__flavour">{{ flavour }}</p>{%- endif -%}
     <div class="pb-price">
       <b data-pb-price>{{ variant.price | money_without_trailing_zeros }}</b>

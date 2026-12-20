@@ -98,6 +98,7 @@ Do not add `config/settings_data.json` to the repo: pushing it would overwrite t
 - The card opens on the highest-priced variant that is in stock (or the highest-priced one if all are sold
   out). Price, compare-at price, image and Add to cart follow the chosen button (`initCardVariants` in
   `assets/pb-sections.js`). Sold-out variants are struck through and can't be picked.
+- The whole card links to the product page (title link stretched with `.pb-stretch`); pills and forms sit above it.
 - Products with only the default variant show no buttons. The product page keeps Shopify's own
   selected/first available variant; it does not share this code.
 

@@ -86,16 +86,25 @@
     var b = el.querySelector('[data-fd-play]');
     var tpl = el.querySelector('template');
     if (!b || !tpl) return;
+    var v = null;
+    // The play card stays: it hides while the video plays and comes back,
+    // over a 40% black layer, when the video is paused or ends.
+    function showCard(on) { b.hidden = !on; el.classList.toggle('is-playing', !on); if (v) v.controls = !on; }
     b.addEventListener('click', function () {
-      el.appendChild(tpl.content.cloneNode(true));
-      var v = el.querySelector('video');
-      if (v) {
+      if (!v) {
+        el.insertBefore(tpl.content.cloneNode(true), b);
+        v = el.querySelector('video');
+        if (!v) return;
         v.setAttribute('controlslist', 'nodownload noplaybackrate noremoteplayback');
         v.disablePictureInPicture = true;
-        var p = v.play && v.play();
-        if (p && p.catch) p.catch(function () {});
+        b.classList.add('fd-play--over');
+        v.addEventListener('play', function () { showCard(false); });
+        v.addEventListener('pause', function () { if (!v.seeking) showCard(true); });
+        v.addEventListener('ended', function () { showCard(true); try { v.currentTime = 0; } catch (e) {} });
       }
-      b.remove();
+      showCard(false);
+      var p = v.play && v.play();
+      if (p && p.catch) p.catch(function () { showCard(true); });
     });
   }
 

@@ -2,6 +2,12 @@
 
 Not pushed to Shopify (listed in `.shopifyignore`). Newest first.
 
+## 2026-12-20 – Clickable cards, founder video overlay, tree sold-out button
+
+- Product and combo cards (and collection grid and search cards) open the product page from anywhere on the card; variant buttons, Add to cart and Notify me keep working (`.pb-stretch` link, `pb-sections.css`).
+- Founders video: 40% black layer over the cover instead of maroon; the play card comes back (over the paused frame) when the video is paused or ends.
+- Tree banner pop-up: sold-out products show a single "View" button.
+
 ## 2026-12-20 – Rupee sign level with the digits
 
 - Prices use lining figures (`font-variant-numeric: lining-nums`) so the digits sit level with ₹: cards, product page, sticky bar, Better together, search results and the cart.
