@@ -2,6 +2,12 @@
 
 Not pushed to Shopify (listed in `.shopifyignore`). Newest first.
 
+## 2026-12-20 – Collection page tweaks
+
+- Sold-out products show after the available ones on each page (setting "Show sold-out products last").
+- Free-shipping note above the grid (setting; uses Theme settings > Free shipping).
+- No product count in the bar, and no line above the filter/sort bar.
+
 ## 2026-12-20 – Collection page, wider headings, founders fallback, Combos menu
 
 - New `sections/pb-main-collection.liquid` on `templates/collection.json` (the two old AI-generated grids are kept but disabled): shows the collection being viewed, Shopify filters (Search & Discovery) in a drop-down panel (drawer on phones), sort menu at the top right, active-filter chips, pagination, homepage product cards. Filtering/sorting/paging swap the grid in place (section rendering) and update the address.

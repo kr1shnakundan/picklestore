@@ -46,10 +46,6 @@
             <span></span>
           {%- endif -%}
 
-          {%- if s.show_count -%}
-            <p class="pcol__count">{{ collection.products_count }} {% if collection.products_count == 1 %}product{% else %}products{% endif %}</p>
-          {%- endif -%}
-
           {%- if s.show_sort -%}
             <label class="pcol__sort">
               <span>Sort by</span>
@@ -137,9 +133,18 @@
           </div>
         {%- endif -%}
 
+        {%- assign threshold_text = settings.pb_free_shipping | default: 0 | times: 100 | money_without_trailing_zeros -%}
+        {%- if s.ship_note != blank and settings.pb_free_shipping > 0 -%}
+          <p class="pb-ship pcol__ship">{% render 'pb-icon', name: 'ship' %}{{ s.ship_note | replace: '[threshold]', threshold_text }}</p>
+        {%- endif -%}
+
         <div class="pcol__grid" style="--cols:{{ s.columns_desktop }};--cols-m:{{ s.columns_mobile }}">
+          {%- comment -%} Sold-out products go after the available ones on each page {%- endcomment -%}
+          {%- assign shown = 0 -%}
           {%- for product in collection.products -%}
-            {%- if forloop.index <= 4 -%}{%- assign card_loading = 'eager' -%}{%- else -%}{%- assign card_loading = 'lazy' -%}{%- endif -%}
+            {%- if s.sold_out_last and product.available == false -%}{%- continue -%}{%- endif -%}
+            {%- assign shown = shown | plus: 1 -%}
+            {%- if shown <= 4 -%}{%- assign card_loading = 'eager' -%}{%- else -%}{%- assign card_loading = 'lazy' -%}{%- endif -%}
             {% render 'pb-product-card', product: product, show_size: true, section: section, loading: card_loading %}
           {%- else -%}
             <div class="pcol__empty">
@@ -147,6 +152,12 @@
               <a class="pb-btn pb-btn--ghost" href="{{ collection.url }}" data-pcol-link>Clear filters</a>
             </div>
           {%- endfor -%}
+          {%- if s.sold_out_last -%}
+            {%- for product in collection.products -%}
+              {%- if product.available -%}{%- continue -%}{%- endif -%}
+              {% render 'pb-product-card', product: product, show_size: true, section: section, loading: 'lazy' %}
+            {%- endfor -%}
+          {%- endif -%}
         </div>
 
         {%- if paginate.pages > 1 -%}
@@ -182,7 +193,8 @@
     { "type": "select", "id": "columns_mobile", "label": "Products per row on phones", "default": "2", "options": [ { "value": "1", "label": "1" }, { "value": "2", "label": "2" } ] },
     { "type": "checkbox", "id": "show_filters", "label": "Show filters", "info": "Choose the filters in the Search & Discovery app (Filters).", "default": true },
     { "type": "checkbox", "id": "show_sort", "label": "Show sorting", "default": true },
-    { "type": "checkbox", "id": "show_count", "label": "Show product count", "default": true },
+    { "type": "checkbox", "id": "sold_out_last", "label": "Show sold-out products last", "info": "On each page of the collection.", "default": true },
+    { "type": "text", "id": "ship_note", "label": "Shipping note above the products", "info": "[threshold] becomes the free shipping amount from Theme settings > Free shipping. Leave empty to hide.", "default": "Free shipping on orders above [threshold]" },
     { "type": "select", "id": "background", "label": "Background", "default": "page", "options": [ { "value": "page", "label": "Page" }, { "value": "cream", "label": "Cream" } ] }
   ]
 }

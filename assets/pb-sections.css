@@ -801,11 +801,11 @@ a.rl-tag:hover{text-decoration:underline}
 .pcol__desc p{margin:0}
 [data-pcol-body]{transition:opacity .2s}
 .pcol.is-loading [data-pcol-body]{opacity:.45;pointer-events:none}
-.pcol__bar{position:relative;display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:12px;padding:14px 0;margin-bottom:22px;border-top:1px solid var(--pb-line);border-bottom:1px solid var(--pb-line)}
+.pcol__bar{position:relative;display:grid;grid-template-columns:1fr auto;align-items:center;gap:12px;padding:0 0 14px;margin-bottom:22px;border-bottom:1px solid var(--pb-line)}
+.pcol__ship{margin:-6px 0 20px}
 .pcol__fbtn{justify-self:start;display:inline-flex;align-items:center;gap:10px;background:none;border:1px solid var(--pb-line);border-radius:999px;padding:10px 18px;font:400 13px/1 var(--pb-bf);letter-spacing:.14em;text-transform:uppercase;color:var(--pb-maroon);cursor:pointer}
 .pcol__fbtn:hover,.pcol__fbtn[aria-expanded=true]{border-color:var(--pb-maroon)}
 .pcol__fbtn svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round}
-.pcol__count{margin:0;font-size:13.5px;justify-self:center}
 .pcol__sort{justify-self:end;display:inline-flex;align-items:center;gap:10px;font-size:13px;letter-spacing:.14em;text-transform:uppercase;color:var(--pb-maroon)}
 .pcol__sort select{font:400 14px var(--pb-bf);letter-spacing:0;text-transform:none;color:var(--pb-maroon);background:transparent url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 8'%3E%3Cpath d='M1 1.5l5 5 5-5' fill='none' stroke='%235d171f' stroke-width='1.4'/%3E%3C/svg%3E") right 12px center/11px no-repeat;border:1px solid var(--pb-line);border-radius:999px;padding:9px 34px 9px 16px;-webkit-appearance:none;appearance:none;cursor:pointer}
 .pcol__note{grid-column:1/-1;margin:0;font-size:13px}
@@ -842,8 +842,8 @@ a.rl-tag:hover{text-decoration:underline}
 .pcol__pages [aria-current]{background:var(--pb-maroon);border-color:var(--pb-maroon);color:#f8f1e7}
 @media(max-width:980px){.pcol__grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
 @media(max-width:760px){
-  .pcol__bar{grid-template-columns:auto 1fr;padding:12px 0}
-  .pcol__count{display:none}
+  .pcol__bar{grid-template-columns:auto 1fr;padding:0 0 12px}
+
   .pcol__fbtn{padding:10px 14px}
   .pcol__sort>span{display:none}
   .pcol__sort select{max-width:58vw}
