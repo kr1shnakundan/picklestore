@@ -108,6 +108,7 @@ engine.registerFilter('video_tag', (v, ...args) => {
   return `<video muted playsinline loop preload="metadata"${poster ? ` poster="${poster}"` : ''} style="width:100%;height:100%;object-fit:cover"></video>`;
 });
 engine.registerFilter('external_video_tag', () => '<div style="position:absolute;inset:0;background:#2b1a14"></div>');
+engine.registerFilter('handle', (s) => String(s || '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, ''));
 engine.registerFilter('json', (v) => JSON.stringify(v === undefined ? null : v));
 engine.registerFilter('metafield_tag', (m) => (m && m.value) || '');
 engine.registerFilter('default_errors', (e) => (e ? String(e) : ''));
@@ -316,6 +317,14 @@ ${chrome.head}${CHROME ? CART_STUB + '<script src="../../../assets/theme.js"></s
     const chrome = CHROME ? await renderChrome(extra) : null;
     const name = 'home' + (CHROME ? '-chrome' : '') + (MENU === 'shortMenu' ? '-short' : '') + (DESIGN ? '-design' : '');
     fs.writeFileSync(path.join(OUT, name + '.html'), page('Home', body, chrome));
+    console.log('wrote out/' + name + '.html');
+  } else if (which === 'page') {
+    const tpl = process.argv[3] || 'our-story';
+    const extra = { page: { title: 'Our story', content: '' }, template: { name: 'page', suffix: tpl }, request: { design_mode: DESIGN, locale: { iso_code: 'en' } } };
+    const body = await renderPage('page.' + tpl + '.json', extra);
+    const chrome = CHROME ? await renderChrome(extra) : null;
+    const name = 'page-' + tpl + (CHROME ? '-chrome' : '');
+    fs.writeFileSync(path.join(OUT, name + '.html'), page('Our story', body, chrome));
     console.log('wrote out/' + name + '.html');
   } else if (which === 'collection') {
     const c = mock.collectionPage(process.argv.includes('--filtered'));

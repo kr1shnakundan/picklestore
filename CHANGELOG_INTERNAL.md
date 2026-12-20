@@ -2,6 +2,12 @@
 
 Not pushed to Shopify (listed in `.shopifyignore`). Newest first.
 
+## 2026-12-20 – Our story page
+
+- New template `templates/page.our-story.json`: page hero, name meaning, story chapters (timeline), pull quote, founders (no button), craft steps, values, closing band with shop buttons.
+- New sections: `pb-page-hero`, `pb-story-timeline`, `pb-story-quote`, `pb-story-values`, `pb-story-cta`. Chapter texts marked [Placeholder] need the real story.
+- Links to the page elsewhere use `/pages/about-us` (founders button default, story row button).
+
 ## 2026-12-20 – Collection description hidden
 
 - The collection page no longer shows the collection description under the title (section setting, now off).

@@ -1,0 +1,244 @@
+/*
+ * ------------------------------------------------------------
+ * IMPORTANT: The contents of this file are auto-generated.
+ *
+ * This file may be updated by the Shopify admin theme editor
+ * or related systems. Please exercise caution as any changes
+ * made to this file may be overwritten.
+ * ------------------------------------------------------------
+ */
+{
+  "sections": {
+    "hero": {
+      "type": "pb-page-hero",
+      "settings": {
+        "image": "shopify://shop_images/hero-sethani_1.png",
+        "image_position": "85% 25%",
+        "dim": 45,
+        "height": 80,
+        "eyebrow": "Our story",
+        "heading": "Ghar jaisa nahi, ghar se hi.",
+        "text": "<p>Purani Barni is our promise to keep the taste of the old family jar alive.</p>",
+        "show_scroll": true,
+        "scroll_target": "story"
+      }
+    },
+    "name": {
+      "type": "pb-name-meaning",
+      "blocks": {
+        "note_KdNnFR": {
+          "type": "note",
+          "settings": {
+            "text": "Sealed with cloth, just like the old barni.",
+            "x": 60,
+            "y": 27
+          }
+        },
+        "note_IBXuDL": {
+          "type": "note",
+          "settings": {
+            "text": "Dadi sa's recipe, with pure mustard oil & carefully chosen spices.",
+            "x": 83,
+            "y": 53
+          }
+        }
+      },
+      "block_order": [
+        "note_KdNnFR",
+        "note_IBXuDL"
+      ],
+      "settings": {
+        "search_text": "purani barni",
+        "title": "Purani Barni",
+        "pronunciation": "pu·raa·nee bar·nee  ·  noun",
+        "body": "<p><strong>The old ceramic jar.</strong> In every Indian kitchen there was one, sealed with cloth and left to age with the seasons.</p><p>It did not just store the pickle. It made it better.</p><p>Purani Barni is our promise to keep that taste alive. <strong>Ghar jaisa nahi, ghar se hi.</strong></p>",
+        "bg_style": "bands",
+        "bg_color": "#f3e8d6"
+      }
+    },
+    "chapters": {
+      "type": "pb-story-timeline",
+      "settings": {
+        "eyebrow": "How it began",
+        "heading": "From one kitchen to yours.",
+        "text": "",
+        "anchor": "story",
+        "background": "page"
+      },
+      "blocks": {
+        "ch1": {
+          "type": "chapter",
+          "settings": {
+            "label": "Where it began",
+            "heading": "Dadi sa's recipe",
+            "text": "<p>Pure mustard oil and carefully chosen spices, left to age in the old barni.</p><p>[Placeholder] Add where the family recipes come from, who taught them, and the year if you know it.</p>",
+            "image": "shopify://shop_images/download_5.jpg",
+            "caption": ""
+          }
+        },
+        "ch2": {
+          "type": "chapter",
+          "settings": {
+            "label": "The idea",
+            "heading": "Why we started Purani Barni",
+            "text": "<p>In a world that is always rushing, food is the one thing that brings us back to ourselves. We want every meal to taste a little more like home.</p><p>[Placeholder] Add the moment Sheetal and Disha decided to start, and when.</p>",
+            "image": "shopify://shop_images/download_1.jpg",
+            "caption": ""
+          }
+        },
+        "ch3": {
+          "type": "chapter",
+          "settings": {
+            "label": "Today",
+            "heading": "Small batches, made in Rajasthan",
+            "text": "<p>Small-batch pickles inspired by traditional family recipes and made with carefully selected ingredients.</p><p>[Placeholder] Add where the pickles are made today and who makes them.</p>",
+            "image": "shopify://shop_images/ChatGPT_Image_Jul_31_2026_05_59_58_PM.png",
+            "caption": ""
+          }
+        }
+      },
+      "block_order": [
+        "ch1",
+        "ch2",
+        "ch3"
+      ]
+    },
+    "quote": {
+      "type": "pb-story-quote",
+      "settings": {
+        "quote": "It did not just store the pickle. It made it better.",
+        "name": "",
+        "role": "The old barni"
+      }
+    },
+    "founders": {
+      "type": "pb-founders",
+      "settings": {
+        "play_title": "Meet Sheetal & Disha",
+        "play_small": "Watch our story",
+        "eyebrow": "Meet the founders",
+        "quote": "Instead of building something new, we chose to preserve something timeless, and intentionally old.",
+        "who": "Founders, Purani Barni",
+        "signature": "Sheetal & Disha",
+        "text": "In a world that is always rushing, food is the one thing that brings us back to ourselves. We want every meal to taste a little more like home.",
+        "button_label": "",
+        "background": "page"
+      }
+    },
+    "craft": {
+      "type": "pb-craft-steps",
+      "blocks": {
+        "step_7DxtpY": {
+          "type": "step",
+          "settings": {
+            "number": "01",
+            "title": "Hand-Picked at Sunrise",
+            "text": "Raw mangoes, hot chillies and lemons are picked at dawn from Rajasthan's orchards and desert lands, never machine harvested.",
+            "image": "shopify://shop_images/download_1.jpg"
+          }
+        },
+        "step_lSXpfK": {
+          "type": "step",
+          "settings": {
+            "number": "02",
+            "title": "Sun-Cured for Days",
+            "text": "The cut produce is salt-rubbed and laid out on cotton cloths under the Rajasthan sun for three to seven days, drawing out water and concentrating flavor.",
+            "image": "shopify://shop_images/download_5.jpg"
+          }
+        },
+        "step_tHF4vU": {
+          "type": "step",
+          "settings": {
+            "number": "03",
+            "title": "Sealed by Hand",
+            "text": "Our village women hand-blend the masala, pour mustard oil, and seal each jar — exactly as their grandmothers taught them.",
+            "image": "shopify://shop_images/ChatGPT_Image_Jul_31_2026_05_59_58_PM.png"
+          }
+        }
+      },
+      "block_order": [
+        "step_7DxtpY",
+        "step_lSXpfK",
+        "step_tHF4vU"
+      ],
+      "settings": {
+        "eyebrow": "The craft",
+        "heading": "Three days of sun. A century of know-how.",
+        "text": "Every Purani Barni jar is shaped by centuries-old hands and the seasons of Rajasthan.",
+        "background": "cream"
+      }
+    },
+    "values": {
+      "type": "pb-story-values",
+      "settings": {
+        "eyebrow": "What we stand for",
+        "heading": "Made the way it always was.",
+        "text": "",
+        "background": "page"
+      },
+      "blocks": {
+        "v1": {
+          "type": "value",
+          "settings": {
+            "icon": "handcrafted",
+            "title": "Traditional family recipe",
+            "text": "Inspired by the recipes of our family kitchen, like Dadi sa's."
+          }
+        },
+        "v2": {
+          "type": "value",
+          "settings": {
+            "icon": "small-batch",
+            "title": "Small-batch preparation",
+            "text": "Each jar is made in small batches, so you can taste the difference."
+          }
+        },
+        "v3": {
+          "type": "value",
+          "settings": {
+            "icon": "premium",
+            "title": "Carefully chosen ingredients",
+            "text": "Pure mustard oil and carefully chosen spices."
+          }
+        },
+        "v4": {
+          "type": "value",
+          "settings": {
+            "icon": "hand",
+            "title": "Handcrafted in Rajasthan",
+            "text": "Sealed with cloth, just like the old barni."
+          }
+        }
+      },
+      "block_order": [
+        "v1",
+        "v2",
+        "v3",
+        "v4"
+      ]
+    },
+    "closing": {
+      "type": "pb-story-cta",
+      "settings": {
+        "image": "shopify://shop_images/download_1.jpg",
+        "eyebrow": "From our barni to your table",
+        "heading": "Taste the story.",
+        "text": "Small-batch pickles inspired by traditional family recipes and made with carefully selected ingredients.",
+        "button_label": "Shop pickles",
+        "button_url": "",
+        "button2_label": "Explore combos",
+        "button2_url": ""
+      }
+    }
+  },
+  "order": [
+    "hero",
+    "name",
+    "chapters",
+    "quote",
+    "founders",
+    "craft",
+    "values",
+    "closing"
+  ]
+}

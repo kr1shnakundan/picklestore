@@ -1,0 +1,25 @@
+{%- comment -%} Purani Barni – large pull quote on a maroon band {%- endcomment -%}
+{%- assign s = section.settings -%}
+<section class="pb sq">
+  <div class="pb-wrap sq__in">
+    <svg class="sq__mark" viewBox="0 0 48 36" aria-hidden="true"><path d="M0 36V21C0 9 6 2 18 0l2 5C13 7 10 11 10 17h9v19H0zm28 0V21c0-12 6-19 18-21l2 5c-7 2-10 6-10 12h9v19H28z"/></svg>
+    {%- if s.quote != blank -%}<blockquote class="sq__q">{{ s.quote }}</blockquote>{%- endif -%}
+    {%- if s.name != blank or s.role != blank -%}
+      <p class="sq__who">{% if s.name != blank %}<b>{{ s.name }}</b>{% endif %}{% if s.role != blank %}<span>{{ s.role }}</span>{% endif %}</p>
+    {%- endif -%}
+  </div>
+</section>
+
+{% schema %}
+{
+  "name": "PB Story quote",
+  "tag": "div",
+  "class": "pb-section",
+  "settings": [
+    { "type": "textarea", "id": "quote", "label": "Quote", "default": "Instead of building something new, we chose to preserve something timeless, and intentionally old." },
+    { "type": "text", "id": "name", "label": "Name", "default": "Sheetal & Disha" },
+    { "type": "text", "id": "role", "label": "Role", "default": "Founders, Purani Barni" }
+  ],
+  "presets": [ { "name": "PB Story quote" } ]
+}
+{% endschema %}
