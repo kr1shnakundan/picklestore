@@ -157,12 +157,24 @@
         "c2",
         "c3"
       ]
+    },
+    "newsletter": {
+      "type": "pb-newsletter",
+      "settings": {
+        "heading": "Get first access to new batches",
+        "text": "Restock alerts and new flavours, straight to your inbox.",
+        "placeholder": "Enter your email",
+        "button_label": "Subscribe",
+        "success": "Thank you. You are on the list.",
+        "rings": true
+      }
     }
   },
   "order": [
     "tiles",
     "story",
     "journey",
-    "forward"
+    "forward",
+    "newsletter"
   ]
 }

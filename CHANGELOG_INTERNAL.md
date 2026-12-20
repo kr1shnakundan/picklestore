@@ -2,6 +2,10 @@
 
 Not pushed to Shopify (listed in `.shopifyignore`). Newest first.
 
+## 2026-12-20 – Our story page: newsletter
+
+- Added the homepage newsletter section (same settings) after Way forward; the footer follows as on every page.
+
 ## 2026-12-20 – Our story page (rebuilt from Prashant's reference)
 
 - Removed the first Our story attempt (its template, five sections and styles).
