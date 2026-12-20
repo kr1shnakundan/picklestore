@@ -104,7 +104,7 @@ Do not add `config/settings_data.json` to the repo: pushing it would overwrite t
 
 ## Our story page
 
-- `templates/page.our-story.json` (assign it to the About us page, handle `about-us`). Sections: `pb-page-hero`, `pb-name-meaning`, `pb-story-timeline`, `pb-story-quote`, `pb-founders`, `pb-craft-steps`, `pb-story-values`, `pb-story-cta`.
+- `templates/page.our-story.json`, assigned to the About us page (handle `about-us`, which the founders and story buttons link to). Sections: `pb-os-tiles`, `pb-os-story`, `pb-os-journey`, `pb-os-forward`; Read more is `initOsMore` in `assets/pb-sections.js`.
 
 ## Collection page
 

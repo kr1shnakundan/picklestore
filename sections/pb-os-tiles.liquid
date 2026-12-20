@@ -1,0 +1,48 @@
+{%- comment -%}
+  Purani Barni – Our story page: photo tiles at the top.
+  The first tile is large (left); the next two stack on the right.
+  Each tile has a photo, a title written over it and an optional link.
+{%- endcomment -%}
+{%- assign s = section.settings -%}
+<section class="pb os-tiles pb-bg-{{ s.background }}">
+  <div class="pb-wrap os-tiles__grid">
+    {%- for block in section.blocks limit: 3 -%}
+      {%- assign b = block.settings -%}
+      {%- if b.link != blank -%}<a class="os-tile os-tile--{{ forloop.index }}" href="{{ b.link }}" style="--focus:{{ b.focus }}" {{ block.shopify_attributes }}>{%- else -%}<div class="os-tile os-tile--{{ forloop.index }}" style="--focus:{{ b.focus }}" {{ block.shopify_attributes }}>{%- endif -%}
+        {%- if b.image != blank -%}
+          {%- if forloop.first -%}{%- assign tile_w = 1600 -%}{%- else -%}{%- assign tile_w = 900 -%}{%- endif -%}
+          {{ b.image | image_url: width: tile_w | image_tag: loading: 'eager', sizes: '(min-width: 900px) 60vw, 100vw', widths: '500, 800, 1200, 1600', alt: b.image.alt | default: b.title }}
+        {%- else -%}
+          <span class="pb-ph" style="position:absolute;inset:0">{{ 'image' | placeholder_svg_tag }}</span>
+        {%- endif -%}
+        {%- if b.title != blank -%}<span class="os-tile__t">{{ b.title }}</span>{%- endif -%}
+      {%- if b.link != blank -%}</a>{%- else -%}</div>{%- endif -%}
+    {%- endfor -%}
+  </div>
+</section>
+
+{% schema %}
+{
+  "name": "PB Story tiles",
+  "tag": "div",
+  "class": "pb-section",
+  "settings": [
+    { "type": "select", "id": "background", "label": "Background", "default": "page", "options": [ { "value": "page", "label": "Page" }, { "value": "cream", "label": "Cream" } ] }
+  ],
+  "blocks": [
+    {
+      "type": "tile",
+      "name": "Tile",
+      "limit": 3,
+      "settings": [
+        { "type": "image_picker", "id": "image", "label": "Photo" },
+        { "type": "select", "id": "focus", "label": "Keep in view", "default": "50% 50%", "options": [ { "value": "0% 50%", "label": "Left" }, { "value": "50% 50%", "label": "Centre" }, { "value": "100% 50%", "label": "Right" }, { "value": "50% 20%", "label": "Top" } ] },
+        { "type": "text", "id": "title", "label": "Title over the photo", "default": "Tile title" },
+        { "type": "url", "id": "link", "label": "Link", "info": "To jump to a section on this page, type #journey or #story." }
+      ]
+    }
+  ],
+  "max_blocks": 3,
+  "presets": [ { "name": "PB Story tiles", "blocks": [ { "type": "tile" }, { "type": "tile" }, { "type": "tile" } ] } ]
+}
+{% endschema %}

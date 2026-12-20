@@ -1,0 +1,65 @@
+{%- comment -%}
+  Purani Barni – Our story page: "Way forward". Heading with a short gold rule,
+  then a soft panel with up to three icon cards and a closing paragraph.
+{%- endcomment -%}
+{%- assign s = section.settings -%}
+<section class="pb pb-sec pb-bg-{{ s.background }} os-fw">
+  <div class="pb-wrap">
+    <div class="os-head">
+      {%- if s.heading != blank -%}<h2 class="os-head__h">{{ s.heading }}</h2>{%- endif -%}
+      <span class="os-head__rule" aria-hidden="true"></span>
+    </div>
+    <div class="os-fw__panel">
+      {%- if section.blocks.size > 0 -%}
+        <div class="os-fw__cards" style="--n:{{ section.blocks.size }}">
+          {%- for block in section.blocks -%}
+            {%- assign b = block.settings -%}
+            <div class="os-fw__card" {{ block.shopify_attributes }}>
+              <span class="os-fw__ic">
+                {%- if b.icon_image != blank -%}
+                  {{ b.icon_image | image_url: width: 120 | image_tag: loading: 'lazy', alt: '' }}
+                {%- else -%}
+                  {% render 'pb-icon', name: b.icon %}
+                {%- endif -%}
+              </span>
+              {%- if b.title != blank -%}<h3>{{ b.title }}</h3>{%- endif -%}
+              {%- if b.text != blank -%}<p>{{ b.text }}</p>{%- endif -%}
+            </div>
+          {%- endfor -%}
+        </div>
+      {%- endif -%}
+      {%- if s.text != blank -%}<div class="os-fw__txt">{{ s.text }}</div>{%- endif -%}
+    </div>
+  </div>
+</section>
+
+{% schema %}
+{
+  "name": "PB Way forward",
+  "tag": "div",
+  "class": "pb-section",
+  "settings": [
+    { "type": "text", "id": "heading", "label": "Heading", "default": "Way forward" },
+    { "type": "richtext", "id": "text", "label": "Closing text" },
+    { "type": "select", "id": "background", "label": "Background", "default": "page", "options": [ { "value": "page", "label": "Page" }, { "value": "cream", "label": "Cream" } ] }
+  ],
+  "blocks": [
+    {
+      "type": "card",
+      "name": "Card",
+      "limit": 3,
+      "settings": [
+        { "type": "select", "id": "icon", "label": "Icon", "default": "handcrafted", "options": [
+          { "value": "handcrafted", "label": "Pickle bowl" }, { "value": "small-batch", "label": "Small batch" },
+          { "value": "premium", "label": "Ingredients" }, { "value": "hand", "label": "Hand" },
+          { "value": "truck", "label": "Delivery" }, { "value": "parcel", "label": "Parcel" } ] },
+        { "type": "image_picker", "id": "icon_image", "label": "Or your own icon image" },
+        { "type": "text", "id": "title", "label": "Title", "default": "Card title" },
+        { "type": "text", "id": "text", "label": "Short line" }
+      ]
+    }
+  ],
+  "max_blocks": 3,
+  "presets": [ { "name": "PB Way forward", "blocks": [ { "type": "card" }, { "type": "card" }, { "type": "card" } ] } ]
+}
+{% endschema %}

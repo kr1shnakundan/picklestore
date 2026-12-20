@@ -1,0 +1,68 @@
+{%- comment -%}
+  Purani Barni – Our story page: title, a photo beside the question people ask
+  and its answer, then the story on a white card. Text under "Read more" stays
+  folded until opened. The button jumps to the journey timeline.
+{%- endcomment -%}
+{%- assign s = section.settings -%}
+<section class="pb os-story" id="{{ s.anchor | default: 'story' | handle }}">
+  {%- if s.heading != blank -%}<h1 class="os-story__h">{{ s.heading }}</h1>{%- endif -%}
+  <div class="os-story__band">
+    <div class="pb-wrap">
+      <div class="os-story__top">
+        <div class="os-story__ph">
+          {%- if s.image != blank -%}
+            {{ s.image | image_url: width: 1400 | image_tag: loading: 'eager', sizes: '(min-width: 900px) 58vw, 100vw', widths: '600, 900, 1200, 1400', alt: s.image.alt | default: '' }}
+          {%- else -%}
+            <span class="pb-ph" style="position:absolute;inset:0">{{ 'image' | placeholder_svg_tag }}</span>
+          {%- endif -%}
+        </div>
+        <div class="os-story__ask">
+          {%- if s.ask_label != blank -%}<p class="os-story__lbl">{{ s.ask_label }}</p>{%- endif -%}
+          {%- if s.question != blank -%}<p class="os-story__q">{{ s.question }}</p>{%- endif -%}
+          {%- if s.answer != blank -%}<p class="os-story__a">{{ s.answer }}</p>{%- endif -%}
+        </div>
+      </div>
+
+      <div class="os-story__card">
+        <div class="os-story__txt">{{ s.story }}</div>
+        {%- if s.more != blank -%}
+          <div class="os-story__more" id="OsMore-{{ section.id }}" hidden>{{ s.more }}</div>
+          <button type="button" class="os-story__toggle" aria-expanded="false" aria-controls="OsMore-{{ section.id }}" data-os-more data-less="{{ s.less_label | escape }}" data-more="{{ s.more_label | escape }}">
+            <span>{{ s.more_label }}</span>
+            <svg viewBox="0 0 12 8" aria-hidden="true"><path d="M1 1.5l5 5 5-5"/></svg>
+          </button>
+        {%- endif -%}
+        {%- if s.button_label != blank -%}
+          <a class="os-story__btn" href="#{{ s.button_target | default: 'journey' | handle }}">
+            {{ s.button_label }}
+            <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 2v11M3.5 8.5L8 13l4.5-4.5"/></svg>
+          </a>
+        {%- endif -%}
+      </div>
+    </div>
+  </div>
+</section>
+
+{% schema %}
+{
+  "name": "PB Story intro",
+  "tag": "div",
+  "class": "pb-section",
+  "settings": [
+    { "type": "text", "id": "heading", "label": "Page title", "default": "Our story" },
+    { "type": "text", "id": "anchor", "label": "Anchor for links", "default": "story" },
+    { "type": "image_picker", "id": "image", "label": "Photo" },
+    { "type": "text", "id": "ask_label", "label": "Small line above the question", "default": "We often get asked" },
+    { "type": "textarea", "id": "question", "label": "Question" },
+    { "type": "textarea", "id": "answer", "label": "Answer (bold)" },
+    { "type": "header", "content": "Story card" },
+    { "type": "richtext", "id": "story", "label": "Story", "info": "Make a paragraph bold to make it stand out." },
+    { "type": "richtext", "id": "more", "label": "More of the story (shown after Read more)" },
+    { "type": "text", "id": "more_label", "label": "Read more label", "default": "Read more" },
+    { "type": "text", "id": "less_label", "label": "Read less label", "default": "Read less" },
+    { "type": "text", "id": "button_label", "label": "Button", "default": "See our journey timeline" },
+    { "type": "text", "id": "button_target", "label": "Button jumps to (anchor)", "default": "journey" }
+  ],
+  "presets": [ { "name": "PB Story intro" } ]
+}
+{% endschema %}

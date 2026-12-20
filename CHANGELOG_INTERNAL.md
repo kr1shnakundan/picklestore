@@ -2,11 +2,10 @@
 
 Not pushed to Shopify (listed in `.shopifyignore`). Newest first.
 
-## 2026-12-20 – Our story page
+## 2026-12-20 – Our story page (rebuilt from Prashant's reference)
 
-- New template `templates/page.our-story.json`: page hero, name meaning, story chapters (timeline), pull quote, founders (no button), craft steps, values, closing band with shop buttons.
-- New sections: `pb-page-hero`, `pb-story-timeline`, `pb-story-quote`, `pb-story-values`, `pb-story-cta`. Chapter texts marked [Placeholder] need the real story.
-- Links to the page elsewhere use `/pages/about-us` (founders button default, story row button).
+- Removed the first Our story attempt (its template, five sections and styles).
+- New template `templates/page.our-story.json` with its own layout: `pb-os-tiles` (one large and two small photo tiles), `pb-os-story` (title, photo with question and answer, story card with Read more and a button to the timeline), `pb-os-journey` (journey timeline, anchor #journey), `pb-os-forward` (Way forward cards and closing text). Texts marked [Placeholder] need the real story.
 
 ## 2026-12-20 – Collection description hidden
 

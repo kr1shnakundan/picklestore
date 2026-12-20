@@ -183,6 +183,23 @@
     window.addEventListener('popstate', function () { keepOpen = false; load(location.href, false); });
   }
 
+  /* Our story page: Read more / Read less on the story card */
+  function initOsMore() {
+    if (document.documentElement._pbOsMore) return;
+    document.documentElement._pbOsMore = true;
+    document.addEventListener('click', function (e) {
+      var btn = e.target.closest('[data-os-more]');
+      if (!btn) return;
+      var box = document.getElementById(btn.getAttribute('aria-controls'));
+      if (!box) return;
+      var open = btn.getAttribute('aria-expanded') !== 'true';
+      box.hidden = !open;
+      btn.setAttribute('aria-expanded', open ? 'true' : 'false');
+      var label = btn.querySelector('span');
+      if (label) label.textContent = open ? (btn.getAttribute('data-less') || 'Read less') : (btn.getAttribute('data-more') || 'Read more');
+    });
+  }
+
   /* Name meaning: hand-drawn arrows from the notes to points on the photo */
   function initArrows(svg) {
     var grid = svg.parentNode;
@@ -754,6 +771,7 @@
     document.querySelectorAll('[data-pcol]').forEach(initCollection);
     initNotify();
     initCardVariants();
+    initOsMore();
     document.querySelectorAll('.pb-hero h1, .pb .pb-h2, .pb .pb-head h2, .pb .mn-card h2').forEach(chunkHeading);
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot); else boot();
