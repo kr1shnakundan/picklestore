@@ -129,9 +129,6 @@
                           <a href="{{ p.url }}" class="site-header__dropdown-link">{{ p.title }}</a>
                         </li>
                       {% endfor %}
-                      <li>
-                        <a href="{{ link.url }}" class="site-header__dropdown-link site-header__dropdown-link--all">{{ section.settings.product_menu_all_label | default: 'View all' }}</a>
-                      </li>
                     {% else %}
                     {% for childlink in link.links %}
 
@@ -429,9 +426,6 @@
                         <a href="{{ p.url }}" class="mobile-submenu__link">{{ p.title }}</a>
                       </li>
                     {% endfor %}
-                    <li>
-                      <a href="{{ link.url }}" class="mobile-submenu__link mobile-submenu__link--all">{{ section.settings.product_menu_all_label | default: 'View all' }}</a>
-                    </li>
                   {% else %}
                   {% for childlink in link.links %}
 
@@ -1465,6 +1459,12 @@
 .has-product-dropdown .site-header__dropdown {
   max-height: min(70vh, 520px);
   overflow-y: auto;
+  /* wide enough for long combo names to fit in two lines */
+  width: min(520px, calc(100vw - 40px));
+}
+
+.has-product-dropdown .site-header__dropdown-link {
+  text-wrap: balance;
 }
 
 </style>
@@ -1769,12 +1769,6 @@
       "default": 8
     },
 
-    {
-      "type": "text",
-      "id": "product_menu_all_label",
-      "label": "Last link in that dropdown",
-      "default": "View all"
-    },
 
     {
       "type": "color",

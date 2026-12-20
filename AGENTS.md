@@ -102,6 +102,10 @@ Do not add `config/settings_data.json` to the repo: pushing it would overwrite t
 - Products with only the default variant show no buttons. The product page keeps Shopify's own
   selected/first available variant; it does not share this code.
 
+## Collection page
+
+- `sections/pb-main-collection.liquid`: filters come from the Search & Discovery app (Online Store › Filters); sort options are Shopify's; the default order is the collection's own Sort setting. Grid uses `pb-product-card`. JS: `initCollection` in `assets/pb-sections.js`.
+
 ## Homepage sections changed from the v6 mockup
 
 - `pb-testimonials`: card deck (stack, then an endless row); phones swipe and loop. Card looks repeat in fives.

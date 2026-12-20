@@ -84,19 +84,17 @@
   function initFounders(el) {
     if (!once(el, 'pbInit')) return;
     var b = el.querySelector('[data-fd-play]');
-    var tpl = el.querySelector('template');
-    if (!b || !tpl) return;
-    var v = null;
+    var v = el.querySelector('video');
+    if (!b || !v) return;
+    v.setAttribute('controlslist', 'nodownload noplaybackrate noremoteplayback');
+    v.disablePictureInPicture = true;
+    var started = false;
     // The play card stays: it hides while the video plays and comes back,
     // over a 40% black layer, when the video is paused or ends.
     function showCard(on) { b.hidden = !on; el.classList.toggle('is-playing', !on); if (v) v.controls = !on; }
     b.addEventListener('click', function () {
-      if (!v) {
-        el.insertBefore(tpl.content.cloneNode(true), b);
-        v = el.querySelector('video');
-        if (!v) return;
-        v.setAttribute('controlslist', 'nodownload noplaybackrate noremoteplayback');
-        v.disablePictureInPicture = true;
+      if (!started) {
+        started = true;
         b.classList.add('fd-play--over');
         v.addEventListener('play', function () { showCard(false); });
         v.addEventListener('pause', function () { if (!v.seeking) showCard(true); });
@@ -106,6 +104,83 @@
       var p = v.play && v.play();
       if (p && p.catch) p.catch(function () { showCard(true); });
     });
+  }
+
+  /* Collection page: filters, sorting and page links swap the grid in place
+     (section rendering API); the address bar follows, so links can be shared. */
+  function initCollection(el) {
+    if (!once(el, 'pbInit')) return;
+    var sid = el.getAttribute('data-section');
+    var body = el.querySelector('[data-pcol-body]');
+    var keepOpen = false, timer = null, reqId = 0;
+    var mobile = matchMedia('(max-width: 760px)');
+    function panel() { return el.querySelector('[data-pcol-panel]'); }
+    function setOpen(on, focus) {
+      var p = panel(), btn = el.querySelector('[data-pcol-open]'), shade = el.querySelector('.pcol__shade');
+      if (!p) return;
+      p.hidden = !on; if (shade) shade.hidden = !(on && mobile.matches);
+      if (btn) btn.setAttribute('aria-expanded', on ? 'true' : 'false');
+      document.documentElement.classList.toggle('pcol-lock', on && mobile.matches);
+      if (on && focus) { var f = p.querySelector('input:not([disabled]),button'); if (f) f.focus({ preventScroll: true }); }
+    }
+    function formUrl(form) {
+      var params = new URLSearchParams();
+      new FormData(form).forEach(function (v, k) { if (String(v).trim() !== '') params.append(k, v); });
+      var q = params.toString();
+      return form.getAttribute('action') + (q ? '?' + q : '');
+    }
+    function load(url, push) {
+      var id = ++reqId;
+      el.classList.add('is-loading');
+      var sep = url.indexOf('?') > -1 ? '&' : '?';
+      fetch(url + sep + 'section_id=' + encodeURIComponent(sid))
+        .then(function (r) { if (!r.ok) throw new Error(r.status); return r.text(); })
+        .then(function (html) {
+          if (id !== reqId) return;
+          var doc = new DOMParser().parseFromString(html, 'text/html');
+          var fresh = doc.querySelector('[data-pcol-body]');
+          if (!fresh) throw new Error('no body');
+          var wasOpen = keepOpen;
+          body.innerHTML = fresh.innerHTML;
+          if (push !== false) history.pushState({ pcol: 1 }, '', url);
+          el.classList.remove('is-loading');
+          if (wasOpen) setOpen(true); else document.documentElement.classList.remove('pcol-lock');
+        })
+        .catch(function () { window.location.href = url; });
+    }
+    el.addEventListener('click', function (e) {
+      if (e.target.closest('[data-pcol-open]')) { var p = panel(); keepOpen = !!(p && p.hidden); setOpen(keepOpen, true); return; }
+      if (e.target.closest('[data-pcol-close]')) { keepOpen = false; setOpen(false); return; }
+      var a = e.target.closest('a[data-pcol-link]');
+      if (a && !e.metaKey && !e.ctrlKey && !e.shiftKey) {
+        e.preventDefault();
+        if (!a.closest('[data-pcol-panel]')) keepOpen = false;
+        load(a.getAttribute('href'));
+        if (a.closest('.pcol__pages')) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      }
+    });
+    el.addEventListener('change', function (e) {
+      var form = e.target.closest('[data-pcol-form]');
+      if (!form) return;
+      if (e.target.matches('[data-pcol-sort]')) { keepOpen = false; setOpen(false); }
+      clearTimeout(timer);
+      var wait = e.target.type === 'number' ? 450 : 0;
+      timer = setTimeout(function () { load(formUrl(form)); }, wait);
+    });
+    el.addEventListener('submit', function (e) {
+      var form = e.target.closest('[data-pcol-form]');
+      if (!form) return;
+      e.preventDefault();
+      keepOpen = false; setOpen(false);
+      load(formUrl(form));
+    });
+    document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && keepOpen) { keepOpen = false; setOpen(false); } });
+    document.addEventListener('click', function (e) {
+      var p = panel();
+      if (!keepOpen || !p || mobile.matches) return;
+      if (!e.target.closest('[data-pcol-panel]') && !e.target.closest('[data-pcol-open]')) { keepOpen = false; setOpen(false); }
+    });
+    window.addEventListener('popstate', function () { keepOpen = false; load(location.href, false); });
   }
 
   /* Name meaning: hand-drawn arrows from the notes to points on the photo */
@@ -676,6 +751,7 @@
     document.querySelectorAll('[data-pb-recs]').forEach(initRecs);
     document.querySelectorAll('[data-pb-tree]').forEach(initTree);
     document.querySelectorAll('[data-pb-rvs]').forEach(initReviews);
+    document.querySelectorAll('[data-pcol]').forEach(initCollection);
     initNotify();
     initCardVariants();
     document.querySelectorAll('.pb-hero h1, .pb .pb-h2, .pb .pb-head h2, .pb .mn-card h2').forEach(chunkHeading);

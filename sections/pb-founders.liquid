@@ -14,7 +14,7 @@
   <div class="pb-wrap fd__grid">
     <div class="fd-reel" data-fd-reel>
       {%- if s.video != blank -%}
-        <template>{{ s.video | video_tag: controls: true, playsinline: true, preload: 'metadata', controlslist: 'nodownload noplaybackrate noremoteplayback', disablepictureinpicture: true, image_size: '720x', style: 'position:absolute;inset:0;width:100%;height:100%;object-fit:cover' }}</template>
+        {{ s.video | video_tag: playsinline: true, preload: 'metadata', controlslist: 'nodownload noplaybackrate noremoteplayback', disablepictureinpicture: true, image_size: '720x', style: 'position:absolute;inset:0;width:100%;height:100%;object-fit:cover' }}
       {%- endif -%}
       <button type="button" class="fd-play" data-fd-play aria-label="Play the video: {{ s.play_title | escape }}"{% if poster != blank %} style="background:linear-gradient(rgba(0,0,0,.4),rgba(0,0,0,.4)),url('{{ poster | image_url: width: 720 }}') center/cover"{% endif %}{% if s.video == blank %} disabled{% endif %}>
         <span class="fd-play__ring"><svg viewBox="0 0 24 24"><path d="M6 4l14 8-14 8z"/></svg></span>

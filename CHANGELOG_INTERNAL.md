@@ -2,6 +2,13 @@
 
 Not pushed to Shopify (listed in `.shopifyignore`). Newest first.
 
+## 2026-12-20 – Collection page, wider headings, founders fallback, Combos menu
+
+- New `sections/pb-main-collection.liquid` on `templates/collection.json` (the two old AI-generated grids are kept but disabled): shows the collection being viewed, Shopify filters (Search & Discovery) in a drop-down panel (drawer on phones), sort menu at the top right, active-filter chips, pagination, homepage product cards. Filtering/sorting/paging swap the grid in place (section rendering) and update the address.
+- Section headings (`.pb-head`, `.rj-head`) are up to 1000px wide so short overflows stay on one line; the text under them stays 640px.
+- Founders reel: the video sits in the card from the start (first frame or cover image under 40% black); no maroon layer. Without a video the card is dark, not maroon.
+- Header product dropdown (Combos): 520px wide so names fit in two lines; "View all" link and its setting removed.
+
 ## 2026-12-20 – Clickable cards, founder video overlay, tree sold-out button
 
 - Product and combo cards (and collection grid and search cards) open the product page from anywhere on the card; variant buttons, Add to cart and Notify me keep working (`.pb-stretch` link, `pb-sections.css`).

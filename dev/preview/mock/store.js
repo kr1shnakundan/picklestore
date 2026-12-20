@@ -90,7 +90,7 @@ const plainMango = product({
 
 const all = [mango, greenChilli, lemon, redChilli, classic, spicy, bestseller, four, lasun, mixed, kerSangri];
 const productsByHandle = Object.fromEntries([...all, plainMango].map((p) => [p.handle, p]));
-const coll = (handle, title, products) => ({ handle, title, url: '/collections/' + handle, products, products_count: products.length });
+const coll = (handle, title, products) => ({ id: ++nextId, handle, title, url: '/collections/' + handle, products, products_count: products.length });
 const collections = {
   all: coll('all', 'All Pickles', [mango, greenChilli, lemon, redChilli, lasun, mixed, kerSangri]),
   combos: coll('combos', 'Combos', [classic, spicy, bestseller, four]),
@@ -117,7 +117,27 @@ const footerHelp = { links: [L('Contact Us', '/pages/contact'), L('About Us', '/
 const footerPolicies = { links: [L('Terms of Service', '/policies/terms-of-service'), L('Refund Policy', '/policies/refund-policy'), L('Privacy Policy', '/policies/privacy-policy')] };
 const footerLegal = { links: [L('Shipping', '/policies/shipping-policy'), L('Refunds', '/policies/refund-policy'), L('Privacy', '/policies/privacy-policy')] };
 
+/* Collection page with Shopify-style filters and sort options (preview only) */
+function collectionPage(filtered) {
+  const products = [classic, spicy, bestseller, four, mango, greenChilli, lemon, redChilli, lasun, mixed, kerSangri];
+  const v = (label, count, active = false) => ({ label, value: label, count, active, param_name: 'filter.v.availability', url_to_remove: '/collections/all' });
+  const avail = { label: 'Availability', type: 'boolean', values: [v('In stock', 10, filtered), v('Out of stock', 1)] };
+  avail.active_values = avail.values.filter((x) => x.active);
+  const type = { label: 'Product type', type: 'list', values: [{ ...v('Pickle', 7), param_name: 'filter.p.product_type' }, { ...v('Combo', 4), param_name: 'filter.p.product_type' }, { ...v('Chutney', 0), param_name: 'filter.p.product_type' }] };
+  type.active_values = [];
+  const price = { label: 'Price', type: 'price_range', range_max: 79900, url_to_remove: '/collections/all',
+    min_value: { param_name: 'filter.v.price.gte', value: null }, max_value: { param_name: 'filter.v.price.lte', value: filtered ? 50000 : null } };
+  return {
+    id: ++nextId, handle: 'all', title: 'All Pickles', url: '/collections/all',
+    description: '<p>Small-batch achaar and chutneys, made the old way in Rajasthan.</p>',
+    products, products_count: products.length, sort_by: null, default_sort_by: 'manual',
+    sort_options: [['manual', 'Featured'], ['best-selling', 'Best selling'], ['title-ascending', 'Alphabetically, A-Z'], ['price-ascending', 'Price, low to high'], ['price-descending', 'Price, high to low'], ['created-descending', 'Date, new to old']].map(([value, name]) => ({ value, name })),
+    filters: [avail, price, type],
+  };
+}
+
 module.exports = {
+  collectionPage,
   productsByHandle, collections, mainMenu, shortMenu, footerShop, footerHelp, footerPolicies, footerLegal,
   /* products for the tree banner spots, in block order (only used in the preview) */
   spotProducts: [mango, redChilli, greenChilli, mixed, lemon, kerSangri, lasun],

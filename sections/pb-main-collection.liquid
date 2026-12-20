@@ -1,0 +1,189 @@
+{%- comment -%}
+  Purani Barni – collection page.
+  Shows the collection being viewed (each collection shows its own products).
+  Filters come from Shopify's Search & Discovery app (Online Store > Filters):
+  whatever filters are turned on there show here, with Availability and Price
+  as Shopify's defaults. Sorting uses Shopify's sort options; the default order is
+  the collection's own "Sort" setting in admin (Manual lets you drag the order).
+  Filtering, sorting and the page links update the grid without a full reload
+  (section rendering); without JavaScript they work as normal links/forms.
+  Cards are the same as the homepage bestseller cards (snippets/pb-product-card).
+{%- endcomment -%}
+{%- liquid
+  assign s = section.settings
+  assign current_sort = collection.sort_by | default: collection.default_sort_by
+  assign active_count = 0
+  for f in collection.filters
+    if f.type == 'price_range'
+      if f.min_value.value != nil or f.max_value.value != nil
+        assign active_count = active_count | plus: 1
+      endif
+    else
+      assign active_count = active_count | plus: f.active_values.size
+    endif
+  endfor
+  assign panel_id = 'PcolFilters-' | append: section.id
+-%}
+<section class="pb pb-sec pb-bg-{{ s.background }} pcol" data-pcol data-section="{{ section.id }}" data-url="{{ collection.url }}">
+  <div class="pb-wrap">
+    <header class="pcol__head">
+      {%- if s.eyebrow != blank -%}<p class="pb-eyebrow">{{ s.eyebrow }}</p>{%- endif -%}
+      <h1 class="pb-h2">{{ collection.title }}</h1>
+      {%- if s.show_description and collection.description != blank -%}
+        <div class="pcol__desc">{{ collection.description }}</div>
+      {%- endif -%}
+    </header>
+
+    <div data-pcol-body>
+      {%- paginate collection.products by s.per_page -%}
+        <form class="pcol__bar" action="{{ collection.url }}" method="get" data-pcol-form>
+          {%- if s.show_filters and collection.filters.size > 0 -%}
+            <button type="button" class="pcol__fbtn" aria-controls="{{ panel_id }}" aria-expanded="false" data-pcol-open>
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M7 12h10M10 18h4"/></svg>
+              <span>Filter{% if active_count > 0 %} ({{ active_count }}){% endif %}</span>
+            </button>
+          {%- else -%}
+            <span></span>
+          {%- endif -%}
+
+          {%- if s.show_count -%}
+            <p class="pcol__count">{{ collection.products_count }} {% if collection.products_count == 1 %}product{% else %}products{% endif %}</p>
+          {%- endif -%}
+
+          {%- if s.show_sort -%}
+            <label class="pcol__sort">
+              <span>Sort by</span>
+              <select name="sort_by" data-pcol-sort>
+                {%- for option in collection.sort_options -%}
+                  <option value="{{ option.value | escape }}"{% if option.value == current_sort %} selected{% endif %}>{{ option.name | escape }}</option>
+                {%- endfor -%}
+              </select>
+            </label>
+          {%- endif -%}
+
+          {%- if s.show_filters and collection.filters.size > 0 -%}
+            <div class="pcol__shade" data-pcol-close hidden></div>
+            <div class="pcol__panel" id="{{ panel_id }}" role="dialog" aria-label="Filters" data-pcol-panel hidden>
+              <div class="pcol__ptop">
+                <b>Filters</b>
+                <button type="button" class="pcol__x" aria-label="Close filters" data-pcol-close>×</button>
+              </div>
+              <div class="pcol__groups">
+                {%- for filter in collection.filters -%}
+                  <fieldset class="pcol__f">
+                    <legend>{{ filter.label | escape }}</legend>
+                    {%- case filter.type -%}
+                      {%- when 'price_range' -%}
+                        <div class="pcol__price">
+                          <label><span>From ₹</span>
+                            <input type="number" inputmode="numeric" min="0" max="{{ filter.range_max | divided_by: 100 }}"
+                              name="{{ filter.min_value.param_name }}" placeholder="0"
+                              {% if filter.min_value.value != nil %}value="{{ filter.min_value.value | divided_by: 100 }}"{% endif %}>
+                          </label>
+                          <label><span>To ₹</span>
+                            <input type="number" inputmode="numeric" min="0" max="{{ filter.range_max | divided_by: 100 }}"
+                              name="{{ filter.max_value.param_name }}" placeholder="{{ filter.range_max | divided_by: 100 }}"
+                              {% if filter.max_value.value != nil %}value="{{ filter.max_value.value | divided_by: 100 }}"{% endif %}>
+                          </label>
+                        </div>
+                      {%- else -%}
+                        <ul class="pcol__vals">
+                          {%- for value in filter.values -%}
+                            <li>
+                              <label{% if value.count == 0 and value.active == false %} class="is-off"{% endif %}>
+                                <input type="checkbox" name="{{ value.param_name }}" value="{{ value.value | escape }}"
+                                  {% if value.active %}checked{% endif %}
+                                  {% if value.count == 0 and value.active == false %}disabled{% endif %}>
+                                <span>{{ value.label | escape }}</span>
+                                <small>({{ value.count }})</small>
+                              </label>
+                            </li>
+                          {%- endfor -%}
+                        </ul>
+                    {%- endcase -%}
+                  </fieldset>
+                {%- endfor -%}
+              </div>
+              <div class="pcol__pfoot">
+                <a class="pcol__clear" href="{{ collection.url }}?sort_by={{ current_sort }}" data-pcol-link>Clear all</a>
+                <button type="submit" class="pb-btn" data-pcol-done>Show {{ collection.products_count }} {% if collection.products_count == 1 %}product{% else %}products{% endif %}</button>
+              </div>
+            </div>
+          {%- elsif s.show_filters and request.design_mode -%}
+            <p class="pcol__note">No filters yet: turn them on in the Search &amp; Discovery app (Filters).</p>
+          {%- endif -%}
+          <noscript><button type="submit" class="pb-btn pb-btn--ghost">Apply</button></noscript>
+        </form>
+
+        {%- if active_count > 0 -%}
+          <div class="pcol__chips">
+            {%- for filter in collection.filters -%}
+              {%- if filter.type == 'price_range' -%}
+                {%- if filter.min_value.value != nil or filter.max_value.value != nil -%}
+                  <a class="pcol__chip" href="{{ filter.url_to_remove }}" data-pcol-link>
+                    {{ filter.min_value.value | default: 0 | money_without_trailing_zeros }} – {% if filter.max_value.value != nil %}{{ filter.max_value.value | money_without_trailing_zeros }}{% else %}{{ filter.range_max | money_without_trailing_zeros }}{% endif %}
+                    <span aria-hidden="true">×</span><span class="visually-hidden">Remove</span>
+                  </a>
+                {%- endif -%}
+              {%- else -%}
+                {%- for value in filter.active_values -%}
+                  <a class="pcol__chip" href="{{ value.url_to_remove }}" data-pcol-link>
+                    {{ value.label | escape }} <span aria-hidden="true">×</span><span class="visually-hidden">Remove</span>
+                  </a>
+                {%- endfor -%}
+              {%- endif -%}
+            {%- endfor -%}
+            <a class="pcol__chip pcol__chip--clear" href="{{ collection.url }}?sort_by={{ current_sort }}" data-pcol-link>Clear all</a>
+          </div>
+        {%- endif -%}
+
+        <div class="pcol__grid" style="--cols:{{ s.columns_desktop }};--cols-m:{{ s.columns_mobile }}">
+          {%- for product in collection.products -%}
+            {%- if forloop.index <= 4 -%}{%- assign card_loading = 'eager' -%}{%- else -%}{%- assign card_loading = 'lazy' -%}{%- endif -%}
+            {% render 'pb-product-card', product: product, show_size: true, section: section, loading: card_loading %}
+          {%- else -%}
+            <div class="pcol__empty">
+              <p>No products match these filters.</p>
+              <a class="pb-btn pb-btn--ghost" href="{{ collection.url }}" data-pcol-link>Clear filters</a>
+            </div>
+          {%- endfor -%}
+        </div>
+
+        {%- if paginate.pages > 1 -%}
+          <nav class="pcol__pages" aria-label="Pages">
+            {%- if paginate.previous -%}<a href="{{ paginate.previous.url }}" data-pcol-link aria-label="Previous page">‹</a>{%- endif -%}
+            {%- for part in paginate.parts -%}
+              {%- if part.is_link -%}
+                <a href="{{ part.url }}" data-pcol-link>{{ part.title }}</a>
+              {%- elsif part.title == paginate.current_page -%}
+                <span aria-current="page">{{ part.title }}</span>
+              {%- else -%}
+                <span>{{ part.title }}</span>
+              {%- endif -%}
+            {%- endfor -%}
+            {%- if paginate.next -%}<a href="{{ paginate.next.url }}" data-pcol-link aria-label="Next page">›</a>{%- endif -%}
+          </nav>
+        {%- endif -%}
+      {%- endpaginate -%}
+    </div>
+  </div>
+</section>
+
+{% schema %}
+{
+  "name": "PB Collection page",
+  "tag": "div",
+  "class": "pb-section-collection",
+  "settings": [
+    { "type": "text", "id": "eyebrow", "label": "Small text above the title", "default": "Shop" },
+    { "type": "checkbox", "id": "show_description", "label": "Show collection description", "default": true },
+    { "type": "range", "id": "per_page", "label": "Products per page", "min": 8, "max": 48, "step": 4, "default": 24 },
+    { "type": "select", "id": "columns_desktop", "label": "Products per row on desktop", "default": "4", "options": [ { "value": "3", "label": "3" }, { "value": "4", "label": "4" } ] },
+    { "type": "select", "id": "columns_mobile", "label": "Products per row on phones", "default": "2", "options": [ { "value": "1", "label": "1" }, { "value": "2", "label": "2" } ] },
+    { "type": "checkbox", "id": "show_filters", "label": "Show filters", "info": "Choose the filters in the Search & Discovery app (Filters).", "default": true },
+    { "type": "checkbox", "id": "show_sort", "label": "Show sorting", "default": true },
+    { "type": "checkbox", "id": "show_count", "label": "Show product count", "default": true },
+    { "type": "select", "id": "background", "label": "Background", "default": "page", "options": [ { "value": "page", "label": "Page" }, { "value": "cream", "label": "Cream" } ] }
+  ]
+}
+{% endschema %}

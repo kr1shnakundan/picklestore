@@ -9,6 +9,20 @@
  */
 {
   "sections": {
+    "pb_collection": {
+      "type": "pb-main-collection",
+      "settings": {
+        "eyebrow": "Shop",
+        "show_description": true,
+        "per_page": 24,
+        "columns_desktop": "4",
+        "columns_mobile": "2",
+        "show_filters": true,
+        "show_sort": true,
+        "show_count": true,
+        "background": "page"
+      }
+    },
     "main": {
       "type": "main-collection",
       "disabled": true,
@@ -46,7 +60,8 @@
       "block_order": [
         "ai_gen_block_5cb3397_LFJ8Jh"
       ],
-      "settings": {}
+      "settings": {},
+      "disabled": true
     },
     "178765119623e2b6d9": {
       "type": "_blocks",
@@ -86,10 +101,12 @@
       "block_order": [
         "ai_gen_block_76d984f_EbMHUi"
       ],
-      "settings": {}
+      "settings": {},
+      "disabled": true
     }
   },
   "order": [
+    "pb_collection",
     "main",
     "1786189489ee0beff7",
     "178765119623e2b6d9"

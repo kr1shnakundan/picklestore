@@ -112,6 +112,27 @@ engine.registerFilter('json', (v) => JSON.stringify(v === undefined ? null : v))
 engine.registerFilter('metafield_tag', (m) => (m && m.value) || '');
 engine.registerFilter('default_errors', (e) => (e ? String(e) : ''));
 
+/* ---------- {% paginate %} (preview: everything on one page, page 1 of 2 shown) ---------- */
+engine.registerTag('paginate', class extends Tag {
+  constructor(token, remain, liquid) {
+    super(token, remain, liquid);
+    this.tpls = [];
+    const stream = liquid.parser.parseStream(remain)
+      .on('tag:endpaginate', () => stream.stop())
+      .on('template', (t) => this.tpls.push(t))
+      .on('end', () => { throw new Error('paginate not closed'); });
+    stream.start();
+  }
+  * render(ctx, emitter) {
+    ctx.push({ paginate: { pages: 2, current_page: 1, previous: null, next: { url: '?page=2' },
+      parts: [{ title: 1, is_link: false }, { title: 2, is_link: true, url: '?page=2' }] } });
+    const html = yield this.liquid.renderer.renderTemplates(this.tpls, ctx);
+    ctx.pop();
+    emitter.write(html);
+  }
+});
+engine.registerFilter('money_without_currency', (c) => ((Number(c) || 0) / 100).toFixed(2));
+
 /* ---------- {% form %} ---------- */
 engine.registerTag('form', class extends Tag {
   constructor(token, remain, liquid) {
@@ -215,7 +236,7 @@ async function renderChrome(extra) {
       { id: 'm1', type: 'message', settings: { text: 'Free shipping on orders above ₹449', link: '' }, shopify_attributes: '' },
       { id: 'm2', type: 'message', settings: { text: 'Handmade in small batches in Rajasthan', link: '/pages/about-us' }, shopify_attributes: '' },
     ] };
-  const hdr = { id: 'header', settings: { logo: null, menu: mock[MENU], bg_color: '#fffaf2', text_color: '#3a2a20', product_menu_collection: null, product_menu_limit: 8, product_menu_all_label: 'View all' }, blocks: [] };
+  const hdr = { id: 'header', settings: { logo: null, menu: mock[MENU], bg_color: '#fffaf2', text_color: '#3a2a20', product_menu_collection: process.argv.includes('--product-menu') ? (mock.collections || {}).combos || null : null, product_menu_limit: 8 }, blocks: [] };
   const a = await engine.renderFile('announcement-bar', Object.assign({}, g, { section: ann }));
   const h = await engine.renderFile('header', Object.assign({}, g, { section: hdr }));
   const d = await engine.renderFile('pb-cart-drawer', g);
@@ -295,6 +316,14 @@ ${chrome.head}${CHROME ? CART_STUB + '<script src="../../../assets/theme.js"></s
     const chrome = CHROME ? await renderChrome(extra) : null;
     const name = 'home' + (CHROME ? '-chrome' : '') + (MENU === 'shortMenu' ? '-short' : '') + (DESIGN ? '-design' : '');
     fs.writeFileSync(path.join(OUT, name + '.html'), page('Home', body, chrome));
+    console.log('wrote out/' + name + '.html');
+  } else if (which === 'collection') {
+    const c = mock.collectionPage(process.argv.includes('--filtered'));
+    const extra = { collection: c, template: { name: 'collection' }, request: { design_mode: DESIGN, locale: { iso_code: 'en' } } };
+    const body = await renderPage('collection.json', extra);
+    const chrome = CHROME ? await renderChrome(extra) : null;
+    const name = 'collection' + (process.argv.includes('--filtered') ? '-filtered' : '') + (CHROME ? '-chrome' : '');
+    fs.writeFileSync(path.join(OUT, name + '.html'), page(c.title, body, chrome));
     console.log('wrote out/' + name + '.html');
   } else {
     const handle = process.argv[3] || 'ker-sangri-pickle';
