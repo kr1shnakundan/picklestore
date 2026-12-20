@@ -60,8 +60,6 @@ h1,h2,h3,h4{font-family:var(--font-heading);margin:0 0 .4em;font-weight:400;line
   .header-mobile-toggle{display:block;}
   .site-header__logo{font-size:18px;}
 }
-.nav-overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,.35);z-index:90;}
-.nav-overlay.is-open{display:block;}
 
 /* ===== Hero ===== */
 .hero{position:relative;overflow:hidden;background:var(--color-cream-dark);min-height:560px;display:flex;align-items:center;}

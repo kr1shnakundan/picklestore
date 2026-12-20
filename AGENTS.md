@@ -54,7 +54,7 @@ Rules for `pb-*` sections:
 | Key | Type | Used for |
 | --- | --- | --- |
 | `eyebrow` | Single line text | Small line above the product title. Falls back to the product type. |
-| `intro` | Multi-line text | Short paragraph under the rating; its first words on product cards (two lines); the combo's text in "Better together". Falls back to the start of the description. |
+| `intro` | Multi-line text | Short paragraph under the rating; its first words on product and search cards (two lines); the combo's text in "Better together". Falls back to the start of the description, on cards too. |
 | `flavour_notes` | List of single line text | Chips like Tangy / Spicy. Or use tags `Flavour: Tangy`. |
 | `ingredients` | List of single line text (multi-line or rich text still work) | "Ingredients" accordion as bullets, two per row from 600 px (hidden if empty). |
 | `combo_product` | Product reference | Combo shown in "Better together". Falls back to the section setting; the section hides when neither is set. |
@@ -83,6 +83,11 @@ Do not add `config/settings_data.json` to the repo: pushing it would overwrite t
 - The logo stays centred. When the menu does not fit beside it, it moves to its own row under the logo
   (1000 px and up) or into the menu button (below that). Script and CSS at the end of `sections/header.liquid`.
 - The header setting "Collection whose products show in its dropdown" lists that collection's products under its menu link.
+- Menu, cart drawer, filters and search lock page scrolling (rule in `pb-sections.css`). Do not put a
+  `transform` on `.site-header-fixed-wrapper`: the menu overlay would only cover the header.
+- Cart drawer recommendations: Theme settings > Cart recommendations (collection, or Shopify's picks
+  when empty). Markup in `snippets/pb-cart-drawer.liquid`, script `renderRecs` in `assets/theme.js`.
+- The drawer must not use `history.pushState`/`back`: closing it then flashed the overlay again.
 - Every cart link and the cart icon open the cart drawer (`assets/theme.js`). `/cart` stays as a fallback.
 - Cart speed: `cart/add.js` asks for `sections/pb-cart-json.liquid` so the whole cart comes back in the
   same response (one request per add). Cart changes show at once and go to Shopify one after another;
@@ -117,6 +122,7 @@ Do not add `config/settings_data.json` to the repo: pushing it would overwrite t
 - `pb-story-rows` (new, replaces `pb-story-mosaic` on the homepage): photo with an overlapping card per Row block.
 - `pb-reels`: endless ring; copies fill the ring when there are few reels. Instagram link per section
   or from Theme settings › Social media.
+- Homepage bestsellers and "You may also like" swipe one card at a time on phones (`pb-grid--swipe`).
 - `pb-newsletter`: centred form. Sign-ups become customers with email marketing consent and the
   `newsletter` tag; Shopify sends nothing unless double opt-in or Shopify Email/another app is set up.
 - `footer`: v6 layout; social icons from Theme settings › Social media (`snippets/pb-social-icons.liquid`).
@@ -129,7 +135,7 @@ Gallery captions: write an image's alt text as `Caption :: description`.
 ## Breakpoints
 
 The mockups are desktop only; tablet and phone layouts are our own, at the end of `assets/pb-sections.css`.
-Phone is up to 640 px (hero stacks at 760 px), tablet 641 to 1024 px, desktop above. The product page is
+Phone is up to 640 px (hero stacks at 760 px; phone sizes are the last block of the stylesheet), tablet 641 to 1024 px, desktop above. The product page is
 two columns from 700 px. Check 390, 768, 1024 and 1440 px in the local preview after any layout change.
 
 ## Local preview

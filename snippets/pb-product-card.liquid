@@ -7,13 +7,19 @@
                 product has a single variant; with several, buttons show them
   The card opens on the highest-priced variant; buttons switch variant.
     loading   – 'lazy' (default) or 'eager'
+    swipe     – true in swipe rows, where the card is wider on phones
   Optional product metafields:
-    custom.intro     (multi-line) – its first words show under the title (two lines at most)
+    custom.intro     (multi-line) – its first words show under the title (two lines at most);
+                                    without it, the start of the description
     custom.card_size (single line) – overrides the size label of a one-size product
 {%- endcomment -%}
 {%- comment -%} The card shows the highest-priced variant first (available ones; all of them when sold out) {%- endcomment -%}
 {%- liquid
   assign loading = loading | default: 'lazy'
+  assign img_sizes = '(min-width: 980px) 25vw, 50vw'
+  if swipe
+    assign img_sizes = '(min-width: 980px) 25vw, (min-width: 641px) 50vw, 78vw'
+  endif
   assign variant = nil
   for v in product.variants
     if v.available
@@ -33,7 +39,11 @@
   if size_label == blank and product.has_only_default_variant == false and product.variants.size == 1
     assign size_label = variant.title
   endif
-  assign flavour = product.metafields.custom.intro.value | strip_newlines | truncatewords: 16
+  assign flavour = product.metafields.custom.intro.value
+  if flavour == blank
+    assign flavour = product.description | replace: '<', ' <' | strip_html
+  endif
+  assign flavour = flavour | strip_newlines | strip | truncatewords: 16
   assign uid = section.id | append: '-' | append: product.id
   assign add_form_id = 'PbAdd-' | append: uid
   assign notify_form_id = 'PbNotify-' | append: uid
@@ -42,7 +52,7 @@
   <a class="pb-card__media" href="{{ product.url }}" tabindex="-1" aria-hidden="true">
     {%- if product.featured_image -%}
       {%- assign card_img = variant.featured_image | default: product.featured_image -%}
-      {{ card_img | image_url: width: 900 | image_tag: loading: loading, sizes: '(min-width: 980px) 25vw, 50vw', widths: '360, 540, 720, 900', alt: card_img.alt | default: product.title, data-pb-card-img: '' }}
+      {{ card_img | image_url: width: 900 | image_tag: loading: loading, sizes: img_sizes, widths: '360, 540, 720, 900', alt: card_img.alt | default: product.title, data-pb-card-img: '' }}
     {%- else -%}
       <span class="pb-ph">{{ 'product-1' | placeholder_svg_tag }}</span>
     {%- endif -%}

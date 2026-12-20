@@ -2,6 +2,23 @@
 
 Not pushed to Shopify (listed in `.shopifyignore`). Newest first.
 
+## 2026-12-20 – Phone sizing, menu overlay, timeline animation (branch `feature/pb-redesign`)
+
+- Phones (up to 640 px): smaller headings, text, buttons and cards on the homepage, product, collection
+  and Our story pages. Tablet and desktop sizes are unchanged.
+- Homepage bestsellers and product page "You may also like": one card at a time with the next one
+  peeking in (swipe).
+- Testimonial and combo cards smaller on phones.
+- Button text stays on one line on every screen size.
+- Product and search cards show up to two lines of text under the title, falling back to the description.
+- Menu, cart drawer, filters and search: the page behind no longer scrolls; fixed the menu overlay,
+  which was not showing or only covered the header.
+- Cart drawer: swipeable product recommendations under the items (Theme settings > Cart
+  recommendations; a chosen collection, else Shopify's related products).
+- Cart drawer close: removed the browser-history step, which made the dark overlay come back for a
+  second. Android's Back button still closes the cart (CloseWatcher).
+- Our story: journey milestones animate in, the centre line grows, cards about 10% taller.
+
 ## 2026-12-20 – Our story page: newsletter
 
 - Added the homepage newsletter section (same settings) after Way forward; the footer follows as on every page.

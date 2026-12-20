@@ -265,10 +265,14 @@ const CART_STUB = `<script>
     if(/cart\\/add\\.js/.test(url)){
       var body=opt&&opt.body, id, q=1;
       if(body instanceof FormData){id=body.get('id');q=Number(body.get('quantity'))||1;}
-      var info=window.__pbLastPreview||{};
+      else { var line=JSON.parse(body).items[0]; id=line.id; q=line.quantity; }
+      var info=window.__pbLastPreview||{}, found={};
+      var box=document.querySelector('script[data-recs-json]');
+      (box?JSON.parse(box.textContent):[]).forEach(function(p){p.variants.forEach(function(v){ if(String(v.id)===String(id)) found={product_id:p.id,title:p.title,url:p.url,image:p.image,price:v.price,vt:v.title==='Default Title'?'':v.title}; });});
+      if(found.product_id) info=found;
       var it=cart.items.find(function(i){return String(i.variant_id)===String(id)});
       if(it){it.quantity+=q;it.final_line_price=it.final_price*it.quantity;}
-      else cart.items.unshift({key:'k'+id,id:Number(id),variant_id:Number(id),quantity:q,product_title:info.title||'Item',variant_title:info.vt||'',image:info.image||'',url:info.url||'#',final_price:info.price||0,final_line_price:(info.price||0)*q,properties:{}});
+      else cart.items.unshift({key:'k'+id,product_id:info.product_id,id:Number(id),variant_id:Number(id),quantity:q,product_title:info.title||'Item',variant_title:info.vt||'',image:info.image||'',url:info.url||'#',final_price:info.price||0,final_line_price:(info.price||0)*q,properties:{}});
       cart.item_count=cart.items.reduce(function(s,i){return s+i.quantity},0);
       cart.total_price=cart.items.reduce(function(s,i){return s+i.final_line_price},0);
       var wantJson=body instanceof FormData && /pb-cart-json/.test(body.get('sections')||'');

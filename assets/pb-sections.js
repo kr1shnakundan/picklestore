@@ -183,6 +183,28 @@
     window.addEventListener('popstate', function () { keepOpen = false; load(location.href, false); });
   }
 
+  /* Our story page: milestones slide in and the centre line grows as the
+     reader scrolls. Without this script (or with reduced motion) everything
+     simply shows. */
+  function initJourney(list) {
+    if (!once(list, 'pbInit')) return;
+    if (!('IntersectionObserver' in window) || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    var line = 0;
+    list.classList.add('is-anim');
+    var io = new IntersectionObserver(function (es) {
+      es.forEach(function (e) {
+        // also reveal items already scrolled past (page opened further down)
+        if (!e.isIntersecting && e.boundingClientRect.top > 0) return;
+        var li = e.target;
+        io.unobserve(li);
+        li.classList.add('is-in');
+        line = Math.max(line, li === list.lastElementChild ? 1 : (li.offsetTop + li.offsetHeight) / list.offsetHeight);
+        list.style.setProperty('--jr-line', line);
+      });
+    }, {rootMargin: '0px 0px -12% 0px'});
+    [].forEach.call(list.children, function (li) { io.observe(li); });
+  }
+
   /* Our story page: Read more / Read less on the story card */
   function initOsMore() {
     if (document.documentElement._pbOsMore) return;
@@ -772,6 +794,7 @@
     initNotify();
     initCardVariants();
     initOsMore();
+    document.querySelectorAll('.os-jr__list').forEach(initJourney);
     document.querySelectorAll('.pb-hero h1, .pb .pb-h2, .pb .pb-head h2, .pb .mn-card h2').forEach(chunkHeading);
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot); else boot();

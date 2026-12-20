@@ -1,28 +1,4 @@
 document.addEventListener('DOMContentLoaded', function () {
-  var toggle = document.querySelector('.header-mobile-toggle');
-  var nav = document.querySelector('.site-header__nav');
-  var navOverlay = document.querySelector('.nav-overlay');
-
-  function closeNav() {
-    if (nav) nav.classList.remove('is-open');
-    if (navOverlay) navOverlay.classList.remove('is-open');
-  }
-
-  if (toggle && nav) {
-    toggle.addEventListener('click', function () {
-      nav.classList.toggle('is-open');
-      if (navOverlay) navOverlay.classList.toggle('is-open');
-    });
-  }
-
-  if (navOverlay) navOverlay.addEventListener('click', closeNav);
-
-  if (nav) {
-    nav.querySelectorAll('a').forEach(function (a) {
-      a.addEventListener('click', closeNav);
-    });
-  }
-
   document.querySelectorAll('[data-video-play]').forEach(function (btn) {
     btn.addEventListener('click', function (e) {
       e.preventDefault();
@@ -160,11 +136,17 @@ document.addEventListener('DOMContentLoaded', function () {
      OPEN CART DRAWER
   ========================================================= */
 
+  /* The phone's Back button (Android) closes the drawer through CloseWatcher.
+     Do not add a history entry for this: stepping back from it makes the
+     browser redraw the old page state, dark overlay included, for a second. */
+  var closeWatcher = null;
+
   function openCartDrawer() {
     if (!drawer || !cartOverlay) return;
 
-    if (!drawer.classList.contains('is-open') && !(history.state && history.state.pbCartDrawer)) {
-      history.pushState(Object.assign({}, history.state, {pbCartDrawer:true}), '', location.href);
+    if (window.CloseWatcher && !closeWatcher) {
+      closeWatcher = new window.CloseWatcher();
+      closeWatcher.onclose = function () { closeWatcher = null; closeCartDrawer(); };
     }
     cartOverlay.classList.add('is-open');
     drawer.classList.add('is-open');
@@ -179,10 +161,10 @@ document.addEventListener('DOMContentLoaded', function () {
      CLOSE CART DRAWER
   ========================================================= */
 
-  function closeCartDrawer(fromHistory) {
+  function closeCartDrawer() {
     if (!drawer || !cartOverlay) return;
 
-    if (fromHistory !== true && history.state && history.state.pbCartDrawer) history.back();
+    if (closeWatcher) { closeWatcher.destroy(); closeWatcher = null; }
     if (noteDialog && noteDialog.open) noteDialog.close();
     cartOverlay.classList.remove('is-open');
     drawer.classList.remove('is-open');
@@ -220,6 +202,178 @@ document.addEventListener('DOMContentLoaded', function () {
     else msg.innerHTML = '<b>' + escapeHtml(shipBox.getAttribute('data-done')) + '</b>';
   }
 
+  /* "You may also like" under the cart lines. Products come from the collection
+     chosen in Theme settings > Cart recommendations, else from Shopify's own
+     recommendations for the newest item in the cart. */
+  var recsBox = document.getElementById('PBGlobalCartRecs');
+  var recsTrack = recsBox && recsBox.querySelector('[data-recs-track]');
+  var recsCollection = [];
+  var recsList = [];
+  var recsFetched = {};
+  var recsWanted = null;
+  var recsKey = '';
+
+  function recFromShopify(product) {
+    var image = product.featured_image;
+    return {
+      id: product.id, title: product.title, url: product.url,
+      image: (image && (image.src || image.url)) || image || '',
+      variants: (product.variants || []).map(function (v) {
+        return {id: v.id, title: v.title, price: v.price, compare: v.compare_at_price, available: v.available,
+          image: (v.featured_image && v.featured_image.src) || ''};
+      })
+    };
+  }
+
+  function renderRecs(cart) {
+    if (!recsBox) return;
+    if (!cart.item_count) { recsBox.hidden = true; recsWanted = null; return; }
+    if (recsBox.getAttribute('data-source') === 'collection') { paintRecs(recsCollection, cart); return; }
+    var newest = cart.items[0] && cart.items[0].product_id;
+    // a line still being added has no product id yet: keep the current list
+    if (!newest) { paintRecs(recsList, cart); return; }
+    recsWanted = newest;
+    if (!recsFetched[newest]) {
+      recsFetched[newest] = fetch(shopRoot() + 'recommendations/products.json?product_id=' + newest + '&limit=10&intent=related', {headers: {Accept: 'application/json'}})
+        .then(function (response) { if (!response.ok) throw new Error('recommendations'); return response.json(); })
+        .then(function (data) { return (data.products || []).map(recFromShopify); })
+        .catch(function () { delete recsFetched[newest]; return []; });
+    }
+    recsFetched[newest].then(function (list) {
+      if (recsWanted === newest) paintRecs(list, shownCart || cart);
+    });
+  }
+
+  function recPrice(holder, variant) {
+    holder.textContent = '';
+    if (variant.compare > variant.price) {
+      var was = document.createElement('s');
+      was.textContent = formatMoney(variant.compare);
+      holder.appendChild(was);
+    }
+    var now = document.createElement('b');
+    now.textContent = formatMoney(variant.price);
+    holder.appendChild(now);
+  }
+
+  function recCard(product) {
+    function make(tag, className) { var el = document.createElement(tag); if (className) el.className = className; return el; }
+    var available = product.variants.filter(function (v) { return v.available; });
+    // same default as the product cards: the highest-priced variant in stock
+    var chosen = available.reduce(function (a, b) { return b.price > a.price ? b : a; });
+    var card = make('li', 'pb-cart-rec');
+    card.setAttribute('data-rec', product.id);
+
+    var media = make('a', 'pb-cart-rec__img');
+    media.href = product.url; media.tabIndex = -1; media.setAttribute('aria-hidden', 'true');
+    var picture = chosen.image || product.image;
+    if (picture) {
+      var img = make('img');
+      img.src = sizedImage(picture, 200); img.alt = ''; img.width = 72; img.height = 72;
+      media.appendChild(img);
+    }
+
+    var info = make('div', 'pb-cart-rec__info');
+    var title = make('a', 'pb-cart-rec__title');
+    title.href = product.url; title.textContent = product.title;
+    var price = make('div', 'pb-cart-rec__price');
+    recPrice(price, chosen);
+    info.appendChild(title); info.appendChild(price);
+
+    if (available.length > 1) {
+      var select = make('select');
+      select.setAttribute('aria-label', 'Option for ' + product.title);
+      available.forEach(function (v) {
+        var option = make('option');
+        option.value = v.id; option.textContent = v.title; option.selected = v.id === chosen.id;
+        select.appendChild(option);
+      });
+      info.appendChild(select);
+    }
+
+    var add = make('button', 'pb-cart-rec__add');
+    add.type = 'button'; add.textContent = 'Add';
+    add.setAttribute('aria-label', 'Add ' + product.title + ' to cart');
+    add.setAttribute('data-rec-add', chosen.id);
+
+    card.appendChild(media); card.appendChild(info); card.appendChild(add);
+    return card;
+  }
+
+  function paintRecs(list, cart) {
+    recsList = list;
+    var limit = Number(recsBox.getAttribute('data-limit')) || 6;
+    var shown = list.filter(function (product) {
+      return product.variants.some(function (v) { return v.available; }) &&
+        !cart.items.some(function (item) {
+          return item.product_id === product.id || product.variants.some(function (v) { return String(v.id) === String(item.variant_id || item.id); });
+        });
+    }).slice(0, limit);
+    recsBox.hidden = !shown.length;
+    var key = shown.map(function (product) { return product.id; }).join();
+    // unchanged list: keep the swipe position and any picked size
+    if (key !== recsKey) {
+      recsKey = key;
+      var left = recsTrack.scrollLeft;
+      recsTrack.textContent = '';
+      shown.forEach(function (product) { recsTrack.appendChild(recCard(product)); });
+      recsTrack.scrollLeft = left;
+    }
+    recsArrows();
+  }
+
+  function recsArrows() {
+    var nav = recsBox.querySelector('[data-recs-nav]');
+    var max = recsTrack.scrollWidth - recsTrack.clientWidth;
+    nav.hidden = max < 2;
+    nav.firstElementChild.disabled = recsTrack.scrollLeft < 2;
+    nav.lastElementChild.disabled = recsTrack.scrollLeft > max - 2;
+  }
+
+  function recVariant(card, id) {
+    var product = recsList.find(function (p) { return String(p.id) === card.getAttribute('data-rec'); });
+    var variant = product && product.variants.find(function (v) { return String(v.id) === String(id); });
+    return variant ? {product: product, variant: variant} : null;
+  }
+
+  if (recsBox) {
+    var recsData = recsBox.querySelector('script[data-recs-json]');
+    if (recsData) { try { recsCollection = JSON.parse(recsData.textContent); } catch (error) {} }
+    recsTrack.addEventListener('scroll', recsArrows, {passive: true});
+    window.addEventListener('resize', recsArrows);
+    recsBox.addEventListener('change', function (event) {
+      var card = event.target.closest('[data-rec]');
+      var picked = card && recVariant(card, event.target.value);
+      if (!picked) return;
+      recPrice(card.querySelector('.pb-cart-rec__price'), picked.variant);
+      card.querySelector('[data-rec-add]').setAttribute('data-rec-add', picked.variant.id);
+      var img = card.querySelector('img');
+      if (img) img.src = sizedImage(picked.variant.image || picked.product.image, 200);
+    });
+    recsBox.addEventListener('click', function (event) {
+      var step = event.target.closest('[data-recs-step]');
+      if (step) {
+        var first = recsTrack.firstElementChild;
+        if (first) recsTrack.scrollBy({left: Number(step.getAttribute('data-recs-step')) * (first.offsetWidth + 10), behavior: 'smooth'});
+        return;
+      }
+      var add = event.target.closest('[data-rec-add]');
+      var picked = add && recVariant(add.closest('[data-rec]'), add.getAttribute('data-rec-add'));
+      if (!picked) return;
+      var product = picked.product, variant = picked.variant;
+      var message = recsBox.querySelector('[data-recs-msg]');
+      message.textContent = '';
+      add.disabled = true;
+      window.PBCart.addItems([{id: variant.id, quantity: 1}], true, [{
+        id: variant.id, quantity: 1, product_title: product.title,
+        variant_title: variant.title === 'Default Title' ? '' : variant.title,
+        image: variant.image || product.image, url: product.url, price: variant.price
+      }]).catch(function (error) {
+        message.textContent = error.message;
+      }).finally(function () { add.disabled = false; });
+    });
+  }
+
   /* Cart images come back full size; ask the CDN for a small copy */
   function sizedImage(url, width) {
     if (!url || url.indexOf('width=') !== -1 || url.indexOf('data:') === 0) return url;
@@ -240,6 +394,7 @@ document.addEventListener('DOMContentLoaded', function () {
 
     updateCartCount(cart.item_count || 0);
     renderShipBar(cart);
+    renderRecs(cart);
     if (!cart._pending) showSavedNote(cart.note || "");
 
     if (
@@ -721,19 +876,9 @@ document.addEventListener('DOMContentLoaded', function () {
     if (busy && event.target.closest('a[href$="/checkout"]')) { event.preventDefault(); announce('Please wait for the cart update.'); }
   });
   // Back/Forward can restore a frozen page without DOMContentLoaded.
-  window.addEventListener('popstate', function () {
-    if (history.state && history.state.pbCartDrawer) openCartDrawer();
-    else closeCartDrawer(true);
-    if (!busy) refreshCart(false).catch(function () {});
-  });
   window.addEventListener('pageshow', function (event) {
     if (!event.persisted) return;
-    closeCartDrawer(true);
-    if (history.state && history.state.pbCartDrawer) {
-      var restoredState = Object.assign({}, history.state);
-      delete restoredState.pbCartDrawer;
-      history.replaceState(restoredState, '', location.href);
-    }
+    closeCartDrawer();
     if (!busy) refreshCart(false).catch(function () {});
   });
   /* Add-to-cart taps made before this script was ready were held by the

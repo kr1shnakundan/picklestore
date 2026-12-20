@@ -153,6 +153,6 @@ module.exports = {
     routes: { root_url: '/', cart_url: '/cart', all_products_collection_url: '/collections/all', product_recommendations_url: '/recommendations/products' },
     request: { design_mode: false, locale: { iso_code: 'en' } },
     collections,
-    settings: { pb_free_shipping: 449, pb_cart_ship_bar: true, pb_ship_more_text: 'Add [amount] more for free shipping', pb_ship_done_text: 'You have unlocked free shipping', pb_builtin_notify: true, social_instagram_link: 'https://instagram.com/puranibarni', social_facebook_link: 'https://facebook.com/', social_youtube_link: 'https://youtube.com/', social_tiktok_link: '' },
+    settings: { pb_free_shipping: 449, pb_cart_ship_bar: true, pb_ship_more_text: 'Add [amount] more for free shipping', pb_ship_done_text: 'You have unlocked free shipping', pb_builtin_notify: true, pb_cart_recs: true, pb_cart_recs_heading: 'You may also like', pb_cart_recs_collection: collections.all, pb_cart_recs_limit: 6, social_instagram_link: 'https://instagram.com/puranibarni', social_facebook_link: 'https://facebook.com/', social_youtube_link: 'https://youtube.com/', social_tiktok_link: '' },
   },
 };

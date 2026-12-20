@@ -16,21 +16,21 @@
 {%- capture cards -%}
   {%- if recommendations.performed and recommendations.products_count > 0 -%}
     {%- for rec in recommendations.products limit: s.limit -%}
-      {% render 'pb-product-card', product: rec, show_size: true, section: section %}
+      {% render 'pb-product-card', product: rec, show_size: true, section: section, swipe: true %}
     {%- endfor -%}
   {%- elsif s.collection != blank -%}
     {%- for rec in s.collection.products -%}
       {%- if rec.id == product.id -%}{%- continue -%}{%- endif -%}
       {%- if shown >= s.limit -%}{%- break -%}{%- endif -%}
       {%- assign shown = shown | plus: 1 -%}
-      {% render 'pb-product-card', product: rec, show_size: true, section: section %}
+      {% render 'pb-product-card', product: rec, show_size: true, section: section, swipe: true %}
     {%- endfor -%}
   {%- endif -%}
 {%- endcapture -%}
 <section class="pb pb-sec pb-bg-{{ s.background }}"{% if cards == blank %} hidden{% endif %}>
   <div class="pb-wrap">
     {% render 'pb-section-head', eyebrow: s.eyebrow, heading: s.heading %}
-    <div class="pb-grid" style="--cols:{{ s.columns }}" data-pb-recs data-url="{{ recs_url }}">{{ cards }}</div>
+    <div class="pb-grid pb-grid--swipe" style="--cols:{{ s.columns }}" data-pb-recs data-url="{{ recs_url }}">{{ cards }}</div>
   </div>
 </section>
 

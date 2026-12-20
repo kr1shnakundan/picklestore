@@ -35,6 +35,42 @@
     ]
   },
   {
+    "name": "Cart recommendations",
+    "settings": [
+      {
+        "type": "paragraph",
+        "content": "A row of products to swipe under the items in the cart drawer. Products already in the cart and sold-out products are left out."
+      },
+      {
+        "type": "checkbox",
+        "id": "pb_cart_recs",
+        "label": "Show recommendations in the cart drawer",
+        "default": true
+      },
+      {
+        "type": "text",
+        "id": "pb_cart_recs_heading",
+        "label": "Heading",
+        "default": "You may also like"
+      },
+      {
+        "type": "collection",
+        "id": "pb_cart_recs_collection",
+        "label": "Collection to recommend",
+        "info": "Products show in the collection's own order. Leave empty to let Shopify pick products related to the newest item in the cart."
+      },
+      {
+        "type": "range",
+        "id": "pb_cart_recs_limit",
+        "label": "Products to show",
+        "min": 2,
+        "max": 10,
+        "step": 1,
+        "default": 6
+      }
+    ]
+  },
+  {
     "name": "Sold out products",
     "settings": [
       {

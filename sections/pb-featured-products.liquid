@@ -9,10 +9,10 @@
 <section class="pb pb-sec pb-bg-{{ s.background }}" id="{{ s.anchor | default: section.id }}">
   <div class="pb-wrap">
     {% render 'pb-section-head', eyebrow: s.eyebrow, heading: s.heading, text: s.text %}
-    <div class="pb-grid" style="--cols:{{ s.columns }}">
+    <div class="pb-grid pb-grid--swipe" style="--cols:{{ s.columns }}">
       {%- if source.products_count > 0 -%}
         {%- for product in source.products limit: s.limit -%}
-          {% render 'pb-product-card', product: product, show_size: s.show_size, section: section %}
+          {% render 'pb-product-card', product: product, show_size: s.show_size, section: section, swipe: true %}
         {%- endfor -%}
       {%- else -%}
         {%- for i in (1..s.limit) -%}
