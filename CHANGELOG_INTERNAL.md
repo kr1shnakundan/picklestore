@@ -2,6 +2,10 @@
 
 Not pushed to Shopify (listed in `.shopifyignore`). Newest first.
 
+## 2026-12-20 – Collection description hidden
+
+- The collection page no longer shows the collection description under the title (section setting, now off).
+
 ## 2026-12-20 – Collection page tweaks
 
 - Sold-out products show after the available ones on each page (setting "Show sold-out products last").

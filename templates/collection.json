@@ -13,7 +13,7 @@
       "type": "pb-main-collection",
       "settings": {
         "eyebrow": "Shop",
-        "show_description": true,
+        "show_description": false,
         "per_page": 24,
         "columns_desktop": "4",
         "columns_mobile": "2",
