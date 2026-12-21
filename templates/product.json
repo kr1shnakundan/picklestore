@@ -20,9 +20,14 @@
         },
         "rating_pb1": {
           "type": "rating",
+          "disabled": true,
           "settings": {
             "no_reviews_text": "Be the first to review"
           }
+        },
+        "judge_me_reviews_preview_badge_VweRjc": {
+          "type": "shopify://apps/judge-me-reviews/blocks/preview_badge/61ccd3b1-a9f2-4160-9fe9-4fec8413e5d8",
+          "settings": {}
         },
         "intro_pb1": {
           "type": "intro",
@@ -36,6 +41,12 @@
           "type": "price",
           "settings": {
             "tax_text": "Inclusive of all taxes"
+          }
+        },
+        "dietary_pb1": {
+          "type": "dietary",
+          "settings": {
+            "label": "Dietary preferences"
           }
         },
         "buy_pb1": {
@@ -74,9 +85,9 @@
           "settings": {
             "title": "Description",
             "source": "description",
-            "open": true,
             "metafield": "",
-            "content": ""
+            "content": "",
+            "open": true
           }
         },
         "accordion_kCzJr4": {
@@ -84,35 +95,9 @@
           "settings": {
             "title": "Ingredients",
             "source": "metafield",
-            "open": false,
             "metafield": "custom.ingredients",
-            "content": ""
-          }
-        },
-        "accordion_i0B3Jr": {
-          "type": "accordion",
-          "settings": {
-            "title": "Storage & shelf life",
-            "source": "content",
-            "open": false,
-            "metafield": "",
-            "content": "<ul><li>Store in a cool, dry place, away from direct sunlight.</li><li>Always use a clean, dry spoon.</li><li>Keep the pickle covered with its oil layer.</li></ul>"
-          }
-        },
-        "accordion_TAwR4y": {
-          "type": "accordion",
-          "settings": {
-            "title": "Shipping & returns",
-            "source": "content",
-            "open": false,
-            "metafield": "",
-            "content": "<ul><li>Free shipping on orders above [threshold].</li><li>Delivery across India.</li><li>Read our <a href=\"/policies/shipping-policy\" title=\"Shipping Policy\">Shipping Policy</a> and <a href=\"/policies/refund-policy\" title=\"Refund Policy\">Refund Policy</a>.</li></ul>"
-          }
-        },
-        "dietary_pb1": {
-          "type": "dietary",
-          "settings": {
-            "label": "Dietary preferences"
+            "content": "",
+            "open": false
           }
         },
         "accordion_allergen": {
@@ -120,15 +105,36 @@
           "settings": {
             "title": "Allergen information",
             "source": "metafield",
-            "open": false,
             "metafield": "shopify.allergen-information",
-            "content": ""
+            "content": "",
+            "open": false
+          }
+        },
+        "accordion_i0B3Jr": {
+          "type": "accordion",
+          "settings": {
+            "title": "Storage & shelf life",
+            "source": "content",
+            "metafield": "",
+            "content": "<ul><li>Store in a cool, dry place, away from direct sunlight.</li><li>Always use a clean, dry spoon.</li><li>Keep the pickle covered with its oil layer.</li></ul>",
+            "open": false
+          }
+        },
+        "accordion_TAwR4y": {
+          "type": "accordion",
+          "settings": {
+            "title": "Shipping & returns",
+            "source": "content",
+            "metafield": "",
+            "content": "<ul><li>Free shipping on orders above [threshold].</li><li>Delivery across India.</li><li>Read our <a href=\"/policies/shipping-policy\" title=\"Shipping Policy\">Shipping Policy</a> and <a href=\"/policies/refund-policy\" title=\"Refund Policy\">Refund Policy</a>.</li></ul>",
+            "open": false
           }
         }
       },
       "block_order": [
         "title_pb1",
         "rating_pb1",
+        "judge_me_reviews_preview_badge_VweRjc",
         "intro_pb1",
         "flavours_pb1",
         "price_pb1",
@@ -236,8 +242,11 @@
     "pb_combo": {
       "type": "pb-combo-upsell",
       "settings": {
+        "combo": "",
         "eyebrow": "Better together",
         "heading": "Get [product] in [combo]",
+        "words": 28,
+        "text": "",
         "save_text": "Save [amount] vs buying separately",
         "button_label": "Add combo to cart",
         "background": "cream"
@@ -245,11 +254,26 @@
     },
     "pb_reviews": {
       "type": "pb-product-reviews",
+      "blocks": {
+        "judge_me_reviews_review_widget_R9DAYJ": {
+          "type": "shopify://apps/judge-me-reviews/blocks/review_widget/61ccd3b1-a9f2-4160-9fe9-4fec8413e5d8",
+          "settings": {
+            "review_data": "real_data",
+            "max_width": 1200,
+            "show_shop_reviews": false,
+            "empty_state": "empty_widget"
+          }
+        }
+      },
+      "block_order": [
+        "judge_me_reviews_review_widget_R9DAYJ"
+      ],
       "settings": {
         "eyebrow": "Reviews",
         "heading": "What customers say about [product]",
-        "empty_text": "<p><b>No reviews yet.</b> Tried this pickle? Tell other customers what you thought. Photo reviews are welcome.</p>",
+        "empty_text": "<p><strong>No reviews yet.</strong> Tried this pickle? Tell other customers what you thought. Photo reviews are welcome.</p>",
         "button_label": "Write a review",
+        "button_url": "",
         "background": "page"
       }
     },
@@ -258,6 +282,8 @@
       "settings": {
         "eyebrow": "You may also like",
         "heading": "More from the barni",
+        "intent": "related",
+        "collection": "",
         "limit": 4,
         "columns": 4,
         "background": "cream"
@@ -270,7 +296,8 @@
         "text": "Restock alerts and new flavours, straight to your inbox.",
         "placeholder": "Enter your email",
         "button_label": "Subscribe",
-        "success": "Thank you. You are on the list."
+        "success": "Thank you. You are on the list.",
+        "rings": true
       }
     },
     "main": {
@@ -357,8 +384,8 @@
       "block_order": [
         "ai_gen_block_7b94dbc_ghMRbp"
       ],
-      "settings": {},
-      "disabled": true
+      "disabled": true,
+      "settings": {}
     }
   },
   "order": [

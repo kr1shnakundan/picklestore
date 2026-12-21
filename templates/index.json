@@ -12,12 +12,13 @@
     "pb_hero": {
       "type": "pb-hero",
       "settings": {
+        "image": "shopify://shop_images/hero-sethani_1.png",
         "image_position": "70% 30%",
         "eyebrow": "Traditional handmade pickles",
         "heading": "A Taste of Homemade Tradition, in Every Jar.",
         "text": "Small-batch pickles inspired by traditional family recipes and made with carefully selected ingredients.",
         "button_label": "Shop Bestsellers",
-        "image": "shopify://shop_images/hero-sethani_1.png"
+        "button_url": ""
       }
     },
     "pb_trust": {
@@ -27,28 +28,32 @@
           "type": "item",
           "settings": {
             "icon": "truck",
-            "title": "Free Shipping"
+            "title": "Free Shipping",
+            "text": ""
           }
         },
         "item_e0IgxL": {
           "type": "item",
           "settings": {
             "icon": "handcrafted",
-            "title": "Handcrafted"
+            "title": "Handcrafted",
+            "text": ""
           }
         },
         "item_d6Gncf": {
           "type": "item",
           "settings": {
             "icon": "premium",
-            "title": "Premium Quality"
+            "title": "Premium Quality",
+            "text": ""
           }
         },
         "item_BAepfJ": {
           "type": "item",
           "settings": {
             "icon": "lock",
-            "title": "Secure Payment"
+            "title": "Secure Payment",
+            "text": ""
           }
         }
       },
@@ -62,16 +67,30 @@
         "dividers": false
       }
     },
+    "pb_bestsellers": {
+      "type": "pb-featured-products",
+      "settings": {
+        "eyebrow": "Shop pickles",
+        "heading": "Start with our favourites.",
+        "text": "Each jar is made in small batches, so you can taste the difference.",
+        "collection": "",
+        "limit": 4,
+        "columns": 4,
+        "show_size": true,
+        "ship_note": "Free shipping on orders above [threshold]",
+        "button_label": "View all pickles",
+        "button_url": "",
+        "background": "page",
+        "anchor": "bestsellers"
+      }
+    },
     "pb_tree": {
       "type": "pb-image-banner",
-      "settings": {
-        "alt": "The Purani Barni pickle family tree",
-        "image": "shopify://shop_images/Purani_Barni_Pickle_Family_Tree_2.png"
-      },
       "blocks": {
         "spot_mango": {
           "type": "spot",
           "settings": {
+            "product": "mango-pickel",
             "x": 46,
             "y": 17,
             "size": 9,
@@ -81,6 +100,7 @@
         "spot_red_chilli": {
           "type": "spot",
           "settings": {
+            "product": "red-chilli-pickle",
             "x": 65,
             "y": 27,
             "size": 9,
@@ -90,6 +110,7 @@
         "spot_green_chilli": {
           "type": "spot",
           "settings": {
+            "product": "green-chilli-pickle",
             "x": 26,
             "y": 38,
             "size": 9,
@@ -99,6 +120,7 @@
         "spot_mixed": {
           "type": "spot",
           "settings": {
+            "product": "mixed-pickle",
             "x": 72,
             "y": 53,
             "size": 9,
@@ -108,6 +130,7 @@
         "spot_lemon": {
           "type": "spot",
           "settings": {
+            "product": "lemon-pickle",
             "x": 26,
             "y": 66,
             "size": 9,
@@ -117,6 +140,7 @@
         "spot_ker_sangri": {
           "type": "spot",
           "settings": {
+            "product": "kair-sangri-pickle",
             "x": 63,
             "y": 78,
             "size": 9,
@@ -126,6 +150,7 @@
         "spot_lasun": {
           "type": "spot",
           "settings": {
+            "product": "lasun-chatni",
             "x": 42,
             "y": 89,
             "size": 9,
@@ -141,21 +166,11 @@
         "spot_lemon",
         "spot_ker_sangri",
         "spot_lasun"
-      ]
-    },
-    "pb_bestsellers": {
-      "type": "pb-featured-products",
+      ],
       "settings": {
-        "eyebrow": "Shop pickles",
-        "heading": "Start with our favourites.",
-        "text": "Each jar is made in small batches, so you can taste the difference.",
-        "limit": 4,
-        "columns": 4,
-        "show_size": true,
-        "ship_note": "Free shipping on orders above [threshold]",
-        "button_label": "View all pickles",
-        "background": "page",
-        "anchor": "bestsellers"
+        "image": "shopify://shop_images/Purani_Barni_Pickle_Family_Tree_2.png",
+        "alt": "The Purani Barni pickle family tree",
+        "link": ""
       }
     },
     "pb_combos": {
@@ -164,9 +179,110 @@
         "eyebrow": "Combos & trial packs",
         "heading": "Discover your favourite flavours.",
         "text": "New here? Try a curated combo and taste more than one jar.",
+        "collection": "combo-packs",
         "limit": 6,
         "button_label": "Explore combos",
+        "button_url": "",
         "background": "cream"
+      }
+    },
+    "pb_reels": {
+      "type": "pb-reels",
+      "blocks": {
+        "reel_dnty8N": {
+          "type": "reel",
+          "settings": {
+            "video": "shopify://files/videos/IMG_7316.mov",
+            "video_link": "",
+            "tag": ""
+          }
+        },
+        "reel_XbKB8n": {
+          "type": "reel",
+          "settings": {
+            "video": "shopify://files/videos/IMG_2797.mp4",
+            "video_link": "",
+            "tag": ""
+          }
+        },
+        "reel_gF9cMa": {
+          "type": "reel",
+          "settings": {
+            "video": "shopify://files/videos/jaake achar Bana Final (2).mp4",
+            "video_link": "",
+            "tag": ""
+          }
+        },
+        "reel_JweHPm": {
+          "type": "reel",
+          "settings": {
+            "video": "shopify://files/videos/IMG_7579 (1).mp4",
+            "video_link": "",
+            "tag": ""
+          }
+        },
+        "reel_uvSwMF": {
+          "type": "reel",
+          "settings": {
+            "video": "shopify://files/videos/purani barni final (2).mp4",
+            "video_link": "",
+            "tag": ""
+          }
+        },
+        "reel_LZDe1f": {
+          "type": "reel",
+          "settings": {
+            "video": "shopify://files/videos/NB1 Corrected 1 (1).mp4",
+            "video_link": "",
+            "tag": ""
+          }
+        },
+        "reel_8rESQe": {
+          "type": "reel",
+          "settings": {
+            "video": "shopify://files/videos/IMG_4707.mp4",
+            "video_link": "",
+            "tag": ""
+          }
+        },
+        "reel_dUStPK": {
+          "type": "reel",
+          "settings": {
+            "video": "shopify://files/videos/IMG_6102.mp4",
+            "video_link": "",
+            "tag": ""
+          }
+        },
+        "reel_R0CsTy": {
+          "type": "reel",
+          "settings": {
+            "video": "shopify://files/videos/IMG_6102.mp4",
+            "video_link": "",
+            "tag": ""
+          }
+        }
+      },
+      "block_order": [
+        "reel_dnty8N",
+        "reel_XbKB8n",
+        "reel_gF9cMa",
+        "reel_JweHPm",
+        "reel_uvSwMF",
+        "reel_LZDe1f",
+        "reel_8rESQe",
+        "reel_dUStPK",
+        "reel_R0CsTy"
+      ],
+      "settings": {
+        "eyebrow": "On every plate",
+        "heading": "Straight from our kitchen",
+        "text": "Tap a reel to play or pause it.",
+        "instagram_handle": "@puranibarni",
+        "instagram_url": "",
+        "follow_label": "Follow on Instagram",
+        "layout": "overlap",
+        "speed": 6,
+        "background": "page"
       }
     },
     "pb_testimonials": {
@@ -180,7 +296,8 @@
             "name": "Customer name",
             "city": "City",
             "bought": "Mango Pickle",
-            "verified": true
+            "verified": true,
+            "meta": ""
           }
         },
         "review_oOOL8d": {
@@ -191,7 +308,8 @@
             "name": "Customer name",
             "city": "City",
             "bought": "Sweet Lime Pickle",
-            "verified": true
+            "verified": true,
+            "meta": ""
           }
         },
         "review_KLzdoc": {
@@ -202,7 +320,8 @@
             "name": "Customer name",
             "city": "City",
             "bought": "Red Chilli Pickle",
-            "verified": true
+            "verified": true,
+            "meta": ""
           }
         },
         "review_v6_3": {
@@ -213,7 +332,8 @@
             "name": "Customer name",
             "city": "City",
             "bought": "Green Chilli Pickle",
-            "verified": true
+            "verified": true,
+            "meta": ""
           }
         },
         "review_v6_4": {
@@ -224,7 +344,8 @@
             "name": "Customer name",
             "city": "City",
             "bought": "Classic Combo",
-            "verified": true
+            "verified": true,
+            "meta": ""
           }
         }
       },
@@ -238,8 +359,9 @@
       "settings": {
         "eyebrow": "Loved at home",
         "heading": "What our customers are saying.",
-        "background": "page",
-        "speed": 4.5
+        "text": "",
+        "speed": 4.5,
+        "background": "page"
       }
     },
     "pb_ticker": {
@@ -280,6 +402,22 @@
         "speed": 35
       }
     },
+    "pb_founders": {
+      "type": "pb-founders",
+      "settings": {
+        "video": "shopify://files/videos/504531420260915072159.mp4",
+        "play_title": "Meet Sheetal & Disha",
+        "play_small": "Watch our story",
+        "eyebrow": "Meet the founders",
+        "quote": "Instead of building something new, we chose to preserve something timeless, and intentionally old.",
+        "who": "Founders, Purani Barni",
+        "signature": "Sheetal & Disha",
+        "text": "In a world that is always rushing, food is the one thing that brings us back to ourselves. We want every meal to taste a little more like home.",
+        "button_label": "Read our story",
+        "button_url": "",
+        "background": "cream"
+      }
+    },
     "pb_name": {
       "type": "pb-name-meaning",
       "blocks": {
@@ -305,12 +443,13 @@
         "note_IBXuDL"
       ],
       "settings": {
+        "bg_style": "bands",
+        "bg_color": "#f3e8d6",
         "search_text": "purani barni",
         "title": "Purani Barni",
         "pronunciation": "pu·raa·nee bar·nee  ·  noun",
         "body": "<p><strong>The old ceramic jar.</strong> In every Indian kitchen there was one, sealed with cloth and left to age with the seasons.</p><p>It did not just store the pickle. It made it better.</p><p>Purani Barni is our promise to keep that taste alive. <strong>Ghar jaisa nahi, ghar se hi.</strong></p>",
-        "bg_style": "bands",
-        "bg_color": "#f3e8d6"
+        "image": "shopify://shop_images/881E43D7-1B59-455C-8B5A-E6DCD2565B18.png"
       }
     },
     "pb_craft": {
@@ -319,28 +458,28 @@
         "step_7DxtpY": {
           "type": "step",
           "settings": {
+            "image": "shopify://shop_images/download_1.jpg",
             "number": "01",
             "title": "Hand-Picked at Sunrise",
-            "text": "Raw mangoes, hot chillies and lemons are picked at dawn from Rajasthan's orchards and desert lands, never machine harvested.",
-            "image": "shopify://shop_images/download_1.jpg"
+            "text": "Raw mangoes, hot chillies and lemons are picked at dawn from Rajasthan's orchards and desert lands, never machine harvested."
           }
         },
         "step_lSXpfK": {
           "type": "step",
           "settings": {
+            "image": "shopify://shop_images/download_5.jpg",
             "number": "02",
             "title": "Sun-Cured for Days",
-            "text": "The cut produce is salt-rubbed and laid out on cotton cloths under the Rajasthan sun for three to seven days, drawing out water and concentrating flavor.",
-            "image": "shopify://shop_images/download_5.jpg"
+            "text": "The cut produce is salt-rubbed and laid out on cotton cloths under the Rajasthan sun for three to seven days, drawing out water and concentrating flavor."
           }
         },
         "step_tHF4vU": {
           "type": "step",
           "settings": {
+            "image": "shopify://shop_images/ChatGPT_Image_Jul_31_2026_05_59_58_PM.png",
             "number": "03",
             "title": "Sealed by Hand",
-            "text": "Our village women hand-blend the masala, pour mustard oil, and seal each jar — exactly as their grandmothers taught them.",
-            "image": "shopify://shop_images/ChatGPT_Image_Jul_31_2026_05_59_58_PM.png"
+            "text": "Our village women hand-blend the masala, pour mustard oil, and seal each jar — exactly as their grandmothers taught them."
           }
         }
       },
@@ -354,20 +493,6 @@
         "heading": "Three days of sun. A century of know-how.",
         "text": "Every Purani Barni jar is shaped by centuries-old hands and the seasons of Rajasthan.",
         "background": "page"
-      }
-    },
-    "pb_founders": {
-      "type": "pb-founders",
-      "settings": {
-        "play_title": "Meet Sheetal & Disha",
-        "play_small": "Watch our story",
-        "eyebrow": "Meet the founders",
-        "quote": "Instead of building something new, we chose to preserve something timeless, and intentionally old.",
-        "who": "Founders, Purani Barni",
-        "signature": "Sheetal & Disha",
-        "text": "In a world that is always rushing, food is the one thing that brings us back to ourselves. We want every meal to taste a little more like home.",
-        "button_label": "Read our story",
-        "background": "cream"
       }
     },
     "pb_story": {
@@ -392,48 +517,6 @@
         "background": "cream"
       }
     },
-    "pb_reels": {
-      "type": "pb-reels",
-      "blocks": {
-        "reel_uvSwMF": {
-          "type": "reel",
-          "settings": {}
-        },
-        "reel_LZDe1f": {
-          "type": "reel",
-          "settings": {}
-        },
-        "reel_8rESQe": {
-          "type": "reel",
-          "settings": {}
-        },
-        "reel_dUStPK": {
-          "type": "reel",
-          "settings": {}
-        },
-        "reel_R0CsTy": {
-          "type": "reel",
-          "settings": {}
-        }
-      },
-      "block_order": [
-        "reel_uvSwMF",
-        "reel_LZDe1f",
-        "reel_8rESQe",
-        "reel_dUStPK",
-        "reel_R0CsTy"
-      ],
-      "settings": {
-        "eyebrow": "On every plate",
-        "heading": "Straight from our kitchen",
-        "text": "Tap a reel to play or pause it.",
-        "background": "page",
-        "instagram_handle": "@puranibarni",
-        "follow_label": "Follow on Instagram",
-        "speed": 6,
-        "layout": "overlap"
-      }
-    },
     "pb_newsletter": {
       "type": "pb-newsletter",
       "settings": {
@@ -449,16 +532,16 @@
   "order": [
     "pb_hero",
     "pb_trust",
-    "pb_tree",
     "pb_bestsellers",
+    "pb_tree",
     "pb_combos",
+    "pb_reels",
     "pb_testimonials",
     "pb_ticker",
+    "pb_founders",
     "pb_name",
     "pb_craft",
-    "pb_founders",
     "pb_story",
-    "pb_reels",
     "pb_newsletter"
   ]
 }
