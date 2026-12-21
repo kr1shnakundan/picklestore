@@ -101,6 +101,7 @@ engine.registerFilter('image_tag', (url, ...args) => {
   return `<img src="${url}" ${attrs}>`;
 });
 engine.registerFilter('placeholder_svg_tag', (name) => PH(name));
+engine.registerFilter('payment_type_svg_tag', (type, ...args) => `<svg class="${attrsFrom(args).class || ''}" viewBox="0 0 38 24" role="img" aria-label="${type}"><rect width="38" height="24" rx="3" fill="#fff"/><text x="19" y="15" text-anchor="middle" font-size="7" font-family="sans-serif" fill="#333">${String(type).slice(0, 7)}</text></svg>`);
 engine.registerFilter('asset_url', (f) => '../../../assets/' + f);
 engine.registerFilter('stylesheet_tag', (u) => `<link rel="stylesheet" href="${u}">`);
 engine.registerFilter('video_tag', (v, ...args) => {
@@ -241,7 +242,7 @@ async function renderChrome(extra) {
   const a = await engine.renderFile('announcement-bar', Object.assign({}, g, { section: ann }));
   const h = await engine.renderFile('header', Object.assign({}, g, { section: hdr }));
   const d = await engine.renderFile('pb-cart-drawer', g);
-  const ft = { id: 'footer', settings: { tagline: 'Ghar jaisa nahi, ghar se hi.', about: 'Handmade, sun-cured pickles, made in small batches.', copyright: 'Purani Barni Pickle & Co. All rights reserved.', bottom_menu: mock.footerLegal },
+  const ft = { id: 'footer', settings: { logo: process.argv.includes('--footer-logo') ? img('logo.png', 'Purani Barni', 800, 300) : null, logo_width: Number(process.env.FOOTER_LOGO_W) || 180, logo_width_mobile: Number(process.env.FOOTER_LOGO_WM) || 140, show_payment: true, tagline: 'Ghar jaisa nahi, ghar se hi.', about: 'Handmade, sun-cured pickles, made in small batches.', copyright: 'Purani Barni Pickle & Co. All rights reserved.', bottom_menu: mock.footerLegal },
     blocks: [
       { id: 'f1', type: 'column', settings: { title: 'Shop', menu: mock.footerShop }, shopify_attributes: '' },
       { id: 'f2', type: 'column', settings: { title: 'Help', menu: mock.footerHelp }, shopify_attributes: '' },
@@ -319,7 +320,7 @@ ${chrome.head}${CHROME ? CART_STUB + '<script src="../../../assets/theme.js"></s
     const extra = { template: { name: 'index' }, request: { design_mode: DESIGN, locale: { iso_code: 'en' } } };
     const body = await renderPage('index.json', extra);
     const chrome = CHROME ? await renderChrome(extra) : null;
-    const name = 'home' + (CHROME ? '-chrome' : '') + (MENU === 'shortMenu' ? '-short' : '') + (DESIGN ? '-design' : '');
+    const name = 'home' + (CHROME ? '-chrome' : '') + (process.argv.includes('--footer-logo') ? '-logo' : '') + (MENU === 'shortMenu' ? '-short' : '') + (DESIGN ? '-design' : '');
     fs.writeFileSync(path.join(OUT, name + '.html'), page('Home', body, chrome));
     console.log('wrote out/' + name + '.html');
   } else if (which === 'page') {

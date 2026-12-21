@@ -1,14 +1,25 @@
 {%- comment -%}
-  Purani Barni footer (v6): brand column, up to three link columns (Column
-  blocks), social icons and a bottom bar. Social icons show only for the
-  links filled in Theme settings › Social media.
+  Purani Barni footer (v6): brand column (logo or name), up to three link columns
+  (Column blocks), social icons and a bottom bar with the copyright, small links
+  and payment icons. Social icons show only for the links filled in Theme
+  settings › Social media. Payment icons come from Shopify (Settings › Payments).
 {%- endcomment -%}
 {%- assign s = section.settings -%}
 <footer class="pb pb-foot"{% if s.bg_color != blank %} style="background-color:{{ s.bg_color }}"{% endif %}>
   <div class="pb-wrap">
     <div class="pb-foot__grid" style="--cols:{{ section.blocks.size | at_least: 1 }}">
       <div class="pb-foot__brandcol">
-        <p class="pb-foot__brand">{{ s.brand_name | default: shop.name }}</p>
+        {%- if s.logo != blank -%}
+          {%- liquid
+            assign logo_alt = s.brand_name | default: shop.name
+            assign logo_sizes = '(min-width: 641px) ' | append: s.logo_width | append: 'px, ' | append: s.logo_width_mobile | append: 'px'
+          -%}
+          <a class="pb-foot__logo" href="{{ routes.root_url }}" style="--logo-w:{{ s.logo_width }}px;--logo-wm:{{ s.logo_width_mobile }}px">
+            {{- s.logo | image_url: width: 800 | image_tag: loading: 'lazy', alt: logo_alt, widths: '200, 400, 800', sizes: logo_sizes -}}
+          </a>
+        {%- else -%}
+          <p class="pb-foot__brand">{{ s.brand_name | default: shop.name }}</p>
+        {%- endif -%}
         {%- if s.tagline != blank -%}<p class="pb-foot__tag">{{ s.tagline }}</p>{%- endif -%}
         {%- if s.about != blank -%}<p class="pb-foot__about">{{ s.about }}</p>{%- endif -%}
       </div>
@@ -32,11 +43,20 @@
       {%- if section.blocks.size == 0 -%}<div>{% render 'pb-social-icons' %}</div>{%- endif -%}
     </div>
     <div class="pb-foot__bar">
-      <span>&copy; {{ 'now' | date: '%Y' }} {{ s.copyright | default: shop.name }}</span>
-      {%- if s.bottom_menu != blank -%}
-        <span class="pb-foot__legal">
-          {%- for link in s.bottom_menu.links -%}<a href="{{ link.url }}">{{ link.title }}</a>{%- unless forloop.last -%}<span aria-hidden="true"> · </span>{%- endunless -%}{%- endfor -%}
-        </span>
+      <div class="pb-foot__left">
+        <span>&copy; {{ 'now' | date: '%Y' }} {{ s.copyright | default: shop.name }}</span>
+        {%- if s.bottom_menu != blank -%}
+          <span class="pb-foot__legal">
+            {%- for link in s.bottom_menu.links -%}<a href="{{ link.url }}">{{ link.title }}</a>{%- unless forloop.last -%}<span aria-hidden="true"> · </span>{%- endunless -%}{%- endfor -%}
+          </span>
+        {%- endif -%}
+      </div>
+      {%- if s.show_payment and shop.enabled_payment_types.size > 0 -%}
+        <ul class="pb-foot__pay" role="list" aria-label="Payment methods">
+          {%- for type in shop.enabled_payment_types -%}
+            <li>{{ type | payment_type_svg_tag: class: 'pb-foot__pay-icon' }}</li>
+          {%- endfor -%}
+        </ul>
       {%- endif -%}
     </div>
   </div>
@@ -46,11 +66,18 @@
 {
   "name": "Footer",
   "settings": [
-    { "type": "text", "id": "brand_name", "label": "Brand name", "info": "Empty uses the store name." },
+    { "type": "header", "content": "Logo" },
+    { "type": "image_picker", "id": "logo", "label": "Logo", "info": "Shows instead of the brand name. The footer is dark, so use a light or transparent logo." },
+    { "type": "range", "id": "logo_width", "label": "Logo width on desktop and tablet", "min": 60, "max": 400, "step": 10, "unit": "px", "default": 180 },
+    { "type": "range", "id": "logo_width_mobile", "label": "Logo width on phones", "min": 40, "max": 300, "step": 10, "unit": "px", "default": 140 },
+    { "type": "header", "content": "Text" },
+    { "type": "text", "id": "brand_name", "label": "Brand name", "info": "Shows when there is no logo, and is the logo's alt text. Empty uses the store name." },
     { "type": "text", "id": "tagline", "label": "Tagline", "default": "Ghar jaisa nahi, ghar se hi." },
     { "type": "textarea", "id": "about", "label": "Short line about the brand", "default": "Handmade, sun-cured pickles, made in small batches." },
     { "type": "text", "id": "copyright", "label": "Copyright text", "default": "Purani Barni Pickle & Co. All rights reserved.", "info": "The © and the year are added for you." },
-    { "type": "link_list", "id": "bottom_menu", "label": "Small links in the bottom bar", "info": "For example Shipping, Refunds and Privacy." },
+    { "type": "link_list", "id": "bottom_menu", "label": "Small links in the bottom bar", "info": "Pick a menu from Online Store › Navigation. Its links show in small type next to the copyright line, for example Shipping, Refunds and Privacy. Leave empty to show none." },
+    { "type": "header", "content": "Bottom bar" },
+    { "type": "checkbox", "id": "show_payment", "label": "Show payment icons", "info": "Bottom right. They come from the payment methods turned on in Shopify (Settings › Payments).", "default": true },
     { "type": "color", "id": "bg_color", "label": "Background color", "info": "Empty uses the brand maroon." },
     { "type": "paragraph", "content": "Social icons come from Theme settings › Social media and show under the last column." }
   ],

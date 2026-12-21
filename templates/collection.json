@@ -20,7 +20,6 @@
         "show_filters": true,
         "show_sort": true,
         "sold_out_last": true,
-        "ship_note": "Free shipping on orders above [threshold]",
         "background": "page"
       }
     },

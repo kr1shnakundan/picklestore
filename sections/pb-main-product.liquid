@@ -37,7 +37,7 @@
   </div>
 </nav>
 
-<section class="pb pdp" data-pdp>
+<section class="pb pdp{% unless current_variant.available %} is-soldout{% endunless %}" data-pdp>
   <div class="pb-wrap pdp__grid">
     {%- comment -%} Gallery {%- endcomment -%}
     <div class="pdp-gal" data-gal>
@@ -181,7 +181,7 @@
                   </fieldset>
                 {%- endif -%}
 
-                {%- if block.settings.show_ship and free_cents > 0 -%}
+                {%- if free_cents > 0 -%}
                   <div class="pdp-ship" data-ship>
                     <div class="pdp-ship__bar"><i data-shipbar style="width:0"></i></div>
                     <p data-shipmsg>&nbsp;</p>
@@ -201,7 +201,11 @@
                 {%- if block.settings.show_buy_now -%}
                   <button class="pb-btn pb-btn--ghost pdp-now" type="button" data-buynow>Buy it now</button>
                 {%- endif -%}
-                {%- comment -%} Notify-me apps can put their button here (or use an app block below this one) {%- endcomment -%}
+                {%- comment -%} Sold-out variant: Notify me (Stoq pop-up) replaces the buy buttons (CSS .is-soldout) {%- endcomment -%}
+                <div class="pdp-notify-wrap">
+                  <p class="pdp-sold">Currently sold out</p>
+                  {% render 'pb-notify-button', product: product, variant: current_variant, class: 'pdp-notify' %}
+                </div>
                 <div class="pdp-soldout-slot" data-soldout-slot></div>
                 <p class="pb-product-message pdp-msg" role="status"></p>
                 {% render 'pb-cart-preview', product: product %}
@@ -302,6 +306,7 @@
       "labels": {
         "add": "Add to cart",
         "sold_out": "Sold out",
+        "notify": {{ settings.pb_notify_label | default: 'Notify me' | json }},
         "ship_more": {{ settings.pb_ship_more_text | default: 'Add [amount] more for free shipping' | json }},
         "ship_done": {{ settings.pb_ship_done_text | default: 'You have unlocked free shipping' | json }}
       },
@@ -409,7 +414,6 @@
       "name": "Variants and buy buttons",
       "limit": 1,
       "settings": [
-        { "type": "checkbox", "id": "show_ship", "label": "Show free shipping meter", "default": true },
         { "type": "checkbox", "id": "show_buy_now", "label": "Show Buy it now button", "default": true }
       ]
     },
@@ -420,7 +424,7 @@
       "settings": [
         { "type": "select", "id": "icon", "label": "Icon", "default": "ship", "options": [ { "value": "ship", "label": "Delivery" }, { "value": "parcel", "label": "Parcel" }, { "value": "hand", "label": "Handmade" }, { "value": "padlock", "label": "Padlock" } ] },
         { "type": "text", "id": "title", "label": "Title", "default": "Pan-India delivery" },
-        { "type": "text", "id": "text", "label": "Text", "info": "[threshold] becomes the free shipping amount from theme settings.", "default": "Free above [threshold]" }
+        { "type": "text", "id": "text", "label": "Text", "info": "Type [threshold] where the free shipping amount (set in Theme settings > Free shipping) should appear.", "default": "Free above [threshold]" }
       ]
     },
     {

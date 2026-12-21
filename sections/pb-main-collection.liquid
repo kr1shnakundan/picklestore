@@ -134,8 +134,8 @@
         {%- endif -%}
 
         {%- assign threshold_text = settings.pb_free_shipping | default: 0 | times: 100 | money_without_trailing_zeros -%}
-        {%- if s.ship_note != blank and settings.pb_free_shipping > 0 -%}
-          <p class="pb-ship pcol__ship">{% render 'pb-icon', name: 'ship' %}{{ s.ship_note | replace: '[threshold]', threshold_text }}</p>
+        {%- if settings.pb_ship_note != blank and settings.pb_free_shipping > 0 -%}
+          <p class="pb-ship pcol__ship">{% render 'pb-icon', name: 'ship' %}{{ settings.pb_ship_note | replace: '[threshold]', threshold_text }}</p>
         {%- endif -%}
 
         <div class="pcol__grid" style="--cols:{{ s.columns_desktop }};--cols-m:{{ s.columns_mobile }}">
@@ -194,7 +194,6 @@
     { "type": "checkbox", "id": "show_filters", "label": "Show filters", "info": "Choose the filters in the Search & Discovery app (Filters).", "default": true },
     { "type": "checkbox", "id": "show_sort", "label": "Show sorting", "default": true },
     { "type": "checkbox", "id": "sold_out_last", "label": "Show sold-out products last", "info": "On each page of the collection.", "default": true },
-    { "type": "text", "id": "ship_note", "label": "Shipping note above the products", "info": "[threshold] becomes the free shipping amount from Theme settings > Free shipping. Leave empty to hide.", "default": "Free shipping on orders above [threshold]" },
     { "type": "select", "id": "background", "label": "Background", "default": "page", "options": [ { "value": "page", "label": "Page" }, { "value": "cream", "label": "Cream" } ] }
   ]
 }

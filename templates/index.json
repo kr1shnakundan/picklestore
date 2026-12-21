@@ -77,7 +77,6 @@
         "limit": 4,
         "columns": 4,
         "show_size": true,
-        "ship_note": "Free shipping on orders above [threshold]",
         "button_label": "View all pickles",
         "button_url": "",
         "background": "page",

@@ -148,11 +148,11 @@ module.exports = {
   },
   related: (p) => [mango2, red2, lasun, mixed].filter((x) => x.handle !== p.handle),
   globals: {
-    shop: { name: 'Purani Barni', money_format: '₹{{amount_no_decimals}}' },
+    shop: { name: 'Purani Barni', money_format: '₹{{amount_no_decimals}}', enabled_payment_types: ['visa', 'master', 'american_express', 'rupay', 'google_pay', 'upi'] },
     cart: { total_price: 0, item_count: 0 },
     routes: { root_url: '/', cart_url: '/cart', all_products_collection_url: '/collections/all', product_recommendations_url: '/recommendations/products' },
     request: { design_mode: false, locale: { iso_code: 'en' } },
     collections,
-    settings: { pb_free_shipping: 449, pb_cart_ship_bar: true, pb_ship_more_text: 'Add [amount] more for free shipping', pb_ship_done_text: 'You have unlocked free shipping', pb_builtin_notify: true, pb_cart_recs: true, pb_cart_recs_heading: 'You may also like', pb_cart_recs_collection: collections.all, pb_cart_recs_limit: 6, social_instagram_link: 'https://instagram.com/puranibarni', social_facebook_link: 'https://facebook.com/', social_youtube_link: 'https://youtube.com/', social_tiktok_link: '' },
+    settings: { pb_free_shipping: 449, pb_cart_ship_bar: true, pb_ship_more_text: 'Add [amount] more for free shipping', pb_ship_done_text: 'You have unlocked free shipping', pb_notify_label: 'Notify me', pb_ship_note: 'Free shipping on orders above [threshold]', pb_cart_recs: true, pb_cart_recs_heading: 'You may also like', pb_cart_recs_collection: collections.all, pb_cart_recs_limit: 6, social_instagram_link: 'https://instagram.com/puranibarni', social_facebook_link: 'https://facebook.com/', social_youtube_link: 'https://youtube.com/', social_tiktok_link: '' },
   },
 };

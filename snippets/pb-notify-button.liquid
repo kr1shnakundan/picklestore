@@ -1,0 +1,8 @@
+{%- comment -%}
+  "Notify me" button for a sold-out product. It opens the Stoq back-in-stock pop-up
+  (window._RestockRocket.openModal, see initNotify in assets/pb-sections.js). Where Stoq is not on
+  the page it opens the product page instead, where Stoq's own button works.
+  Params: product (required), variant (the sold-out variant shown), class (optional button classes)
+{%- endcomment -%}
+{%- assign notify_variant = variant | default: product.selected_or_first_available_variant -%}
+<button type="button" class="pb-btn {{ class | default: 'pb-btn--sm' }}" data-pb-notify data-product-id="{{ product.id }}" data-handle="{{ product.handle }}" data-variant="{{ notify_variant.id }}" data-url="{{ product.url }}">{{ settings.pb_notify_label | default: 'Notify me' }}</button>

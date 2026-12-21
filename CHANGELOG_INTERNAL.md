@@ -2,6 +2,31 @@
 
 Not pushed to Shopify (listed in `.shopifyignore`). Newest first.
 
+## 2026-12-22 – Footer logo and payment icons (branch `feature/pb-redesign`)
+
+- Footer: logo picker with separate widths for desktop/tablet and phones; payment icons bottom right (setting to hide them); clearer help text for the small links menu.
+
+## 2026-12-22 – Notify me (Stoq) on every sold-out product (branch `feature/pb-redesign`)
+
+- New Notify me button (`pb-notify-button`) wherever Add to cart shows: product cards, product page
+  (replaces the buy buttons when the variant is sold out), mobile sticky bar, combo upsell. It opens
+  Stoq's pop-up through its JavaScript API. Tree banner unchanged. The combo upsell now stays for a
+  sold-out pair, with Notify me.
+- Theme settings > Back in stock: button text.
+- Our Notify me button is solid like Add to cart and stays in the Add to cart position; Stoq's own
+  automatic button (it put it under the title) is hidden once Stoq's pop-up is reachable.
+- Notify me waits up to 1.5 s for Stoq to load, also tries `window.RestockRocket`, and when Stoq is missing
+  on a page the product page opens with the pop-up already open (`?pb_notify=1`).
+
+## 2026-12-21 – Back in stock with Stoq, free shipping only in Theme settings (branch `feature/pb-redesign`)
+
+- Removed the theme's own Notify me pop-up and its setting. Sold-out cards now carry the hooks for the
+  Stoq app (standard sold-out form, product id/handle on the card); our disabled Sold out button hides
+  once Stoq's button is there.
+- Free shipping is set only in Theme settings: new "Note under product grids" text there; removed the
+  shipping note field from the bestsellers and collection sections and the "Show free shipping meter"
+  checkbox from the product page (the meter shows whenever a threshold is set).
+
 ## 2026-12-20 – Phone sizing, menu overlay, timeline animation (branch `feature/pb-redesign`)
 
 - Phones (up to 640 px): smaller headings, text, buttons and cards on the homepage, product, collection

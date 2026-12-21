@@ -419,6 +419,7 @@
     var $ = function (s) { return sec.querySelector(s); };
     var qty = form.querySelector('[data-qty]');
     var gal = sec.querySelector('[data-gal]');
+    var applySticky = function () {};
     function variant() {
       var r = form.querySelector('input[name=id]:checked') || form.querySelector('[name=id]');
       var id = r ? Number(r.value) : 0;
@@ -460,7 +461,11 @@
       var now = $('[data-buynow]');
       if (now) now.hidden = !v.available;
       var sAtc = $('[data-stickyatc]');
-      if (sAtc) { sAtc.disabled = !v.available; sAtc.textContent = v.available ? data.labels.add : data.labels.sold_out; }
+      var nb = $('[data-pb-notify]');
+      if (nb) nb.setAttribute('data-variant', v.id);
+      // a sold-out variant turns the sticky bar's button into Notify me
+      if (sAtc) { sAtc.disabled = false; sAtc.textContent = v.available ? data.labels.add : data.labels.notify; }
+      applySticky();
       var sticky = $('[data-stickyinfo]');
       if (sticky) sticky.textContent = (v.title !== 'Default Title' ? v.title + ' · ' : '') + money(v.price, fmt);
       var bar = $('[data-shipbar]'), msg = $('[data-shipmsg]');
@@ -504,15 +509,26 @@
     });
 
     /* Sticky add-to-cart bar on small screens */
-    var bar = $('[data-sticky]'), atc = $('[data-atc]');
+    var bar = $('[data-sticky]'), atc = $('[data-atc]'), soldWrap = $('.pdp-notify-wrap');
     if (bar && atc && 'IntersectionObserver' in window) {
-      new IntersectionObserver(function (es) {
-        var on = !es[0].isIntersecting && es[0].boundingClientRect.top < 0;
+      // the bar shows once the visible buy control (Add to cart, or Notify me when sold out) has scrolled past the top
+      var passed = new Map();
+      var io = new IntersectionObserver(function (es) {
+        es.forEach(function (e) { passed.set(e.target, !e.isIntersecting && e.boundingClientRect.top < 0); });
+        applySticky();
+      });
+      applySticky = function () {
+        var on = !!passed.get(sec.classList.contains('is-soldout') && soldWrap ? soldWrap : atc);
         bar.classList.toggle('is-on', on);
         bar.setAttribute('aria-hidden', String(!on));
-      }).observe(atc);
+      };
+      io.observe(atc);
+      if (soldWrap) io.observe(soldWrap);
       var sbtn = bar.querySelector('[data-stickyatc]');
-      if (sbtn) sbtn.addEventListener('click', function () { atc.click(); });
+      if (sbtn) sbtn.addEventListener('click', function () {
+        var nb = $('[data-pb-notify]');
+        if (sec.classList.contains('is-soldout') && nb) nb.click(); else atc.click();
+      });
     }
     render(false);
   }
@@ -684,45 +700,66 @@
   }
 
 
-  /* Notify me (sold-out cards): opens a small window with an email form.
-     The form is Shopify's contact form, sent in the background so the
-     shopper stays on the page. If Shopify asks for a human check, the form
-     is sent the normal way instead. */
+  /* Notify me (every sold-out product): opens the Stoq back-in-stock pop-up for that
+     variant. Stoq's script puts window._RestockRocket on the page (its docs also mention
+     window.RestockRocket, so both are tried). It can arrive a moment after the page, so the
+     button waits up to 1.5 s for it. If Stoq is not on this page type at all, a card opens the
+     product page (with the size chosen and ?pb_notify=1), where the pop-up opens by itself. */
+  function stoqApi() {
+    var api = window._RestockRocket || window.RestockRocket;
+    return api && typeof api.openModal === 'function' ? api : null;
+  }
+  function openStoq(btn) {
+    var api = stoqApi();
+    if (!api) return false;
+    var id = Number(btn.getAttribute('data-variant'));
+    try {
+      api.openModal({ id: Number(btn.getAttribute('data-product-id')), handle: btn.getAttribute('data-handle'), variants: [{ id: id, available: false }] }, id);
+      return true;
+    } catch (err) {
+      if (window.console) console.warn('[Notify me] Stoq could not open its pop-up:', err);
+      return false;
+    }
+  }
+  function whenStoq(btn, ms, done, fail) {
+    var waited = 0;
+    btn.setAttribute('aria-busy', 'true');
+    (function poll() {
+      if (openStoq(btn)) { document.documentElement.classList.add('pb-stoq-api'); btn.removeAttribute('aria-busy'); if (done) done(); return; }
+      if ((waited += 150) > ms) { btn.removeAttribute('aria-busy'); if (fail) fail(); return; }
+      setTimeout(poll, 150);
+    })();
+  }
   function initNotify() {
     if (document.documentElement._pbNotify) return;
     document.documentElement._pbNotify = true;
+    // tell the styles when Stoq's pop-up can be reached (it may take a few seconds to arrive)
+    var looked = 0;
+    (function look() {
+      if (stoqApi()) { document.documentElement.classList.add('pb-stoq-api'); return; }
+      if (++looked < 40) setTimeout(look, 300);
+    })();
     document.addEventListener('click', function (e) {
       var btn = e.target.closest('[data-pb-notify]');
-      if (btn) {
-        var dlg = btn.parentNode.querySelector('.pb-modal');
-        if (!dlg) return;
-        dlg.classList.remove('is-done');
-        if (dlg.showModal) dlg.showModal(); else dlg.setAttribute('open', '');
-        var i = dlg.querySelector('input[type=email]');
-        if (i) i.focus();
-        return;
-      }
-      var x = e.target.closest('[data-pb-close]');
-      if (x) { var d = x.closest('dialog'); if (d.close) d.close(); else d.removeAttribute('open'); return; }
-      if (e.target.matches && e.target.matches('dialog.pb-modal')) { if (e.target.close) e.target.close(); }
-    });
-    document.addEventListener('submit', function (e) {
-      var form = e.target.closest('[data-pb-notify-form]');
-      if (!form || form._sending || !window.fetch) return;
+      if (!btn) return;
       e.preventDefault();
-      var dlg = form.closest('dialog'), err = form.querySelector('.pb-modal__err'), btn = form.querySelector('[type=submit]');
-      form._sending = true; if (btn) btn.disabled = true; if (err) err.hidden = true;
-      fetch(form.action, {method: 'POST', body: new FormData(form), headers: {Accept: 'text/html'}})
-        .then(function (r) {
-          if (/challenge/.test(r.url)) { form._sending = true; HTMLFormElement.prototype.submit.call(form); return; }
-          if (!r.ok) throw new Error('bad');
-          // Shopify answers a good message by sending the page back with contact_posted=true
-          if (/contact_posted=true/.test(r.url)) { dlg.classList.add('is-done'); form.reset(); return; }
-          throw new Error('not sent');
-        })
-        .catch(function () { if (err) { err.textContent = 'That did not go through. Check the email and try again.'; err.hidden = false; } })
-        .finally(function () { form._sending = false; if (btn) btn.disabled = false; });
+      if (btn.getAttribute('aria-busy') === 'true') return;
+      whenStoq(btn, 1500, null, function () {
+        if (window.console) console.warn('[Notify me] Stoq is not available on this page (window._RestockRocket is missing). In the Stoq app, turn on its Collection / Home / Search page options.');
+        var url = btn.getAttribute('data-url');
+        if (!url || btn.closest('[data-pdp]')) return;
+        location.href = url + (url.indexOf('?') > -1 ? '&' : '?') + 'variant=' + encodeURIComponent(btn.getAttribute('data-variant')) + '&pb_notify=1';
+      });
     });
+    // arrived from a card where Stoq was missing: open the pop-up here without another click
+    var params = new URLSearchParams(location.search);
+    var own = document.querySelector('[data-pdp] [data-pb-notify]');
+    if (params.get('pb_notify') === '1' && own) {
+      params.delete('pb_notify');
+      var rest = params.toString();
+      if (history.replaceState) history.replaceState(history.state, '', location.pathname + (rest ? '?' + rest : '') + location.hash);
+      whenStoq(own, 6000);
+    }
   }
 
   /* Headings: keep each sentence or clause ("." or "," ends one) together,
@@ -791,8 +828,8 @@
     document.querySelectorAll('[data-pb-tree]').forEach(initTree);
     document.querySelectorAll('[data-pb-rvs]').forEach(initReviews);
     document.querySelectorAll('[data-pcol]').forEach(initCollection);
-    initNotify();
     initCardVariants();
+    initNotify();
     initOsMore();
     document.querySelectorAll('.os-jr__list').forEach(initJourney);
     document.querySelectorAll('.pb-hero h1, .pb .pb-h2, .pb .pb-head h2, .pb .mn-card h2').forEach(chunkHeading);

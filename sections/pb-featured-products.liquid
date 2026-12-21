@@ -24,8 +24,8 @@
       {%- endif -%}
     </div>
     {%- assign threshold_text = settings.pb_free_shipping | default: 0 | times: 100 | money_without_trailing_zeros -%}
-    {%- if s.ship_note != blank -%}
-      <p class="pb-ship">{% render 'pb-icon', name: 'ship' %}{{ s.ship_note | replace: '[threshold]', threshold_text }}</p>
+    {%- if settings.pb_ship_note != blank and settings.pb_free_shipping > 0 -%}
+      <p class="pb-ship">{% render 'pb-icon', name: 'ship' %}{{ settings.pb_ship_note | replace: '[threshold]', threshold_text }}</p>
     {%- endif -%}
     {%- if s.button_label != blank -%}
       <div class="pb-more"><a class="pb-btn pb-btn--ghost" href="{{ s.button_url | default: s.collection.url | default: routes.all_products_collection_url }}">{{ s.button_label }}</a></div>
@@ -46,7 +46,6 @@
     { "type": "range", "id": "limit", "label": "Products to show", "min": 2, "max": 12, "step": 1, "default": 4 },
     { "type": "range", "id": "columns", "label": "Columns on desktop", "min": 2, "max": 4, "step": 1, "default": 4 },
     { "type": "checkbox", "id": "show_size", "label": "Show size (first variant, e.g. 200 g)", "default": true },
-    { "type": "text", "id": "ship_note", "label": "Shipping note", "info": "[threshold] becomes the free shipping amount from Theme settings > Free shipping.", "default": "Free shipping on orders above [threshold]" },
     { "type": "text", "id": "button_label", "label": "Button label", "default": "View all pickles" },
     { "type": "url", "id": "button_url", "label": "Button link", "info": "Defaults to the collection." },
     { "type": "select", "id": "background", "label": "Background", "default": "page", "options": [ { "value": "page", "label": "Page" }, { "value": "cream", "label": "Cream" }, { "value": "sand", "label": "Sand" }, { "value": "band", "label": "Band" } ] },

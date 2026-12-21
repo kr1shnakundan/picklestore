@@ -52,7 +52,6 @@
         "buy_pb1": {
           "type": "buy_buttons",
           "settings": {
-            "show_ship": true,
             "show_buy_now": true
           }
         },

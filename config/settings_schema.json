@@ -4,7 +4,7 @@
     "settings": [
       {
         "type": "paragraph",
-        "content": "Used by the product page meter, the cart drawer bar and the shipping notes. Keep it the same as the free shipping rate set in Shopify Settings > Shipping."
+        "content": "The only place free shipping is set. Used by the product page meter, the cart drawer bar and the shipping notes. Keep it the same as the free shipping rate set in Shopify Settings > Shipping."
       },
       {
         "type": "number",
@@ -18,6 +18,13 @@
         "id": "pb_cart_ship_bar",
         "label": "Show free shipping bar at the top of the cart drawer",
         "default": true
+      },
+      {
+        "type": "text",
+        "id": "pb_ship_note",
+        "label": "Note under product grids",
+        "info": "Shown under the bestsellers on the homepage and above the products on collection pages. [threshold] becomes the amount above. Leave empty to hide it.",
+        "default": "Free shipping on orders above [threshold]"
       },
       {
         "type": "text",
@@ -71,14 +78,17 @@
     ]
   },
   {
-    "name": "Sold out products",
+    "name": "Back in stock",
     "settings": [
       {
-        "type": "checkbox",
-        "id": "pb_builtin_notify",
-        "label": "Use the theme's own Notify me form on sold-out product cards",
-        "info": "Turn this off once a back-in-stock app is installed. Cards then show a standard Sold out button that the app can replace.",
-        "default": true
+        "type": "paragraph",
+        "content": "Sold-out products show a Notify me button that opens the pop-up of the Stoq app (App embeds > Stoq must be on). Everything else, such as the form and emails, is set in the Stoq app."
+      },
+      {
+        "type": "text",
+        "id": "pb_notify_label",
+        "label": "Notify me button text",
+        "default": "Notify me"
       }
     ]
   },

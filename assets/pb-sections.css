@@ -624,23 +624,6 @@
       .pb-rvs__card[data-clone]{display:none}
     }
   
-/* 2 · Notify me pop-up (sold-out cards) */
-.pb-modal{border:0;padding:0;border-radius:var(--pb-r);background:var(--pb-cream);color:var(--pb-text);width:min(420px,calc(100% - 32px));box-shadow:0 30px 70px -20px rgba(43,10,14,.45);font-family:var(--pb-bf);text-align:left}
-.pb-modal::backdrop{background:rgba(43,10,14,.45);backdrop-filter:blur(2px)}
-.pb-modal__in{position:relative;padding:34px 30px 28px}
-.pb-modal__x{position:absolute;top:12px;right:12px;width:36px;height:36px;border-radius:50%;border:1px solid var(--pb-line);background:transparent;color:var(--pb-maroon);font-size:20px;line-height:1;cursor:pointer;display:grid;place-items:center}
-.pb-modal__x:hover{background:var(--pb-band)}
-.pb-modal h3{font:400 24px/1.2 var(--pb-hf);color:var(--pb-head);margin:0 0 8px;padding-right:30px}
-.pb-modal p{margin:0 0 18px;font-size:14.5px;line-height:1.55}
-.pb-modal form{display:flex;flex-direction:column;gap:10px}
-.pb-modal input[type=email]{width:100%;box-sizing:border-box;padding:14px 16px;border:1px solid var(--pb-line);border-radius:4px;background:#fff;font:16px var(--pb-bf);color:var(--pb-maroon)}
-.pb-modal input[type=email]:focus{outline:2px solid var(--pb-gold);outline-offset:1px}
-.pb-modal small{font-size:12px;opacity:.8}
-.pb-modal .pb-modal__err{margin:0;color:#a3262f;font-size:13px}
-.pb-modal__done{display:none;color:var(--pb-maroon);font-size:15px;margin:4px 0 0}
-.pb-modal.is-done form{display:none}.pb-modal.is-done .pb-modal__done{display:block}
-@media(prefers-reduced-motion:no-preference){.pb-modal[open]{animation:pbpop .22s ease}@keyframes pbpop{from{opacity:0;transform:translateY(10px) scale(.98)}to{opacity:1;transform:none}}}
-
 /* 4 · "Purani Barni" name section: soft diagonal light bands (as in the reference) */
 .mn.mn--bands{background-color:var(--mn-bg,#f3e8d6);
   background-image:
@@ -1189,4 +1172,36 @@ body.mobile-menu-open #SiteHeaderFixed{z-index:2147483647!important}
 @media(max-width:360px){
   .pb .pdp-qty button{width:32px}
   .pb .pdp-qty input{width:26px}
+}
+
+/* Back in stock (Stoq): our Notify me button takes the place of Add to cart on sold-out products.
+   Stoq also adds buttons of its own, wherever it likes (often under the title). Once Stoq's pop-up
+   is reachable (initNotify puts .pb-stoq-api on <html>) only ours shows; until then, or if it is
+   not reachable on this page, Stoq's own button is the one that stays. */
+.pb-card__notify .pb-btn{width:100%}
+html.pb-stoq-api :is(.pb-card,.pdp-info) [class*="restock-rocket-button"]{display:none!important}
+html:not(.pb-stoq-api) .pb-card:has([class*="restock-rocket-button"]) .pb-card__notify{display:none}
+.pb-card .restock-rocket-button-container{width:100%}
+.pdp-notify-wrap{display:none}
+.pdp.is-soldout .pdp-notify-wrap{display:block}
+.pdp.is-soldout .pdp-buy,.pdp.is-soldout .pdp-now{display:none}
+.pdp-notify-wrap .pdp-sold{margin:0 0 10px}
+.pdp-notify-wrap .pb-btn{width:100%}
+html:not(.pb-stoq-api) .pdp.is-soldout:has(.pdp-info [class*="restock-rocket-button"]) .pdp-notify{display:none}
+.pdp-combo__form .pb-btn{min-width:min(100%,260px)}
+
+/* footer: logo, bottom bar with payment icons */
+.pb-foot__logo{display:block;width:var(--logo-w,180px);max-width:100%;margin:0 0 14px}
+.pb-foot__logo img{width:100%;height:auto}
+.pb-foot a.pb-foot__logo{opacity:1}
+.pb-foot .pb-foot__bar{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px 24px;opacity:1}
+.pb-foot__left{display:flex;flex-wrap:wrap;align-items:center;gap:6px 22px;opacity:.7}
+.pb-foot .pb-foot__pay{display:flex;flex-wrap:wrap;justify-content:flex-end;gap:6px;font-size:inherit}
+.pb-foot__pay li{display:block;line-height:0}
+.pb-foot__pay svg{display:block;width:38px;height:24px}
+@media(max-width:640px){
+  .pb-foot__logo{width:var(--logo-wm,140px)}
+  .pb-foot .pb-foot__bar{flex-direction:column;align-items:flex-start;gap:14px}
+  .pb-foot .pb-foot__pay{justify-content:flex-start}
+  .pb-foot__pay svg{width:34px;height:22px}
 }

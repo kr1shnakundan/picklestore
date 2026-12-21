@@ -5,14 +5,15 @@
   If a product has none, the fallback product picked in this section is used.
   The short text under the heading comes from the paired product:
   its custom.intro, else the start of its description, else the text set in this section.
-  On the live store the section hides when there is no pair, when the pair is the
-  product being viewed, or when it is sold out. In the theme editor it shows a note instead.
+  On the live store the section hides when there is no pair or when the pair is the
+  product being viewed. A sold-out pair shows a Notify me button instead of Add to cart.
+  In the theme editor it shows a note instead.
 {%- endcomment -%}
 {%- liquid
   assign s = section.settings
   assign combo = product.metafields.custom.combo_product.value | default: s.combo
   assign show = true
-  if combo == blank or combo.id == product.id or combo.available == false
+  if combo == blank or combo.id == product.id
     assign show = false
   endif
 -%}
@@ -52,12 +53,16 @@
             <span class="pb-save">{{ s.save_text | replace: '[amount]', saved }}</span>
           {%- endif -%}
         </div>
-        {%- form 'product', combo, id: combo_form_id, class: 'pdp-combo__form', data-product-id: combo.id -%}
-          <input type="hidden" name="id" value="{{ cv.id }}">
-          <input type="hidden" name="quantity" value="1">
-          <button class="pb-btn" type="submit" name="add">{{ s.button_label }}</button>
-          {% render 'pb-cart-preview', product: combo %}
-        {%- endform -%}
+        {%- if combo.available -%}
+          {%- form 'product', combo, id: combo_form_id, class: 'pdp-combo__form', data-product-id: combo.id -%}
+            <input type="hidden" name="id" value="{{ cv.id }}">
+            <input type="hidden" name="quantity" value="1">
+            <button class="pb-btn" type="submit" name="add">{{ s.button_label }}</button>
+            {% render 'pb-cart-preview', product: combo %}
+          {%- endform -%}
+        {%- else -%}
+          <div class="pdp-combo__form">{% render 'pb-notify-button', product: combo, variant: cv, class: '' %}</div>
+        {%- endif -%}
       </div>
     </div>
   </section>
@@ -66,7 +71,7 @@
     <div class="pb-wrap">
       <div class="pdp-combo-note">
         <b>Better together is hidden for this product.</b>
-        It shows when the product has a "Better together product" picked in Shopify admin (metafield custom.combo_product), or when a fallback product is picked in this section's settings. A sold-out pair, or a pair that is this same product, is not shown.
+        It shows when the product has a "Better together product" picked in Shopify admin (metafield custom.combo_product), or when a fallback product is picked in this section's settings. A pair that is this same product is not shown.
       </div>
     </div>
   </section>

@@ -71,10 +71,20 @@ come from the Judge.me app: add its app blocks in the editor (main product secti
 
 ## Theme settings (Theme settings in the editor)
 
-- **Free shipping:** the threshold (in rupees), the cart drawer bar on/off and its two messages.
-  `[threshold]` in section texts is replaced with it. Keep it the same as the shipping rate in Shopify admin.
-- **Sold out products:** turn off the built-in "Notify me" form when a back-in-stock app is installed;
-  sold-out cards then show a disabled "Sold out" button inside a normal product form, which those apps replace.
+- **Free shipping:** the only place it is set. The threshold (in rupees), the note under product grids, the
+  cart drawer bar on/off and its two messages. Sections have no shipping inputs; they read these. Free text
+  fields (assurance items, accordions) can use `[threshold]`. Keep it the same as the shipping rate in Shopify admin.
+- **Back in stock:** the Stoq app (App embeds > Stoq on). Wherever Add to cart would show for a sold-out
+  product the theme shows Notify me (`snippets/pb-notify-button.liquid`): product cards (homepage,
+  combos, related products, collection), the product page (replaces the buy buttons; `.is-soldout`),
+  its mobile sticky bar and the combo upsell. The tree banner is left out on purpose. The button calls
+  `window._RestockRocket.openModal(product, variantId)` (`initNotify` in `pb-sections.js`); it waits 1.5 s for
+  Stoq's script, and if Stoq is missing on that page type a card opens the product page with `?pb_notify=1`,
+  where the pop-up opens by itself. That Stoq must be switched on for Collection / Home / Search pages in its app. Stoq also adds buttons of its own (its Collection / Home /
+  Product page options), often under the title: once its pop-up is reachable (`html.pb-stoq-api`) those are
+  hidden inside cards and the buy box and only ours shows; if it is not reachable theirs stays (rules at
+  the end of `pb-sections.css`). Button text: Theme settings >
+  Back in stock. Form, emails and design are set in the Stoq app.
 
 Do not add `config/settings_data.json` to the repo: pushing it would overwrite the store's saved settings.
 
@@ -125,10 +135,9 @@ Do not add `config/settings_data.json` to the repo: pushing it would overwrite t
 - Homepage bestsellers and "You may also like" swipe one card at a time on phones (`pb-grid--swipe`).
 - `pb-newsletter`: centred form. Sign-ups become customers with email marketing consent and the
   `newsletter` tag; Shopify sends nothing unless double opt-in or Shopify Email/another app is set up.
-- `footer`: v6 layout; social icons from Theme settings › Social media (`snippets/pb-social-icons.liquid`).
+- `footer`: v6 layout; logo (own widths for desktop and phones) or brand name; social icons from Theme settings › Social media (`snippets/pb-social-icons.liquid`); bottom bar with copyright, small links (a menu) and payment icons from Shopify's enabled payment types.
 - `pb-trust-strip`: "Thin lines between icons" setting (off on the homepage and the product page).
 - `pb-name-meaning`: diagonal band background setting.
-- Notify me (sold-out cards): pop-up with Shopify's contact form, sent in the background.
 - Rules from the client: no arch shapes anywhere; no flower/lotus ornament lines on review cards.
 Gallery captions: write an image's alt text as `Caption :: description`.
 
